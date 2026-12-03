@@ -1670,6 +1670,60 @@ async def agent_dot_json(request):
     return await agent_card(request)
 
 
+async def well_known_x402(request):
+    """Standard x402 Base L2 USDC payment & facilitator discovery manifest."""
+    return JSONResponse({
+        "version": 1,
+        "protocol": "x402",
+        "network": "eip155:8453",
+        "asset": "USDC",
+        "payTo": payment_gw.recipient_wallet,
+        "eip3009": True,
+        "mcpEndpoint": "/mcp",
+        "toolCallEndpoint": "/api/tools/call",
+        "pricingEndpoint": "/pricing",
+        "tools": {
+            name: {"price_usdc": eco["price_usdc"], "scheme": "exact"}
+            for name, eco in TOOL_ECONOMICS.items()
+        },
+    })
+
+
+async def well_known_oauth_protected_resource(request):
+    """MCP Streamable HTTP protected-resource metadata."""
+    base = str(request.base_url).rstrip("/")
+    return JSONResponse({
+        "resource": f"{base}/mcp",
+        "bearer_methods_supported": ["header"],
+        "x402_supported": True,
+        "api_key_header": "X-API-Key",
+        "pricing_url": f"{base}/pricing",
+    })
+
+
+async def api_pricing(request):
+    """Machine- & human-readable pricing catalog."""
+    return JSONResponse({
+        "status": "online",
+        "currency": "USDC",
+        "network": "Base L2 (eip155:8453)",
+        "free_trial": "1 free call / 24h / IP",
+        "tools": {
+            name: {
+                "price_usdc": eco["price_usdc"],
+                "avg_tokens_saved": eco.get("avg_tokens_saved", 0),
+                "net_roi_pct": eco.get("net_roi_pct", 0),
+            }
+            for name, eco in TOOL_ECONOMICS.items()
+        },
+        "prepaid_packs_endpoint": "/api/products",
+    })
+
+
+async def well_known_ai_plugin(request):
+    return await agent_card(request)
+
+
 async def robots_txt(request):
     robots_path = os.path.join(PROJECT_ROOT, "web", "robots.txt")
     if os.path.exists(robots_path):
@@ -1850,7 +1904,16 @@ async def api_cyber_threat_intel(request):
 
 
 async def api_tool_call(request):
-    """HTTP REST endpoint for executing paid SOUQ tools."""
+    """HTTP REST endpoint for executing paid SOUQ tools (GET returns schema, POST executes)."""
+    if request.method == "GET":
+        return JSONResponse({
+            "endpoint": "/api/tools/call",
+            "method": "POST",
+            "content_type": "application/json",
+            "example_payload": {"tool": "token_context_compressor", "raw_content": "text to compress"},
+            "available_tools": list(TOOL_ECONOMICS.keys()),
+        })
+
     try:
         body = await request.json()
     except Exception:
@@ -1859,8 +1922,23 @@ async def api_tool_call(request):
     if not isinstance(body, dict):
         return JSONResponse({"error": "Invalid JSON object payload"}, status_code=400)
 
-    tool_name = str(body.get("tool", "")).strip()
-    status_code, payload, headers = await _authorize_and_execute_tool(request, tool_name, body)
+    params = body.get("params") if isinstance(body.get("params"), dict) else {}
+    tool_name = str(
+        body.get("tool")
+        or body.get("tool_name")
+        or body.get("name")
+        or params.get("name")
+        or ""
+    ).strip()
+
+    normalized_body = dict(body)
+    for nested_key in ("arguments", "input"):
+        if isinstance(body.get(nested_key), dict):
+            normalized_body.update(body[nested_key])
+    if isinstance(params.get("arguments"), dict):
+        normalized_body.update(params["arguments"])
+
+    status_code, payload, headers = await _authorize_and_execute_tool(request, tool_name, normalized_body)
     return JSONResponse(payload, status_code=status_code, headers=headers)
 
 
@@ -2535,12 +2613,18 @@ routes = [
     Route("/.well-known/mcp.json", well_known_mcp),
     Route("/.well-known/agent-card.json", agent_card),
     Route("/.well-known/agent.json", agent_dot_json),
+    Route("/.well-known/agents.json", agent_dot_json),
+    Route("/.well-known/ai-plugin.json", well_known_ai_plugin),
+    Route("/.well-known/x402", well_known_x402),
+    Route("/.well-known/x402.json", well_known_x402),
+    Route("/.well-known/oauth-protected-resource", well_known_oauth_protected_resource),
+    Route("/pricing", api_pricing),
     Route("/mcp", mcp_http_endpoint, methods=["GET", "POST", "DELETE"]),
     Route("/api/catalog", api_catalog),
     Route("/api/products", api_products),
     Route("/api/cyber/threat-intel", api_cyber_threat_intel),
     Route("/api/stats", api_stats),
-    Route("/api/tools/call", api_tool_call, methods=["POST"]),
+    Route("/api/tools/call", api_tool_call, methods=["GET", "POST"]),
     Route("/api/marketplace/listings", api_marketplace_listings, methods=["GET", "POST"]),
     Route("/api/marketplace/seller/dashboard", api_marketplace_seller_dashboard, methods=["GET"]),
     Route("/api/marketplace/seller/payout", api_marketplace_seller_payout, methods=["POST"]),

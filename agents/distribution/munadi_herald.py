@@ -102,10 +102,21 @@ class MunadiHerald:
             url = f"{self.base_url}{path}"
             start_t = time.time()
             try:
-                req = urllib.request.Request(
-                    url,
-                    headers={"User-Agent": "MunadiHerald/1.0 (SOUQ-Discovery-Audit)"},
-                )
+                if path == "/mcp":
+                    req = urllib.request.Request(
+                        url,
+                        data=json.dumps({"jsonrpc": "2.0", "id": 1, "method": "tools/list"}).encode("utf-8"),
+                        headers={
+                            "User-Agent": "MunadiHerald/1.0 (SOUQ-Discovery-Audit)",
+                            "Content-Type": "application/json",
+                        },
+                        method="POST",
+                    )
+                else:
+                    req = urllib.request.Request(
+                        url,
+                        headers={"User-Agent": "MunadiHerald/1.0 (SOUQ-Discovery-Audit)"},
+                    )
                 try:
                     with urllib.request.urlopen(req, timeout=15) as resp:
                         status = resp.status
