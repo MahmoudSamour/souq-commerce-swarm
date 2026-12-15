@@ -619,13 +619,13 @@ class PolarAdapter:
         """
         tok = (claim_token or "").strip()
         ord_id = (order_id or "").strip()
-        if not tok:
-            return False, {"error": "Missing claim_token"}
+        if not tok and not ord_id:
+            return False, {"error": "Missing claim_token or order_id"}
 
         now = datetime.now(timezone.utc)
         with db_transaction(self.db_target, read_only=False) as con:
             self._ensure_claims_table(con)
-            if ord_id:
+            if tok and ord_id:
                 row = con.execute(
                     """
                     SELECT claim_token, order_id, sku, sealed_key, key_prefix,
@@ -634,6 +634,18 @@ class PolarAdapter:
                     WHERE claim_token = ? AND order_id = ?
                     """,
                     (tok, ord_id),
+                ).fetchone()
+            elif ord_id:
+                row = con.execute(
+                    """
+                    SELECT claim_token, order_id, sku, sealed_key, key_prefix,
+                           amount_cents, claimed, created_at, expires_at
+                    FROM polar_checkout_claims
+                    WHERE order_id = ?
+                    ORDER BY created_at DESC
+                    LIMIT 1
+                    """,
+                    (ord_id,),
                 ).fetchone()
             else:
                 row = con.execute(

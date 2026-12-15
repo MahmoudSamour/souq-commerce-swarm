@@ -584,6 +584,10 @@ class X402PaymentGateway:
             if verify_with_facilitator is not None
             else os.getenv("SOUQ_X402_FACILITATOR_VERIFY", "false").strip().lower() == "true"
         )
+        if not use_facilitator and verify_with_facilitator is None:
+            return False, {
+                "error": "EIP-3009 on-chain settlement is not configured (SOUQ_X402_FACILITATOR_VERIFY is disabled). Use prepaid X-API-Key credits or direct Base USDC X-Payment-Tx.",
+            }
         settlement_tx = nullifier_key
         if use_facilitator:
             post_fn = facilitator_post or requests.post

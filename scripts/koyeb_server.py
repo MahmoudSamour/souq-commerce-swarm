@@ -1689,9 +1689,23 @@ async def well_known_x402(request):
     })
 
 
+def _public_base_url(request) -> str:
+    """Resolve canonical public HTTPS base URL for Polar redirects and metadata."""
+    configured = os.environ.get("SOUQ_PUBLIC_URL", "").strip().rstrip("/")
+    if configured:
+        return configured
+    base = str(request.base_url).rstrip("/")
+    fwd_proto = (request.headers.get("x-forwarded-proto") or "").split(",")[0].strip().lower()
+    if fwd_proto == "https" and base.startswith("http://"):
+        base = "https://" + base[len("http://"):]
+    elif base.startswith("http://") and not base.startswith("http://localhost") and not base.startswith("http://127.0.0.1") and not base.startswith("http://testserver"):
+        base = "https://" + base[len("http://"):]
+    return base
+
+
 async def well_known_oauth_protected_resource(request):
     """MCP Streamable HTTP protected-resource metadata."""
-    base = str(request.base_url).rstrip("/")
+    base = _public_base_url(request)
     return JSONResponse({
         "resource": f"{base}/mcp",
         "bearer_methods_supported": ["header"],
@@ -2094,7 +2108,7 @@ async def api_checkout_create(request):
 
     sku = str(body.get("sku") or "api_credit_pack_5").strip()
     customer_email = body.get("customer_email")
-    base = str(request.base_url).rstrip("/")
+    base = _public_base_url(request)
     raw_success_url = body.get("success_url")
     if raw_success_url is not None and str(raw_success_url).strip() != "":
         success_url = _validate_same_origin_url(str(raw_success_url), request)
@@ -2655,4 +2669,4 @@ app = Starlette(debug=False, routes=routes, middleware=middleware)
 if __name__ == "__main__":
     port = int(os.environ.get("PORT", 8000))
     print(f"🚀 SOUQ Koyeb Server v0.3.0 starting on port {port}...")
-    uvicorn.run(app, host="0.0.0.0", port=port)
+    uvicorn.run(app, host="0.0.0.0", port=port, proxy_headers=True, forwarded_allow_ips="*")
