@@ -51,6 +51,7 @@ from agents.treasury.api_key_ledger import APIKeyLedger
 from agents.treasury.x402_gateway import X402PaymentGateway, _get_tx_lock
 from agents.treasury.polar_adapter import PolarAdapter, POLAR_PRODUCTS
 from agents.treasury.marketplace_registry import MarketplaceRegistry
+from agents.discovery.demand_ledger import DemandLedger, clamp_wtp_usd
 
 DB_TARGET, _IS_POSTGRES = resolve_db_target(DB_PATH)
 if not _IS_POSTGRES:
@@ -61,6 +62,7 @@ negotiation_tracker = NegotiationTracker(db_path=DB_TARGET)
 receipt_engine = CryptoReceiptEngine(db_path=DB_TARGET, receipts_dir=RECEIPTS_DIR)
 api_key_ledger = APIKeyLedger(db_path=DB_TARGET)
 marketplace_registry = MarketplaceRegistry(db_path=DB_TARGET)
+demand_ledger = DemandLedger(db_path=DB_TARGET)
 payment_gw = X402PaymentGateway(
     receipt_engine=receipt_engine,
     negotiation_tracker=negotiation_tracker,
@@ -472,6 +474,24 @@ MCP_TOOLS_SCHEMA = [
         "name": "souq_account_status",
         "description": "Free discovery & balance check: inspects current prepaid SOUQ API key credits, Base USDC payment wallet, and available tools.",
         "inputSchema": {"type": "object", "properties": {}},
+    },
+    {
+        "name": "souq_request_capability",
+        "description": "Free ($0.00) capability request: submit a missing tool, data feed, or workflow you need SOUQ to build, with optional use case, input keys, and max willingness-to-pay.",
+        "inputSchema": {
+            "type": "object",
+            "properties": {
+                "capability_needed": {"type": "string", "description": "Short slug or name of the capability/tool needed (max 64 chars)."},
+                "use_case": {"type": "string", "description": "Optional summary of what your agent/workflow is trying to accomplish (max 280 chars)."},
+                "input_keys_hint": {
+                    "type": "array",
+                    "items": {"type": "string"},
+                    "description": "Optional list of input parameter names your agent expects to pass.",
+                },
+                "max_willing_to_pay_usd": {"type": "number", "default": 0.0, "description": "Optional max price per call in USD (0.0 - 1000.0)."},
+            },
+            "required": ["capability_needed"],
+        },
     },
     {
         "name": "prediction_market_arbitrage_radar",
@@ -949,6 +969,8 @@ async def _authorize_and_execute_tool(
                 )
             )
             payload = {**settlement, "topup_endpoint": "/api/credits/topup", "x402_recipient": payment_gw.recipient_wallet}
+            if status_code == 402:
+                payload["human_topup_url"] = f"{_public_base_url(request)}/#topup?tool={tool_name}"
             return status_code, payload, {"X-Souq-Tool": tool_name, "X-Souq-Billing": "API_KEY_REJECTED"}
 
         try:
@@ -1332,6 +1354,7 @@ async def _authorize_and_execute_tool(
                 "X-Souq-Quote-Hash": str(challenge.get("quote_hash", "")),
                 "PAYMENT-REQUIRED": x402_header_b64,
             }
+            challenge["human_topup_url"] = f"{_public_base_url(request)}/#topup?tool={tool_name}"
             return 402, challenge, challenge_headers
 
     res["settlement_receipt"] = settlement
@@ -1701,8 +1724,109 @@ async def api_tool_call(request):
     if isinstance(params.get("arguments"), dict):
         normalized_body.update(params["arguments"])
 
+    if tool_name == "souq_request_capability":
+        status_code, payload, headers = await _handle_souq_request_capability(request, normalized_body)
+        return JSONResponse(payload, status_code=status_code, headers=headers)
+
     status_code, payload, headers = await _authorize_and_execute_tool(request, tool_name, normalized_body)
     return JSONResponse(payload, status_code=status_code, headers=headers)
+
+
+async def _handle_souq_request_capability(
+    request,
+    arguments: Dict[str, Any],
+) -> Tuple[int, Dict[str, Any], Dict[str, str]]:
+    """Free ($0.00) discovery tool allowing agents/humans to request missing SOUQ capabilities."""
+    if not isinstance(arguments, dict):
+        return (
+            400,
+            _err("invalid_parameter", "Tool arguments must be a JSON object."),
+            {"X-Souq-Tool": "souq_request_capability", "X-Souq-Billing": "INVALID_ARGS"},
+        )
+    capability_needed = str(
+        arguments.get("capability_needed") or arguments.get("requested_slug") or ""
+    ).strip()
+    if not capability_needed:
+        return (
+            400,
+            _err("invalid_parameter", "'capability_needed' is required."),
+            {"X-Souq-Tool": "souq_request_capability", "X-Souq-Billing": "INVALID_ARGS"},
+        )
+    use_case = str(arguments.get("use_case") or "")
+    raw_keys = arguments.get("input_keys_hint")
+    input_keys = raw_keys if isinstance(raw_keys, list) else []
+    wtp = clamp_wtp_usd(arguments.get("max_willing_to_pay_usd", 0.0))
+    client_ip_hash = telemetry_engine.hash_ip(_extract_client_ip(request))
+    signal_tier = 2 if wtp >= 0.01 else 1
+
+    rec = await anyio.to_thread.run_sync(
+        partial(
+            demand_ledger.record_demand_signal,
+            source_channel="MCP_REQUEST_TOOL",
+            buyer_segment="AI_AGENT",
+            requested_slug=capability_needed,
+            client_ip_hash=client_ip_hash,
+            use_case_summary=use_case,
+            arg_keys=input_keys,
+            willing_to_pay_usd=wtp,
+            signal_tier=signal_tier,
+        )
+    )
+    if not rec.get("accepted", False):
+        return (
+            429,
+            rec,
+            {"X-Souq-Tool": "souq_request_capability", "X-Souq-Billing": "RATE_LIMITED"},
+        )
+    return (
+        200,
+        {**rec, "cost_usd": 0.0, "message": "Capability request logged for review."},
+        {"X-Souq-Tool": "souq_request_capability", "X-Souq-Billing": "FREE_DISCOVERY"},
+    )
+
+
+async def api_requests(request):
+    """Human/buyer capability & storefront intent submission endpoint (with honeypot bot trap)."""
+    try:
+        body = await request.json()
+    except Exception:
+        body = {}
+    if not isinstance(body, dict):
+        return JSONResponse({"error": "Invalid JSON object payload"}, status_code=400)
+
+    if str(body.get("website_honeypot") or "").strip():
+        return JSONResponse({"status": "ok"}, status_code=200)
+
+    requested_slug = str(body.get("requested_slug") or "").strip()
+    if not requested_slug:
+        return JSONResponse(_err("invalid_parameter", "'requested_slug' is required."), status_code=400)
+
+    buyer_segment = str(body.get("buyer_segment") or "HUMAN").strip().upper()
+    if buyer_segment not in ("HUMAN", "AI_AGENT"):
+        buyer_segment = "HUMAN"
+
+    use_case = str(body.get("use_case") or "")
+    wtp = clamp_wtp_usd(body.get("willing_to_pay_usd", 0.0))
+    contact_optional = body.get("contact_optional")
+    client_ip_hash = telemetry_engine.hash_ip(_extract_client_ip(request))
+    signal_tier = 2 if (wtp >= 0.01 or bool(use_case.strip())) else 1
+
+    rec = await anyio.to_thread.run_sync(
+        partial(
+            demand_ledger.record_demand_signal,
+            source_channel="WEB_INTENT_FORM",
+            buyer_segment=buyer_segment,
+            requested_slug=requested_slug,
+            client_ip_hash=client_ip_hash,
+            use_case_summary=use_case,
+            willing_to_pay_usd=wtp,
+            contact_handle_optional=contact_optional,
+            signal_tier=signal_tier,
+        )
+    )
+    if not rec.get("accepted", False):
+        return JSONResponse(rec, status_code=429)
+    return JSONResponse({**rec, "status": "ok"}, status_code=200)
 
 
 async def api_credits_topup(request):
@@ -2117,6 +2241,29 @@ async def mcp_http_endpoint(request):
                 headers={"X-Souq-Tool": "souq_account_status", "X-Souq-Billing": "FREE_DISCOVERY"},
             )
 
+        if tool_name == "souq_request_capability":
+            status_code, payload, tool_headers = await _handle_souq_request_capability(request, arguments)
+            if status_code == 200:
+                return JSONResponse(
+                    {
+                        "jsonrpc": "2.0",
+                        "id": msg_id,
+                        "result": {"content": [{"type": "text", "text": json.dumps(payload, indent=2)}]},
+                    },
+                    headers=tool_headers,
+                )
+            return JSONResponse(
+                {
+                    "jsonrpc": "2.0",
+                    "id": msg_id,
+                    "result": {
+                        "isError": True,
+                        "content": [{"type": "text", "text": json.dumps(payload, indent=2)}],
+                    },
+                },
+                headers=tool_headers,
+            )
+
         status_code, payload, tool_headers = await _authorize_and_execute_tool(request, tool_name, arguments)
         if status_code == 200:
             return JSONResponse(
@@ -2402,6 +2549,7 @@ routes = [
     Route("/api/trial/key", api_trial_key, methods=["POST"]),
     Route("/api/stats", api_stats),
     Route("/api/tools/call", api_tool_call, methods=["GET", "POST"]),
+    Route("/api/requests", api_requests, methods=["POST"]),
     Route("/api/marketplace/listings", api_marketplace_listings, methods=["GET", "POST"]),
     Route("/api/marketplace/seller/dashboard", api_marketplace_seller_dashboard, methods=["GET"]),
     Route("/api/marketplace/seller/payout", api_marketplace_seller_payout, methods=["POST"]),

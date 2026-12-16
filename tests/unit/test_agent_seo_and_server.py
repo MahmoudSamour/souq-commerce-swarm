@@ -223,7 +223,8 @@ def test_remote_streamable_http_mcp_endpoint(client):
 
     list_resp = client.post("/mcp", json={"jsonrpc": "2.0", "id": 2, "method": "tools/list", "params": {}})
     assert list_resp.status_code == 200
-    assert len(list_resp.json()["result"]["tools"]) == 7
+    assert len(list_resp.json()["result"]["tools"]) == 8
+    assert any(t["name"] == "souq_request_capability" for t in list_resp.json()["result"]["tools"])
 
     status_resp = client.post(
         "/mcp",
@@ -364,7 +365,7 @@ def test_openapi_mcp_and_client_schema_consistency(client, server_module, monkey
     assert set(disk_props["tool"]["enum"]) == set(live_props["tool"]["enum"])
 
     server_schemas = {t["name"]: t for t in server_module.MCP_TOOLS_SCHEMA}
-    paid_server_tools = {name for name in server_schemas if name != "souq_account_status"}
+    paid_server_tools = {name for name in server_schemas if name not in ("souq_account_status", "souq_request_capability")}
     assert paid_server_tools == set(server_module.TOOL_ECONOMICS.keys())
     assert set(disk_props["tool"]["enum"]) == paid_server_tools
 
