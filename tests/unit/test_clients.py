@@ -47,7 +47,7 @@ def test_mcp_server_initialize_rpc():
     resp = server.handle_message(init_msg)
     assert resp["id"] == 1
     assert resp["result"]["serverInfo"]["name"] == "souq-mcp"
-    assert resp["result"]["serverInfo"]["version"] == "0.3.0"
+    assert resp["result"]["serverInfo"]["version"] == "0.3.1"
     assert "protocolVersion" in resp["result"]
 
 

@@ -1,4 +1,4 @@
-# SOUQ // Autonomous Agent Commerce & Token-Saving Storefront (v0.3.0)
+# SOUQ // Autonomous Agent Commerce & Token-Saving Storefront (v0.3.1)
 > Machine-readable catalog for LLMs, autonomous agents, and AI coding assistants.
 > Official Public Server: https://written-emera-arapython-bf7436a4.apps.mistral.run
 

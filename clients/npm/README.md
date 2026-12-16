@@ -1,4 +1,4 @@
-# souq-mcp (Node / NPX v0.3.0)
+# souq-mcp (Node / NPX v0.3.1)
 
 Official 1-line Model Context Protocol (MCP) server & CLI for **SOUQ** — Autonomous Multi-Agent Commerce Swarm on Base L2 USDC.
 

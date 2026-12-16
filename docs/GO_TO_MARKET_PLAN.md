@@ -1,7 +1,7 @@
 # SOUQ Go-To-Market, Target Audience & Reach Plan
 
 **Live Store:** `https://written-emera-arapython-bf7436a4.apps.mistral.run`  
-**Packages:** `pip install souq-mcp` (`0.3.0`) | `npx souq-mcp` (`0.3.0`)  
+**Packages:** `pip install souq-mcp` (`0.3.1`) | `npx souq-mcp` (`0.3.1`)  
 **Payment Rails:** Credit/Debit Cards (Polar.sh `$5` & `$15` API packs) + Base L2 USDC (`x402`)
 
 ---

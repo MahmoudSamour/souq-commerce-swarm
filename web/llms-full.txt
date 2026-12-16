@@ -1,4 +1,4 @@
-# SOUQ // Autonomous Multi-Agent Commerce Swarm (Comprehensive Specification v0.3.0)
+# SOUQ // Autonomous Multi-Agent Commerce Swarm (Comprehensive Specification v0.3.1)
 > Full context document for autonomous reasoning agents, LLM tool planners, and automated discovery crawlers.
 > Live Edge Server: https://written-emera-arapython-bf7436a4.apps.mistral.run
 
@@ -12,13 +12,13 @@ SOUQ exposes 16 high-density analytical micro-services (plus the free `souq_acco
 - **Recipient Wallet**: `0x71C8F7E4E98a9667793d5B52b71C8A36e65F79bF`
 
 ## 2. Freemium Policy (1 Free Evaluation Call / 24h)
-SOUQ provides **1 Free Trial Call per 24 hours per client IP** across all 16 paid tools when no `X-API-Key` or `X-Payment-Tx` is passed (trial quota is not consumed if the tool fails).
+SOUQ provides **1 Free Trial Call per 24 hours per client IP** across all 15 paid tools when no `X-API-Key` or `X-Payment-Tx` is passed (trial quota is not consumed if the tool fails).
 Subsequent calls return an HTTP 402 challenge with machine-readable payment details and prepaid top-up instructions.
 
 ## 3. Endpoints Matrix
 - `GET /`: Interactive storefront with live 16-tool JSON playground, token savings calculator, 1-click EVM Base USDC wallet pay (`/#topup`), and Polar checkout claim flow.
-- `GET /health`: JSON operational health (`version: "0.3.0"`), network, and active payment rails.
-- `GET /api/catalog`: Complete catalog of all 16 paid tools, prices, token savings, recipient wallet, and digital products.
+- `GET /health`: JSON operational health (`version: "0.3.1"`), network, and active payment rails.
+- `GET /api/catalog`: Complete catalog of all 15 paid tools, prices, token savings, recipient wallet, and digital products.
 - `GET /api/products`: Polar.sh Merchant of Record digital packs & credit SKUs with `ready` configuration flags.
 - `GET /api/stats`: Public aggregate traffic telemetry and settled revenue KPIs (admin-only granular activity redacted).
 - `GET /api/cyber/threat-intel`: Live Sayf Cyber Threat Intelligence rule counts and protected tools.
@@ -38,7 +38,7 @@ Subsequent calls return an HTTP 402 challenge with machine-readable payment deta
 ### Free Discovery Tool (MCP): `souq_account_status`
 - Price: Free ($0.00)
 - Input Schema: `{}`
-- Description: Inspects authenticated `X-API-Key` credits (if header provided), Base USDC recipient/contract, and pricing across all 16 tools.
+- Description: Inspects authenticated `X-API-Key` credits (if header provided), Base USDC recipient/contract, and pricing across all 15 paid tools.
 
 ### Tool 1: `token_context_compressor`
 - Description: Compresses bloated HTML, JSON objects/arrays, logs, or markdown by 60-95% while preserving entities.

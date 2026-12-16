@@ -62,6 +62,7 @@ POLAR_PRODUCTS: Dict[str, Dict[str, Any]] = {
         "checkout_url_env": "POLAR_CHECKOUT_URL_CREDIT_15",
     },
     "crypto_5y_microstructure_lake": {
+        "enabled": False,
         "name": "5-Year High-Frequency Crypto Microstructure & Volatility Lake",
         "description": "Cleaned historical order-book imbalance, funding rates, and volatility datasets in Parquet + DuckDB format.",
         "price_usd": 49.00,
@@ -72,6 +73,7 @@ POLAR_PRODUCTS: Dict[str, Dict[str, Any]] = {
         "asset_url_env": "SOUQ_ASSET_URL_MICROSTRUCTURE",
     },
     "agent_guardrail_eval_suite": {
+        "enabled": False,
         "name": "Agent Guardrail & Prompt Injection Eval Suite (50K Pairs)",
         "description": "50,000 adversarial prompt-response stress-testing pairs for validating LLM & MCP firewalls.",
         "price_usd": 79.00,
@@ -237,7 +239,7 @@ class PolarAdapter:
                 "price_usd": spec["price_usd"],
                 "credit_usd": spec["credit_usd"],
                 "kind": spec["kind"],
-                "ready": bool(checkout_ready and asset_ready),
+                "ready": bool(spec.get("enabled", True) and checkout_ready and asset_ready),
             }
         return catalog
 

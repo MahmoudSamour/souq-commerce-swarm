@@ -2,7 +2,7 @@
 
 const readline = require("readline");
 
-let VERSION = "0.3.0";
+let VERSION = "0.3.1";
 try {
   VERSION = require("../package.json").version || VERSION;
 } catch {

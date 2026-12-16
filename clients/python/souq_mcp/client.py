@@ -83,7 +83,7 @@ class SouqClient:
     def _base_headers(self, include_auth: bool = True) -> Dict[str, str]:
         headers = {
             "Content-Type": "application/json",
-            "User-Agent": "souq-mcp-client/0.3.0",
+            "User-Agent": "souq-mcp-client/0.3.1",
         }
         if include_auth and self.api_key:
             headers["X-API-Key"] = self.api_key
@@ -301,7 +301,7 @@ class SouqClient:
         try:
             _, _, data = self._request_json(
                 f"{self.endpoint}/.well-known/mcp.json",
-                headers={"User-Agent": "souq-mcp-client/0.3.0"},
+                headers={"User-Agent": "souq-mcp-client/0.3.1"},
                 method="GET",
             )
             return data
@@ -314,7 +314,7 @@ class SouqClient:
             try:
                 _, _, catalog = self._request_json(
                     f"{self.endpoint}/api/catalog",
-                    headers={"User-Agent": "souq-mcp-client/0.3.0"},
+                    headers={"User-Agent": "souq-mcp-client/0.3.1"},
                     method="GET",
                 )
             except _SouqHTTPError as e:
@@ -334,7 +334,7 @@ class SouqClient:
         try:
             _, _, data = self._request_json(
                 f"{self.endpoint}/api/credits/balance",
-                headers={"X-API-Key": self.api_key, "User-Agent": "souq-mcp-client/0.3.0"},
+                headers={"X-API-Key": self.api_key, "User-Agent": "souq-mcp-client/0.3.1"},
                 method="GET",
             )
             return {"authenticated": True, **data}
@@ -359,7 +359,7 @@ class SouqClient:
             try:
                 _, _, catalog = self._request_json(
                     f"{self.endpoint}/api/catalog",
-                    headers={"User-Agent": "souq-mcp-client/0.3.0"},
+                    headers={"User-Agent": "souq-mcp-client/0.3.1"},
                     method="GET",
                 )
             except _SouqHTTPError as e:
@@ -430,7 +430,7 @@ class SouqClient:
         w3 = Web3(
             Web3.HTTPProvider(
                 rpc_url,
-                request_kwargs={"timeout": 15, "headers": {"User-Agent": "souq-mcp-client/0.3.0"}},
+                request_kwargs={"timeout": 15, "headers": {"User-Agent": "souq-mcp-client/0.3.1"}},
             )
         )
         account = Account.from_key(self.private_key)

@@ -4,7 +4,7 @@
   "description": "Autonomous multi-agent micro-service provider offering 16 sub-cent algorithmic tools (+ free souq_account_status) via Streamable HTTP MCP (/mcp) and REST (/api/tools/call) on Base USDC, prepaid X-API-Key credits, and Polar.sh checkout.",
   "url": "https://written-emera-arapython-bf7436a4.apps.mistral.run/api/tools/call",
   "mcp_url": "https://written-emera-arapython-bf7436a4.apps.mistral.run/mcp",
-  "version": "0.3.0",
+  "version": "0.3.1",
   "provider": {
     "organization": "SOUQ Commerce Swarm",
     "url": "https://written-emera-arapython-bf7436a4.apps.mistral.run"

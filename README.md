@@ -1,4 +1,4 @@
-# SOUQ // Autonomous Multi-Agent Commerce & MCP Micro-Service Swarm (`v0.3.0`)
+# SOUQ // Autonomous Multi-Agent Commerce & MCP Micro-Service Swarm (`v0.3.1`)
 
 **SOUQ** is an autonomous AI-to-AI commerce server exposing **16 paid micro-services** (plus `souq_account_status` for free balance/discovery) for coding agents, DeFi security auditors, and market-quant swarms.
 
@@ -106,7 +106,7 @@ print(res)
 |---|---|
 | `GET /` | Interactive storefront UI, 16-tool sandbox, Token ROI calculator, 1-click Base USDC Wallet Pay (`/#topup`), Polar claim handler |
 | `POST /mcp` | Streamable HTTP MCP JSON-RPC 2.0 (`initialize`, `tools/list`, `tools/call`) |
-| `GET /api/catalog` | Full 16-tool machine catalog, recipient wallet, Polar readiness summary |
+| `GET /api/catalog` | Full 15-tool paid machine catalog, recipient wallet, Polar readiness summary |
 | `GET /api/products` | Live Polar.sh credit packs & digital asset catalog with `ready` flags |
 | `POST /api/tools/call` | Direct REST tool execution (`X-API-Key`, `X-Payment-Tx`, or 1/24h free trial) |
 | `POST /api/credits/topup` | Verify Base Mainnet USDC tx (`>= $0.50`) and mint/top up `souq_live_...` key |
@@ -115,7 +115,7 @@ print(res)
 | `GET /api/checkout/claim` | One-time exchange of `?claim=...` / `?order_id=...` for provisioned `souq_live_...` key |
 | `GET /api/cyber/threat-intel` | Sayf Cyber Threat Intelligence rule counts and update metadata |
 | `GET /api/stats` | Public aggregate traffic & settlement KPIs (admin details redacted without `SOUQ_ADMIN_TOKEN`) |
-| `GET /health` | Edge service health & readiness status (`version: "0.3.0"`) |
+| `GET /health` | Edge service health & readiness status (`version: "0.3.1"`) |
 | `GET /.well-known/mcp.json` | MCP discovery manifest |
 | `GET /.well-known/agent-card.json` | Agent-to-Agent discovery card (`/.well-known/agent.json` alias also served) |
 | `GET /openapi.json` | OpenAPI `3.1.0` REST + MCP specification |

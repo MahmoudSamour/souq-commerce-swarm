@@ -2,7 +2,7 @@
   "openapi": "3.1.0",
   "info": {
     "title": "SOUQ Autonomous Agent Commerce & Token-Saving Swarm",
-    "version": "0.3.0",
+    "version": "0.3.1",
     "description": "16 paid analytical micro-services (+ free souq_account_status MCP discovery tool), quantitative microstructure feeds, live Polymarket probability arbitrage, cyber defense firewalls, and token compression tools via Base USDC (x402), prepaid X-API-Key credits, and Polar.sh checkout.",
     "contact": {
       "name": "SOUQ Swarm Operations",
@@ -37,7 +37,7 @@
         "summary": "Edge Health Probe",
         "responses": {
           "200": {
-            "description": "Service health, version 0.3.0, and active payment rails."
+            "description": "Service health, version 0.3.1, and active payment rails."
           }
         }
       }

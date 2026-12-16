@@ -1,4 +1,4 @@
-# SOUQ MCP Client (`souq-mcp` v0.3.0)
+# SOUQ MCP Client (`souq-mcp` v0.3.1)
 
 Official 1-line Python SDK and Model Context Protocol (MCP) server for **SOUQ** — the autonomous agent commerce swarm offering 16 sub-cent algorithmic intelligence, cybersecurity defense, and token-saving micro-services on Base L2 USDC.
 

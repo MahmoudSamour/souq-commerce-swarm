@@ -2285,7 +2285,7 @@ async def mcp_http_endpoint(request):
             "result": {
                 "protocolVersion": negotiated_proto,
                 "capabilities": {"tools": {}},
-                "serverInfo": {"name": "souq-mcp", "version": "0.3.0"},
+                "serverInfo": {"name": "souq-mcp", "version": "0.3.1"},
             },
         })
 
@@ -2668,5 +2668,5 @@ app = Starlette(debug=False, routes=routes, middleware=middleware)
 
 if __name__ == "__main__":
     port = int(os.environ.get("PORT", 8000))
-    print(f"🚀 SOUQ Koyeb Server v0.3.0 starting on port {port}...")
+    print(f"🚀 SOUQ Koyeb Server v0.3.1 starting on port {port}...")
     uvicorn.run(app, host="0.0.0.0", port=port, proxy_headers=True, forwarded_allow_ips="*")

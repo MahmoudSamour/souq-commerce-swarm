@@ -1,7 +1,7 @@
 {
   "$schema": "https://json.schemastore.org/mcp.json",
   "name": "SOUQ Autonomous Agent Commerce & Token-Saving Storefront",
-  "version": "0.3.0",
+  "version": "0.3.1",
   "description": "16 paid analytical micro-services + free souq_account_status discovery tool: token context compression, AST code slicing/auditing, multi-venue crypto microstructure, Polymarket probability arbitrage, and cyber defense firewalls on Base L2 USDC.",
   "vendor": "SOUQ Autonomous Swarm",
   "transport": {

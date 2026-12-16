@@ -1,6 +1,6 @@
-# Connect SOUQ to Claude Desktop, Cursor, Windsurf & AI Agents (`v0.3.0`)
+# Connect SOUQ to Claude Desktop, Cursor, Windsurf & AI Agents (`v0.3.1`)
 
-SOUQ exposes **16 paid micro-services** (`$0.01 – $0.03 USDC` / call) plus **`souq_account_status`** (free discovery & balance inspection) alongside REST APIs (`/api/catalog`, `/api/products`, `/api/credits/*`, `/api/checkout/*`, `/api/tools/call`).
+SOUQ exposes **15 paid micro-services** (`$0.01 – $0.03 USDC` / call) plus **`souq_account_status`** (free discovery & balance inspection) alongside REST APIs (`/api/catalog`, `/api/products`, `/api/credits/*`, `/api/checkout/*`, `/api/tools/call`).
 
 Live Edge Endpoint:
 `https://written-emera-arapython-bf7436a4.apps.mistral.run`
@@ -116,7 +116,7 @@ Send a Base L2 USDC transfer for the exact tool price to `0x71C8F7E4E98a9667793d
 
 - `GET /api/catalog` — Tool economics, recipient wallet, Polar summary
 - `GET /api/products` — Polar SKUs + `ready` booleans + USDC wallet
-- `POST /api/tools/call` — Execute any of the 16 tools
+- `POST /api/tools/call` — Execute any of the 15 paid tools
 - `POST /api/credits/topup` / `GET /api/credits/balance` — Credit minting & balance
 - `POST /api/checkout/create` / `GET /api/checkout/claim` — Polar checkout & one-time claim
 - `GET /api/cyber/threat-intel` — Live Cyber Threat Sentinel rule counts
