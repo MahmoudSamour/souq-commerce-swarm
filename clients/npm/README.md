@@ -32,6 +32,7 @@ curl -s -X POST https://api.souqswarm.tech/api/trial/key
 | Tool | Price (USDC) | Description |
 | :--- | :--- | :--- |
 | `souq_account_status` | **FREE** | Inspect prepaid credit balance, Base USDC wallet, and catalog pricing. |
+| `souq_request_capability` | **FREE** | Submit a missing tool, data feed, or workflow request with optional use case and max willingness-to-pay. |
 | `prediction_market_arbitrage_radar` | **$0.04** | Live Polymarket binary contracts vs Deribit DVOL/realized vol & barrier/European pricing with CLOB book depth. |
 | `smart_contract_honeypot_radar` | **$0.04** | Live Base RPC + Blockscout source/bytecode inspection and honeypot trap detection. |
 | `cross_exchange_arbitrage_scanner` | **$0.03** | Live multi-venue Spot vs Perpetual Futures basis, carry APR, and funding rate arbitrage. |

@@ -24,6 +24,38 @@ const TOOLS_METADATA = [
     }
   },
   {
+    "name": "souq_request_capability",
+    "description": "Free ($0.00) capability request: submit a missing tool, data feed, or workflow you need SOUQ to build, with optional use case, input keys, and max willingness-to-pay.",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "capability_needed": {
+          "type": "string",
+          "description": "Short slug or name of the capability/tool needed (max 64 chars)."
+        },
+        "use_case": {
+          "type": "string",
+          "description": "Optional summary of what your agent/workflow is trying to accomplish (max 280 chars)."
+        },
+        "input_keys_hint": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "description": "Optional list of input parameter names your agent expects to pass."
+        },
+        "max_willing_to_pay_usd": {
+          "type": "number",
+          "default": 0.0,
+          "description": "Optional max price per call in USD (0.0 - 1000.0)."
+        }
+      },
+      "required": [
+        "capability_needed"
+      ]
+    }
+  },
+  {
     "name": "prediction_market_arbitrage_radar",
     "description": "Scans live Polymarket binary contracts vs Deribit DVOL/realized volatility & spot barrier/European pricing with CLOB book depth ($0.04 USDC).",
     "inputSchema": {
