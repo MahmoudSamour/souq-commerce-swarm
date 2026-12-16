@@ -311,7 +311,7 @@ async function getAccountStatus(apiKeyOverride = "") {
     topup_url: `${ENDPOINT}/#topup`,
     topup_endpoint: `${ENDPOINT}/api/credits/topup`,
     message: `Set SOUQ_API_KEY in MCP env for prepaid unlimited micro-calls (fund at ${ENDPOINT}/#topup), or evaluate 1 free call/24h per IP.`,
-    tools_count: Array.isArray(res.data.tools) ? res.data.tools.length : 16
+    tools_count: Array.isArray(res.data.tools) ? res.data.tools.length : 15
   };
 }
 

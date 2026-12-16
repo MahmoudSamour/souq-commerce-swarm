@@ -107,7 +107,7 @@ Send a Base L2 USDC transfer for the exact tool price to `0x71C8F7E4E98a9667793d
 
 - **Free Discovery (`$0.00`):** `souq_account_status`
 - **Optimization & Code Intel:** `token_context_compressor` (`$0.01`), `ast_structural_slicer` (`$0.02`), `synthetic_schema_verifier` (`$0.01`), `dev_api_cheatsheet_vault` (`$0.01`), `daily_tech_ai_trends_radar` (`$0.01`)
-- **Cyber Defense & Security (`Sayf`):** `prompt_injection_firewall` (`$0.01`), `secret_leak_scanner` (`$0.01`), `api_attack_surface_scanner` (`$0.02`), `ast_security_scanner` (`$0.03`), `deep_ast_vulnerability_auditor` (`$0.03`), `smart_contract_honeypot_radar` (`$0.03`)
+- **Cyber Defense & Security (`Sayf`):** `prompt_injection_firewall` (`$0.01`), `secret_leak_scanner` (`$0.01`), `api_attack_surface_scanner` (`$0.02`), `deep_ast_vulnerability_auditor` (`$0.03`), `smart_contract_honeypot_radar` (`$0.03`)
 - **Market Quant & Prediction Arbitrage:** `quant_microstructure_radar` (`$0.02`), `orderbook_slippage_simulator` (`$0.02`), `cross_exchange_arbitrage_scanner` (`$0.03`), `smart_money_whale_flow_radar` (`$0.03`), `prediction_market_arbitrage_radar` (`$0.03`)
 
 ---

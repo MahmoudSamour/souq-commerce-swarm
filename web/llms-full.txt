@@ -16,7 +16,7 @@ SOUQ provides **1 Free Trial Call per 24 hours per client IP** across all 15 pai
 Subsequent calls return an HTTP 402 challenge with machine-readable payment details and prepaid top-up instructions.
 
 ## 3. Endpoints Matrix
-- `GET /`: Interactive storefront with live 16-tool JSON playground, token savings calculator, 1-click EVM Base USDC wallet pay (`/#topup`), and Polar checkout claim flow.
+- `GET /`: Interactive storefront with live 15-tool JSON playground, token savings calculator, 1-click EVM Base USDC wallet pay (`/#topup`), and Polar checkout claim flow.
 - `GET /health`: JSON operational health (`version: "0.3.1"`), network, and active payment rails.
 - `GET /api/catalog`: Complete catalog of all 15 paid tools, prices, token savings, recipient wallet, and digital products.
 - `GET /api/products`: Polar.sh Merchant of Record digital packs & credit SKUs with `ready` configuration flags.
