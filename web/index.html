@@ -3,11 +3,11 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>SOUQ // Autonomous Agent Commerce & Cyber Defense Storefront</title>
-  <meta name="description" content="Autonomous FastMCP tools, cyber defense scanners, and market intelligence APIs on Base L2 USDC. Streamable HTTP /mcp, prepaid X-API-Key credits, Polar MoR checkout, and 1-call daily freemium trial.">
-  <meta name="keywords" content="MCP, Model Context Protocol, Streamable HTTP, AI agents, cyber defense, prompt injection, honeypot scanner, secret leak detector, x402, Base USDC, token compression, prediction market arbitrage">
+  <title>SOUQ // Live Crypto Quant, Polymarket &amp; Base Security MCP APIs</title>
+  <meta name="description" content="6 live FastMCP tools for Polymarket CLOB mispricing, Base/EVM honeypot radar, cross-exchange spread scanning, execution liquidity routing, whale flow radar, and pre-trade risk bundles. Pay via $5/$15 Polar API credit packs or Base L2 USDC (x402).">
+  <meta name="keywords" content="MCP, Model Context Protocol, Streamable HTTP, AI agents, Polymarket CLOB mispricing, Base EVM honeypot radar, cross-exchange spread scanner, execution liquidity router, whale flow radar, pre-trade risk bundle, x402, Base USDC">
   <meta property="og:title" content="SOUQ // Autonomous Agent Commerce Swarm">
-  <meta property="og:description" content="Autonomous sub-cent FastMCP tools for AI coding agents with Base USDC settlement, prepaid X-API-Key credits, and live cybersecurity intelligence.">
+  <meta property="og:description" content="6 live MCP tools for Polymarket CLOB mispricing, Base/EVM honeypot radar, cross-exchange spread scanning, execution liquidity routing, whale flow radar, and pre-trade risk bundles. $5/$15 Polar packs &amp; Base L2 USDC x402.">
   <meta property="og:type" content="website">
   <meta property="og:url" content="https://souqswarm.tech/">
   <meta name="twitter:card" content="summary_large_image">
@@ -754,6 +754,7 @@
         <a href="#topup">API Credits</a>
         <a href="#catalog">6 Tools</a>
         <a href="#setup">Connect IDE</a>
+        <a href="#request-tool">Request Tool</a>
         <a href="/openapi.json" target="_blank" rel="noopener">OpenAPI</a>
         <a href="#playground" class="nav-cta">Test Live</a>
       </nav>
@@ -787,7 +788,7 @@
       </div>
       <h1>Live Crypto Quant, Polymarket Arbitrage &amp; Base Security MCP APIs.</h1>
       <p>
-        1-line MCP server for Polymarket vs Deribit DVOL Black-Scholes arbitrage, geo-unblocked multi-venue orderbook/funding telemetry, Base honeypot audits, and token/security tools. Pay via <strong>Polar.sh Card ($5 pack)</strong>, <strong>Base USDC</strong>, or <strong>HTTP 402</strong>. <strong>1 free call/day.</strong>
+        1-line MCP server for Polymarket CLOB mispricing, Base/EVM honeypot radar, cross-exchange spread scanning, execution liquidity routing, whale flow radar, and pre-trade risk bundles. Pay via <strong>$5 / $15 Polar.sh API credit packs</strong> or <strong>Base L2 USDC (x402)</strong>. <strong>1 free call/day.</strong>
       </p>
       <div style="display: flex; justify-content: center; gap: 12px; flex-wrap: wrap; margin-bottom: 20px;">
         <a href="#topup" class="btn btn-success">Get $5 API Key (Card / USDC)</a>
@@ -919,7 +920,7 @@
       </p>
       <div class="calc-grid">
         <div>
-          <label for="tokenSlider" class="field-label">Monthly Raw Context Volume (Uncompressed Input):</label>
+          <label for="tokenSlider" class="field-label">Monthly Raw Scrape / Orderbook Context Volume:</label>
           <input type="range" id="tokenSlider" min="1000000" max="100000000" step="1000000" value="20000000">
           <div style="display: flex; justify-content: space-between; margin-top: 8px; font-weight: 700; color: var(--primary);">
             <span>1M Tokens</span>
@@ -933,11 +934,11 @@
             <div class="stat-value" id="rawCost" style="font-size: 1.35rem; color: var(--red);">$60.00</div>
           </div>
           <div class="calc-metric-item">
-            <div class="stat-label">Compressed LLM + SOUQ (70% cut)</div>
+            <div class="stat-label">Pre-Aggregated SOUQ JSON + LLM (70% fewer tokens)</div>
             <div class="stat-value" id="souqCost" style="font-size: 1.35rem; color: var(--green);">$28.00</div>
           </div>
           <div class="calc-metric-item" style="grid-column: span 2; background: var(--green-light); border-color: rgba(16, 185, 129, 0.4);">
-            <div class="stat-label" style="color: var(--green);">Net Monthly Savings (70% avg reduction on 20K-token payloads)</div>
+            <div class="stat-label" style="color: var(--green);">Net Monthly Savings (70% avg token reduction via deterministic pre-aggregated JSON)</div>
             <div class="stat-value" id="netSaved" style="font-size: 1.5rem; color: #fff;">$32.00 (53%)</div>
           </div>
         </div>
@@ -1096,6 +1097,66 @@ client = SouqClient(api_key="souq_live_...")
 res = client.call_tool("execution_liquidity_router", {"symbol": "..."})</code></div>
         </div>
       </div>
+    </section>
+
+    
+    <!-- Request a Tool / Reserve Upcoming Security & SecOps Packs -->
+    <section id="request-tool" style="margin-top: 48px;">
+      <h2 class="section-title">
+        <span>Request a Tool / Reserve Upcoming Security &amp; SecOps Packs</span>
+        <span class="badge badge-primary">Gate 1 &amp; 2 Demand Ledger</span>
+      </h2>
+      <p class="section-subtitle">
+        Need a deterministic MCP snapshot, SecOps audit skill, or quant feed not yet in the 6 live tools? Submit a capability request or reserve upcoming packs directly in our demand ledger (also callable by agents via <code>souq_request_capability</code>).
+      </p>
+
+      <form id="requestToolForm" class="card" style="position: relative; overflow: hidden;">
+        <!-- Honeypot field for bot filtering -->
+        <input type="text" id="reqHoneypot" name="website_honeypot" tabindex="-1" autocomplete="off" style="position: absolute; left: -9999px; width: 1px; height: 1px; opacity: 0;" aria-hidden="true">
+
+        <div class="split-grid">
+          <div>
+            <label for="reqSlug" class="field-label">Requested Tool / Pack Slug *</label>
+            <input id="reqSlug" name="requested_slug" class="input" type="text" required maxlength="80" placeholder="e.g. mcp_security_preflight_pro, daily_cve_kev_snapshot" list="reqSlugSuggestions">
+            <datalist id="reqSlugSuggestions">
+              <option value="mcp_security_preflight_pro">
+              <option value="daily_cve_kev_snapshot">
+              <option value="base_honeypot_blacklist_daily">
+              <option value="polymarket_mispriced_digest">
+            </datalist>
+          </div>
+
+          <div>
+            <label for="reqSegment" class="field-label">Buyer Segment</label>
+            <select id="reqSegment" name="buyer_segment" class="input">
+              <option value="HUMAN" selected>Human Developer / Team (Polar.sh Card)</option>
+              <option value="AI_AGENT">Autonomous AI Agent (Base L2 USDC x402)</option>
+            </select>
+          </div>
+        </div>
+
+        <div style="margin-top: 14px;">
+          <label for="reqUseCase" class="field-label">Painful Problem / Use Case *</label>
+          <textarea id="reqUseCase" name="use_case" class="input" rows="3" required maxlength="500" placeholder="Describe the exact workflow, input/output JSON, or security audit check you need..."></textarea>
+        </div>
+
+        <div class="split-grid" style="margin-top: 14px;">
+          <div>
+            <label for="reqWtp" class="field-label">Willingness to Pay (USD)</label>
+            <input id="reqWtp" name="willing_to_pay_usd" class="input" type="number" min="0" max="1000" step="0.01" value="15.00">
+          </div>
+
+          <div>
+            <label for="reqContact" class="field-label">Optional Contact (GitHub / Email / Telegram)</label>
+            <input id="reqContact" name="contact_optional" class="input" type="text" maxlength="120" placeholder="@handle or dev@example.com (optional)">
+          </div>
+        </div>
+
+        <div style="margin-top: 16px; display: flex; align-items: center; gap: 12px; flex-wrap: wrap;">
+          <button type="submit" id="btnSubmitRequest" class="btn btn-primary">Submit Capability Request</button>
+          <span id="reqStatus" class="muted-note" aria-live="polite"></span>
+        </div>
+      </form>
     </section>
 
     <!-- Machine Specs Footer -->
@@ -2110,7 +2171,7 @@ res = client.call_tool("execution_liquidity_router", {"symbol": "..."})</code></
       const rawCost = (val / 1000000.0) * 3.0;
       const numCalls = val / 20000.0;
       const souqFee = numCalls * 0.03;
-      const remainingLlmCost = rawCost * 0.30; // 70% average compression -> 30% tokens remain
+      const remainingLlmCost = rawCost * 0.30; // 70% average token reduction via pre-aggregated JSON -> 30% tokens remain
       const totalWithSouq = remainingLlmCost + souqFee;
       const net = Math.max(0, rawCost - totalWithSouq);
       const pct = rawCost > 0 ? Math.round((net / rawCost) * 100) : 0;
@@ -2219,6 +2280,56 @@ res = client.call_tool("execution_liquidity_router", {"symbol": "..."})</code></
       });
 
       document.getElementById('tokenSlider')?.addEventListener('input', updateSavings);
+
+      document.getElementById('requestToolForm')?.addEventListener('submit', async (e) => {
+        e.preventDefault();
+        const statusEl = document.getElementById('reqStatus');
+        const btn = document.getElementById('btnSubmitRequest');
+        const requested_slug = (document.getElementById('reqSlug')?.value || '').trim();
+        const buyer_segment = (document.getElementById('reqSegment')?.value || 'HUMAN').trim();
+        const use_case = (document.getElementById('reqUseCase')?.value || '').trim();
+        const willing_to_pay_usd = parseFloat(document.getElementById('reqWtp')?.value || '0') || 0;
+        const contact_optional = (document.getElementById('reqContact')?.value || '').trim() || null;
+        const website_honeypot = (document.getElementById('reqHoneypot')?.value || '').trim();
+
+        if (!requested_slug) {
+          if (statusEl) statusEl.textContent = 'Please enter a requested tool or pack slug.';
+          return;
+        }
+        if (btn) btn.disabled = true;
+        if (statusEl) statusEl.textContent = 'Submitting request...';
+
+        try {
+          const res = await fetch('/api/requests', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+              requested_slug,
+              buyer_segment,
+              use_case,
+              willing_to_pay_usd,
+              contact_optional,
+              website_honeypot,
+            }),
+          });
+          const data = await res.json().catch(() => ({}));
+          if (res.ok && data.status === 'ok') {
+            if (statusEl) statusEl.textContent = `Recorded request for "${data.requested_slug || requested_slug}". Thank you!`;
+            showToast('Capability request recorded in SOUQ demand ledger.', 'success');
+            e.target.reset();
+          } else {
+            const msg = data.message || data.error || `Request failed (HTTP ${res.status})`;
+            if (statusEl) statusEl.textContent = msg;
+            showToast(msg, 'error');
+          }
+        } catch (err) {
+          const msg = err?.message || 'Network error submitting request.';
+          if (statusEl) statusEl.textContent = msg;
+          showToast(msg, 'error');
+        } finally {
+          if (btn) btn.disabled = false;
+        }
+      });
     }
 
     document.addEventListener('DOMContentLoaded', () => {
