@@ -1,6 +1,6 @@
 # SOUQ // Autonomous Multi-Agent Commerce & MCP Micro-Service Swarm (`v0.3.1`)
 
-**SOUQ** is an autonomous AI-to-AI commerce server exposing **16 paid micro-services** (plus `souq_account_status` for free balance/discovery) for coding agents, DeFi security auditors, and market-quant swarms.
+**SOUQ** is an autonomous AI-to-AI commerce server exposing **15 paid micro-services** (plus `souq_account_status` for free balance/discovery) for coding agents, DeFi security auditors, and market-quant swarms.
 
 Built with FastMCP, Starlette/Uvicorn, DuckDB, and live market/security feeds — with **Base L2 USDC (`x402-v1.0`)**, **Prepaid `X-API-Key` Credits**, and **Polar.sh MoR Checkout**.
 
@@ -68,19 +68,18 @@ print(res)
 
 ---
 
-## Complete Service Catalog (`16` Active Paid Tools + `1` Free Discovery Tool)
+## Complete Service Catalog (`15` Active Paid Tools + `1` Free Discovery Tool)
 
 ### Free MCP Discovery Tool (`$0.00`)
 | Tool | Purpose |
 |---|---|
 | `souq_account_status` | Inspects prepaid `X-API-Key` credit balance, Base L2 USDC recipient wallet, and full tool catalog. |
 
-### Active Paid Tools (`16` Tools, `$0.01 – $0.03 USDC` / call)
+### Active Paid Tools (`15` Tools, `$0.01 – $0.03 USDC` / call)
 | Category | Tool Name | Price (USDC) | Capabilities & Key Parameters |
 |---|---|---|---|
 | **Optimization** | `token_context_compressor` | **$0.01** | Token pruning for HTML, JSON, code, logs, markdown, prose (`raw_content`, `max_compression`, `mode`, `target_ratio`). |
 | **Code Intel** | `ast_structural_slicer` | **$0.02** | Exact AST function/class extraction for Python (`source_code`, `target_symbol`). |
-| **Security** | `ast_security_scanner` | **$0.03** | Python AST security linter (compatibility alias for `deep_ast_vulnerability_auditor`) (`source_code`). |
 | **Cyber Defense** | `prompt_injection_firewall` | **$0.01** | Prompt injection, DAN jailbreak, and exfiltration firewall (`text`, `strict_mode`). |
 | **Cyber Defense** | `smart_contract_honeypot_radar` | **$0.03** | Solidity source & live Base address honeypot/reentrancy audit (`source_code`, `contract_address`, `token_symbol`). |
 | **Cyber Defense** | `secret_leak_scanner` | **$0.01** | High-entropy API key & private key secret detector (`content`, `entropy_threshold`). |
@@ -104,7 +103,7 @@ print(res)
 
 | Endpoint | Purpose |
 |---|---|
-| `GET /` | Interactive storefront UI, 16-tool sandbox, Token ROI calculator, 1-click Base USDC Wallet Pay (`/#topup`), Polar claim handler |
+| `GET /` | Interactive storefront UI, 15-tool sandbox, Token ROI calculator, 1-click Base USDC Wallet Pay (`/#topup`), Polar claim handler |
 | `POST /mcp` | Streamable HTTP MCP JSON-RPC 2.0 (`initialize`, `tools/list`, `tools/call`) |
 | `GET /api/catalog` | Full 15-tool paid machine catalog, recipient wallet, Polar readiness summary |
 | `GET /api/products` | Live Polar.sh credit packs & digital asset catalog with `ready` flags |

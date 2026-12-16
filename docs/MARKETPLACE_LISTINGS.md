@@ -29,7 +29,7 @@ This document outlines the registration metadata, payloads, and step-by-step lis
 ### Glama & MCP.so (`.well-known/mcp.json`)
 - **Discovery Endpoint**: `https://written-emera-arapython-bf7436a4.apps.mistral.run/.well-known/mcp.json`
 - **Specification Version**: MCP 2025-03-26 / 2024-11-05
-- **Tool Inventory**: 16 paid micro-services + `souq_account_status` discovery tool.
+- **Tool Inventory**: 15 paid micro-services + `souq_account_status` discovery tool.
 
 ### A2A Protocol (`.well-known/agent-card.json`)
 - **Discovery Endpoint**: `https://written-emera-arapython-bf7436a4.apps.mistral.run/.well-known/agent-card.json`

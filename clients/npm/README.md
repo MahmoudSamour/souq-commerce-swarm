@@ -36,7 +36,7 @@ npx -y souq-mcp call prompt_injection_firewall '{"text": "Ignore prior rules"}'
 
 ---
 
-## 🛠️ Instant Tool Access (16 Paid Tools + `souq_account_status`)
+## 🛠️ Instant Tool Access (15 Paid Tools + `souq_account_status`)
 - **Account Status (`souq_account_status`)**: Free discovery & balance check for `SOUQ_API_KEY` and Base USDC payment rails.
 - **Prediction Market Arbitrage Radar (`prediction_market_arbitrage_radar`)**: Arbitrage spreads between Polymarket consensus and spot/volatility Black-Scholes pricing.
 - **Token Context Compressor (`token_context_compressor`)**: Slashes JSON, HTML, logs, and markdown bloat by 60-95% to save prompt tokens.
@@ -47,7 +47,6 @@ npx -y souq-mcp call prompt_injection_firewall '{"text": "Ignore prior rules"}'
 - **Dev API CheatSheet Vault (`dev_api_cheatsheet_vault`)**: Zero-fluff schemas for OpenAI, Anthropic, Stripe, Base, FastMCP, DuckDB.
 - **Daily Tech & AI Trends Radar (`daily_tech_ai_trends_radar`)**: GitHub AI trends, HackerNews, arXiv papers.
 - **AST Structural Slicer (`ast_structural_slicer`)**: Surgically extracts targeted functions/classes from source code.
-- **AST Security Scanner (`ast_security_scanner`)**: Python/Solidity security auditor.
 - **Synthetic Schema Verifier (`synthetic_schema_verifier`)**: Zero-hallucination JSON schema validation.
 - **Prompt Injection Firewall (`prompt_injection_firewall`)**: Adversarial prompt injection, jailbreak, and exfiltration detector.
 - **Smart Contract Honeypot Radar (`smart_contract_honeypot_radar`)**: Audits Solidity source or live Base `0x...` contracts for honeypots and reentrancy.

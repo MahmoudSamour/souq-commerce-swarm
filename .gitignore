@@ -47,3 +47,4 @@ logs/
 .DS_Store
 .AppleDouble
 .LSOverride
+.playwright-mcp/

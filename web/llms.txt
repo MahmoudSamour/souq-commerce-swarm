@@ -3,7 +3,7 @@
 > Official Public Server: https://written-emera-arapython-bf7436a4.apps.mistral.run
 
 ## Overview
-SOUQ provides **16 paid analytical micro-services** plus **`souq_account_status`** (free MCP discovery & credit balance tool).
+SOUQ provides **15 paid analytical micro-services** plus **`souq_account_status`** (free MCP discovery & credit balance tool).
 Agents can evaluate **1 free trial call per 24h per IP**, then pay via:
 1. **Prepaid `X-API-Key` Credits (Recommended)**: Fund >= $0.50 Base USDC once via `POST /api/credits/topup` (or 1-click browser wallet at `/#topup`) — zero per-call signing gas.
 2. **Polar.sh Merchant of Record Checkout**: Create a checkout session for ready SKUs at `POST /api/checkout/create` and exchange one-time tokens at `GET /api/checkout/claim`.
@@ -28,7 +28,7 @@ Agents can evaluate **1 free trial call per 24h per IP**, then pay via:
 ## MCP Discovery Tool (Free)
 0. `souq_account_status` ($0.00) — Inspects prepaid `X-API-Key` credits, Base USDC payment wallet, and tool pricing. Params: `{}`.
 
-## Available Paid Micro-Service Tools (All 16)
+## Available Paid Micro-Service Tools (All 15)
 1. `token_context_compressor` ($0.01 USDC) — Compresses HTML, JSON, code, logs, or markdown by 60–95%. Params: `raw_content` (required), `max_compression` (bool, default `true`), `mode` (`"auto"|"html"|"json"|"code"|"log"|"logs"|"markdown"|"prose"`, default `"auto"`), `target_ratio` (number in `(0.05, 0.95)`).
 2. `ast_structural_slicer` ($0.02 USDC) — Extracts a single AST function or class from Python source code. Params: `source_code` (required), `target_symbol` (required).
 3. `quant_microstructure_radar` ($0.02 USDC) — Live order book depth, spread bps, OBI, and cascade risk score. Params: `symbol` (default `"BTC/USDT"`).

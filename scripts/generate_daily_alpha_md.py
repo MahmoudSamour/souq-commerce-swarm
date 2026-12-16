@@ -30,7 +30,7 @@ def generate_markdown() -> str:
     lines = [
         "# Daily Live Polymarket & Crypto Funding Alpha Snapshot",
         "",
-        f"> **Auto-updated:** `{now_str}` via [`souq-mcp`]({EDGE_URL}/#playground) (5 free calls/day, no signup).",
+        f"> **Auto-updated:** `{now_str}` via [`souq-mcp`]({EDGE_URL}/#playground) (1 free call/day, no signup).",
         "> Run live in Claude/Cursor with `npx -y souq-mcp` or test in the [browser sandbox](" + EDGE_URL + "/#playground).",
         "",
         "## 1. Polymarket vs Deribit DVOL Black-Scholes Discrepancies",
@@ -91,7 +91,7 @@ def generate_markdown() -> str:
         "",
         "---",
         "",
-        f"- **Test 5 free calls/day:** [{EDGE_URL}/#playground]({EDGE_URL}/#playground)",
+        f"- **Test 1 free call/day:** [{EDGE_URL}/#playground]({EDGE_URL}/#playground)",
         f"- **Prepaid $5 API Key (~250 calls, Card or Base USDC):** [{EDGE_URL}/#topup]({EDGE_URL}/#topup)",
         "- **MCP Quickstart:** `npx -y souq-mcp`",
     ])

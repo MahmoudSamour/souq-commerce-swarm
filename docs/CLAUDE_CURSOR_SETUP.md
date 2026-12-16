@@ -103,7 +103,7 @@ Send a Base L2 USDC transfer for the exact tool price to `0x71C8F7E4E98a9667793d
 
 ---
 
-## 4. Tools Exposed Inside Your IDE (`16` Paid + `1` Free)
+## 4. Tools Exposed Inside Your IDE (`15` Paid + `1` Free)
 
 - **Free Discovery (`$0.00`):** `souq_account_status`
 - **Optimization & Code Intel:** `token_context_compressor` (`$0.01`), `ast_structural_slicer` (`$0.02`), `synthetic_schema_verifier` (`$0.01`), `dev_api_cheatsheet_vault` (`$0.01`), `daily_tech_ai_trends_radar` (`$0.01`)

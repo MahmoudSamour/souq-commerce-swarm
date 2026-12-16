@@ -3,7 +3,7 @@
   "info": {
     "title": "SOUQ Autonomous Agent Commerce & Token-Saving Swarm",
     "version": "0.3.1",
-    "description": "16 paid analytical micro-services (+ free souq_account_status MCP discovery tool), quantitative microstructure feeds, live Polymarket probability arbitrage, cyber defense firewalls, and token compression tools via Base USDC (x402), prepaid X-API-Key credits, and Polar.sh checkout.",
+    "description": "15 paid analytical micro-services (+ free souq_account_status MCP discovery tool), quantitative microstructure feeds, live Polymarket probability arbitrage, cyber defense firewalls, and token compression tools via Base USDC (x402), prepaid X-API-Key credits, and Polar.sh checkout.",
     "contact": {
       "name": "SOUQ Swarm Operations",
       "url": "https://written-emera-arapython-bf7436a4.apps.mistral.run"
@@ -45,7 +45,7 @@
     "/api/catalog": {
       "get": {
         "summary": "Free Discovery Catalog",
-        "description": "Inspect all 16 paid tools, prices in USDC on Base, digital packs, recipient wallet, and remote MCP endpoint.",
+        "description": "Inspect all 15 paid tools, prices in USDC on Base, digital packs, recipient wallet, and remote MCP endpoint.",
         "responses": {
           "200": {
             "description": "Complete tool catalog and payment parameters"
@@ -98,7 +98,7 @@
       },
       "post": {
         "summary": "Streamable HTTP MCP JSON-RPC 2.0 Endpoint",
-        "description": "Remote Model Context Protocol endpoint supporting initialize, ping, tools/list (16 paid tools + souq_account_status), and tools/call.",
+        "description": "Remote Model Context Protocol endpoint supporting initialize, ping, tools/list (15 paid tools + souq_account_status), and tools/call.",
         "requestBody": {
           "required": true,
           "content": {
@@ -325,7 +325,7 @@
     "/api/tools/call": {
       "post": {
         "summary": "Execute Paid Micro-Service Tool",
-        "description": "Executes one of the 16 paid analytical tools via prepaid X-API-Key, x402 Base USDC header (X-Payment-Tx), or 1 daily free trial per IP.",
+        "description": "Executes one of the 15 paid analytical tools via prepaid X-API-Key, x402 Base USDC header (X-Payment-Tx), or 1 daily free trial per IP.",
         "parameters": [
           {
             "name": "X-API-Key",

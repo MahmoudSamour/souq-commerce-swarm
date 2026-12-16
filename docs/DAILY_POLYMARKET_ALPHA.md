@@ -1,6 +1,6 @@
 # Daily Live Polymarket & Crypto Funding Alpha Snapshot
 
-> **Auto-updated:** `2026-12-16 05:17 UTC` via [`souq-mcp`](https://written-emera-arapython-bf7436a4.apps.mistral.run/#playground) (5 free calls/day, no signup).
+> **Auto-updated:** `2026-12-16 05:17 UTC` via [`souq-mcp`](https://written-emera-arapython-bf7436a4.apps.mistral.run/#playground) (1 free call/day, no signup).
 > Run live in Claude/Cursor with `npx -y souq-mcp` or test in the [browser sandbox](https://written-emera-arapython-bf7436a4.apps.mistral.run/#playground).
 
 ## 1. Polymarket vs Deribit DVOL Black-Scholes Discrepancies
@@ -35,6 +35,6 @@
 
 ---
 
-- **Test 5 free calls/day:** [https://written-emera-arapython-bf7436a4.apps.mistral.run/#playground](https://written-emera-arapython-bf7436a4.apps.mistral.run/#playground)
+- **Test 1 free call/day:** [https://written-emera-arapython-bf7436a4.apps.mistral.run/#playground](https://written-emera-arapython-bf7436a4.apps.mistral.run/#playground)
 - **Prepaid $5 API Key (~250 calls, Card or Base USDC):** [https://written-emera-arapython-bf7436a4.apps.mistral.run/#topup](https://written-emera-arapython-bf7436a4.apps.mistral.run/#topup)
 - **MCP Quickstart:** `npx -y souq-mcp`

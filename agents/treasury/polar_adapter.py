@@ -45,7 +45,7 @@ def _as_utc_datetime(val: Any) -> Optional[datetime]:
 POLAR_PRODUCTS: Dict[str, Dict[str, Any]] = {
     "api_credit_pack_5": {
         "name": "SOUQ Prepaid API Credits ($5 Pack)",
-        "description": "Prepaid $5.00 credit key (~250 tool calls across all 16+ MCP quant, token-compression, and security endpoints). Pass via X-API-Key or SOUQ_API_KEY.",
+        "description": "Prepaid $5.00 credit key (~250 tool calls across all 15+ MCP quant, token-compression, and security endpoints). Pass via X-API-Key or SOUQ_API_KEY.",
         "price_usd": 5.00,
         "credit_usd": 5.00,
         "kind": "api_credits",
@@ -318,6 +318,14 @@ class PolarAdapter:
         spec = POLAR_PRODUCTS.get(sku)
         if not spec:
             return {"status": "error", "error": f"Unknown SKU '{sku}'", "available_skus": list(POLAR_PRODUCTS.keys())}
+
+        if not spec.get("enabled", True):
+            return {
+                "error": "sku_not_yet_configured",
+                "status": "unavailable",
+                "sku": sku,
+                "message": f"SKU '{sku}' is currently disabled.",
+            }
 
         asset_env = spec.get("asset_url_env")
         if asset_env and not os.getenv(asset_env, "").strip():
