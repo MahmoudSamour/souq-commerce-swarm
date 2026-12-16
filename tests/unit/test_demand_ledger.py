@@ -289,3 +289,39 @@ def test_http_402_payload_includes_human_topup_url(isolated_server):
     data_key = res_key.json()
     assert "human_topup_url" in data_key
     assert data_key["human_topup_url"].endswith("/#topup?tool=smart_contract_honeypot_radar")
+
+
+def test_daily_demand_digest_dry_run_empty_duckdb(tmp_path):
+    import json
+    import subprocess
+    import sys
+    from datetime import datetime, timezone
+
+    db_path = tmp_path / "empty_digest.duckdb"
+    out_dir = tmp_path / "reports"
+    proc = subprocess.run(
+        [
+            sys.executable,
+            "scripts/run_daily_demand_digest.py",
+            "--dry-run",
+            "--db-path",
+            str(db_path),
+            "--output-dir",
+            str(out_dir),
+        ],
+        capture_output=True,
+        text=True,
+        check=True,
+    )
+    assert "SOUQ Daily Demand & Revenue Digest" in proc.stdout
+
+    today_utc = datetime.now(timezone.utc).strftime("%Y-%m-%d")
+    report_file = out_dir / f"digest_{today_utc}.json"
+    assert report_file.is_file()
+
+    payload = json.loads(report_file.read_text(encoding="utf-8"))
+    assert payload["backend"] == "duckdb"
+    assert payload["revenue"]["total_24h"] == 0.0
+    assert payload["revenue"]["total_7d"] == 0.0
+    assert payload["revenue"]["total_all_time"] == 0.0
+    assert payload["gate4_approval_requests"] == []

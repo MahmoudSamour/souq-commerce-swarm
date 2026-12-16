@@ -77,6 +77,11 @@ print(json.dumps(summary, indent=2))
         echo "Running Munadi Distribution Herald (Endpoint Audit & Registry Manifest)..."
         "$PYTHON_BIN" agents/distribution/munadi_herald.py
         ;;
+    digest)
+        shift || true
+        echo "Running SOUQ Daily Demand & Revenue Digest..."
+        "$PYTHON_BIN" scripts/run_daily_demand_digest.py "$@"
+        ;;
     daemon)
         INTERVAL_HOURS="${2:-24}"
         echo "Starting SOUQ Autonomous Scheduled Background Daemon (Every $INTERVAL_HOURS hours)..."
@@ -84,7 +89,6 @@ print(json.dumps(summary, indent=2))
             echo "[$(date)] Executing autonomous discovery & cache refresh cycle..."
             "$PYTHON_BIN" -c "
 from agents.core.conductor import RaisConductor
-{"status": "ok"}
 RaisConductor().run_daily_cycle()
 "
             echo "Sleeping for $INTERVAL_HOURS hours. Press Ctrl+C to stop."

@@ -1,0 +1,15 @@
+[Unit]
+Description=SOUQ Daily Demand & Revenue Digest (06:00 UTC)
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=oneshot
+User=mahmoud
+WorkingDirectory=/home/mahmoud/projects/souq-commerce-swarm
+ExecStart=/home/mahmoud/projects/souq-commerce-swarm/.venv/bin/python /home/mahmoud/projects/souq-commerce-swarm/scripts/run_daily_demand_digest.py
+StandardOutput=journal
+StandardError=journal
+
+[Install]
+WantedBy=multi-user.target

@@ -122,13 +122,13 @@ print(res)
 ./souq.sh test
 
 # Verify core engines safely inside an isolated TemporaryDirectory (zero writes to data/)
-/home/mm/Souq/souq-commerce-swarm/.venv/bin/python scripts/verify_full_system.py
+.venv/bin/python scripts/verify_full_system.py
 
 # Export real (non-simulated) tax & audit CSV/JSON receipts
-/home/mm/Souq/souq-commerce-swarm/.venv/bin/python scripts/export_tax_receipts.py --db-path data/souq_treasury_lake.duckdb --output-dir data/exports
+.venv/bin/python scripts/export_tax_receipts.py --db-path data/souq_treasury_lake.duckdb --output-dir data/exports
 
 # Execute end-to-end canary buyer check (or live Base USDC micro-settlement)
-/home/mm/Souq/souq-commerce-swarm/.venv/bin/python scripts/canary_buyer_agent.py --simulate --tool agent_pretrade_risk_bundle
+.venv/bin/python scripts/canary_buyer_agent.py --simulate --tool agent_pretrade_risk_bundle
 ```
 
 ## License

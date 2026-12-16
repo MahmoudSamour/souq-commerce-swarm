@@ -236,6 +236,16 @@ class DemandLedger:
             "signal_tier": tier,
         }
 
+    def _table_exists(self, con: Any, table_name: str) -> bool:
+        try:
+            row = con.execute(
+                "SELECT COUNT(*) FROM information_schema.tables WHERE table_name = ?",
+                (table_name,),
+            ).fetchone()
+            return bool(row and int(row[0]) > 0)
+        except Exception:
+            return False
+
     def _safe_scalar(self, con: Any, sql: str, params: tuple) -> int:
         try:
             row = con.execute(sql, params).fetchone()
@@ -265,6 +275,8 @@ class DemandLedger:
 
         results: Dict[str, Dict[str, Any]] = {}
         with db_transaction(self.db_target, read_only=False) as con:
+            has_telemetry = self._table_exists(con, "http_traffic_telemetry")
+            has_negotiations = self._table_exists(con, "a2a_negotiations")
             existing_rows = con.execute(
                 "SELECT service_slug, last_refreshed_at FROM service_refresh_queue"
             ).fetchall()
@@ -272,7 +284,7 @@ class DemandLedger:
 
             slugs = list(dict.fromkeys([*CANONICAL_TOOLS.keys(), *existing_map.keys()]))
             for slug in slugs:
-                paid_tel_7d = self._safe_scalar(
+                paid_tel_7d = 0 if not has_telemetry else self._safe_scalar(
                     con,
                     """
                     SELECT COUNT(*) FROM http_traffic_telemetry
@@ -283,7 +295,7 @@ class DemandLedger:
                     """,
                     (slug, *_PAID_BILLING_STATUSES, cutoff_7d),
                 )
-                paid_tel_30d = self._safe_scalar(
+                paid_tel_30d = 0 if not has_telemetry else self._safe_scalar(
                     con,
                     """
                     SELECT COUNT(*) FROM http_traffic_telemetry
@@ -294,7 +306,7 @@ class DemandLedger:
                     """,
                     (slug, *_PAID_BILLING_STATUSES, cutoff_30d),
                 )
-                paid_neg_7d = self._safe_scalar(
+                paid_neg_7d = 0 if not has_negotiations else self._safe_scalar(
                     con,
                     """
                     SELECT COUNT(*) FROM a2a_negotiations
@@ -306,7 +318,7 @@ class DemandLedger:
                     """,
                     (slug, cutoff_7d),
                 )
-                paid_neg_30d = self._safe_scalar(
+                paid_neg_30d = 0 if not has_negotiations else self._safe_scalar(
                     con,
                     """
                     SELECT COUNT(*) FROM a2a_negotiations
@@ -322,7 +334,7 @@ class DemandLedger:
                 paid_calls_7d = max(paid_tel_7d, paid_neg_7d)
                 paid_calls_30d = max(paid_tel_30d, paid_neg_30d)
 
-                trials_tel_7d = self._safe_scalar(
+                trials_tel_7d = 0 if not has_telemetry else self._safe_scalar(
                     con,
                     """
                     SELECT COUNT(*) FROM http_traffic_telemetry
@@ -333,7 +345,7 @@ class DemandLedger:
                     """,
                     (slug, *_TRIAL_BILLING_STATUSES, cutoff_7d),
                 )
-                trials_tel_30d = self._safe_scalar(
+                trials_tel_30d = 0 if not has_telemetry else self._safe_scalar(
                     con,
                     """
                     SELECT COUNT(*) FROM http_traffic_telemetry
@@ -344,7 +356,7 @@ class DemandLedger:
                     """,
                     (slug, *_TRIAL_BILLING_STATUSES, cutoff_30d),
                 )
-                trials_neg_7d = self._safe_scalar(
+                trials_neg_7d = 0 if not has_negotiations else self._safe_scalar(
                     con,
                     """
                     SELECT COUNT(*) FROM a2a_negotiations
@@ -354,7 +366,7 @@ class DemandLedger:
                     """,
                     (slug, cutoff_7d),
                 )
-                trials_neg_30d = self._safe_scalar(
+                trials_neg_30d = 0 if not has_negotiations else self._safe_scalar(
                     con,
                     """
                     SELECT COUNT(*) FROM a2a_negotiations
@@ -367,7 +379,7 @@ class DemandLedger:
                 free_trials_7d = max(trials_tel_7d, trials_neg_7d)
                 free_trials_30d = max(trials_tel_30d, trials_neg_30d)
 
-                unique_402_ips_7d = self._safe_scalar(
+                unique_402_ips_7d = 0 if not has_telemetry else self._safe_scalar(
                     con,
                     """
                     SELECT COUNT(DISTINCT client_ip_hash)
@@ -380,7 +392,7 @@ class DemandLedger:
                     (slug, cutoff_7d),
                 )
 
-                exec_total_7d = self._safe_scalar(
+                exec_total_7d = 0 if not has_telemetry else self._safe_scalar(
                     con,
                     """
                     SELECT COUNT(*) FROM http_traffic_telemetry
@@ -391,7 +403,7 @@ class DemandLedger:
                     """,
                     (slug, cutoff_7d),
                 )
-                exec_ok_7d = self._safe_scalar(
+                exec_ok_7d = 0 if not has_telemetry else self._safe_scalar(
                     con,
                     """
                     SELECT COUNT(*) FROM http_traffic_telemetry
@@ -404,12 +416,12 @@ class DemandLedger:
                 )
                 success_rate_7d = round((100.0 * exec_ok_7d / exec_total_7d), 2) if exec_total_7d > 0 else 100.0
 
-                earliest_tel = self._safe_ts(
+                earliest_tel = None if not has_telemetry else self._safe_ts(
                     con,
                     "SELECT MIN(timestamp_utc) FROM http_traffic_telemetry WHERE tool_name = ?",
                     (slug,),
                 )
-                earliest_neg = self._safe_ts(
+                earliest_neg = None if not has_negotiations else self._safe_ts(
                     con,
                     "SELECT MIN(timestamp_utc) FROM a2a_negotiations WHERE tool_requested = ?",
                     (slug,),

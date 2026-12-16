@@ -38,6 +38,7 @@ data/*.duckdb.wal
 data/exports/*.csv
 data/exports/*.json
 data/cache/
+data/reports/
 *.parquet
 *.tar.gz
 *.log

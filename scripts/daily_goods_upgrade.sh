@@ -17,7 +17,7 @@ cd "$DIR"
 
 mkdir -p "$DIR/logs"
 
-export PATH="/home/mm/.local/bin:/usr/local/bin:/usr/bin:/bin:$PATH"
+export PATH="$HOME/.local/bin:/usr/local/bin:/usr/bin:/bin:$PATH"
 
 if [ -f "$DIR/.venv/bin/activate" ]; then
     source "$DIR/.venv/bin/activate"
@@ -37,6 +37,30 @@ if [ -f "$DIR/.env" ]; then
     source "$DIR/.env"
 fi
 set +a
+
+# Demand-gate: exit 0 immediately (zero CPU / zero Git commits) unless
+# prediction_market_arbitrage_radar is ACTIVE_PAID in service_refresh_queue.
+REFRESH_STATE="$(python3 -c "
+from agents.treasury.db_backend import resolve_db_target, db_transaction
+target, _ = resolve_db_target('data/souq_treasury_lake.duckdb')
+state = 'DORMANT'
+try:
+    with db_transaction(target, read_only=True) as con:
+        row = con.execute(
+            'SELECT lifecycle_state FROM service_refresh_queue WHERE service_slug = ?',
+            ('prediction_market_arbitrage_radar',),
+        ).fetchone()
+        if row and row[0]:
+            state = str(row[0])
+except Exception:
+    state = 'DORMANT'
+print(state)
+" 2>/dev/null || echo "DORMANT")"
+
+if [ "$REFRESH_STATE" != "ACTIVE_PAID" ]; then
+    echo "⏭️ Skipping daily_goods_upgrade.sh: prediction_market_arbitrage_radar is $REFRESH_STATE (requires ACTIVE_PAID). Zero CPU / zero Git commits."
+    exit 0
+fi
 
 TIMESTAMP="$(date -u '+%Y-%m-%d %H:%M:%S UTC')"
 echo "===================================================================="

@@ -5,7 +5,7 @@ and future planning exclusively within the SOUQ repository silo (`data/souq_trea
 
 Governed by Mas2 Bot Mandate:
 - SOUQ agents track their own evolution, past steps, and future roadmaps.
-- Strictly isolated to /home/mm/Souq/souq-commerce-swarm with zero cross-repo bleed.
+- Strictly isolated to the SOUQ repository root with zero cross-repo bleed.
 """
 
 import json
