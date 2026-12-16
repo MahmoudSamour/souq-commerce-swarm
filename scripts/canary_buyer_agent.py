@@ -4,7 +4,7 @@ SOUQ // Canary Buyer Agent
 Autonomous buyer agent executing an end-to-end canary verification cycle:
 1. Inspects remote discovery manifest (/.well-known/mcp.json)
 2. Supports prepaid --api-key mode OR x402 Base L2 USDC payment flow
-3. Defaults to low-cost deterministic `execution_liquidity_router` ($0.01 USDC)
+3. Defaults to `execution_liquidity_router` ($0.03 USDC; supports $0.03–$0.06 USDC v0.4.0 tools)
 4. Compatible with both web3 v6 (`rawTransaction`) and web3 v7 (`raw_transaction`)
 5. Strictly asserts HTTP 200 settlement and exits non-zero on error/non-200
 """

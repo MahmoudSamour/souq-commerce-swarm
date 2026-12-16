@@ -1,6 +1,6 @@
 # Connect SOUQ to Claude Desktop, Cursor, Windsurf & AI Agents (`v0.4.0`)
 
-SOUQ exposes **6 paid micro-services** (`$0.01 – $0.03 USDC` / call) plus **`souq_account_status`** (free discovery & balance inspection) alongside REST APIs (`/api/catalog`, `/api/products`, `/api/credits/*`, `/api/checkout/*`, `/api/tools/call`).
+SOUQ exposes **6 paid micro-services** (`$0.03 – $0.06 USDC` / call) plus **`souq_account_status`** (free discovery & balance inspection) alongside REST APIs (`/api/catalog`, `/api/products`, `/api/credits/*`, `/api/checkout/*`, `/api/tools/call`).
 
 Live Edge Endpoint:
 `https://api.souqswarm.tech`
@@ -103,12 +103,15 @@ Send a Base L2 USDC transfer for the exact tool price to `0x71C8F7E4E98a9667793d
 
 ---
 
-## 4. Tools Exposed Inside Your IDE (`15` Paid + `1` Free)
+## 4. Tools Exposed Inside Your IDE (`6` Paid + `1` Free)
 
 - **Free Discovery (`$0.00`):** `souq_account_status`
-- **Optimization & Code Intel:** `agent_pretrade_risk_bundle` (`$0.01`), `agent_pretrade_risk_bundle` (`$0.02`), `agent_pretrade_risk_bundle` (`$0.01`), `agent_pretrade_risk_bundle` (`$0.01`), `agent_pretrade_risk_bundle` (`$0.01`)
-- **Cyber Defense & Security (`Sayf`):** `agent_pretrade_risk_bundle` (`$0.01`), `agent_pretrade_risk_bundle` (`$0.01`), `agent_pretrade_risk_bundle` (`$0.02`), `agent_pretrade_risk_bundle` (`$0.03`), `smart_contract_honeypot_radar` (`$0.03`)
-- **Market Quant & Prediction Arbitrage:** `execution_liquidity_router` (`$0.02`), `execution_liquidity_router` (`$0.02`), `cross_exchange_arbitrage_scanner` (`$0.03`), `smart_money_whale_flow_radar` (`$0.03`), `prediction_market_arbitrage_radar` (`$0.03`)
+- **Prediction Market Arbitrage (`$0.04`):** `prediction_market_arbitrage_radar`
+- **Smart Contract Security (`$0.04`):** `smart_contract_honeypot_radar`
+- **Arbitrage & Basis (`$0.03`):** `cross_exchange_arbitrage_scanner`
+- **Execution & Microstructure (`$0.03`):** `execution_liquidity_router`
+- **Whale Flow Telemetry (`$0.03`):** `smart_money_whale_flow_radar`
+- **Composite Pre-Trade Risk (`$0.06`):** `agent_pretrade_risk_bundle`
 
 ---
 

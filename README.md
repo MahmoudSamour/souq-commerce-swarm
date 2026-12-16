@@ -41,7 +41,7 @@ npx -y souq-mcp
 python -m souq_mcp serve
 SOUQ_API_KEY="souq_live_..." python -m souq_mcp status
 SOUQ_API_KEY="souq_live_..." python -m souq_mcp list
-SOUQ_API_KEY="souq_live_..." python -m souq_mcp call agent_pretrade_risk_bundle '{"raw_content":"...","mode":"auto"}'
+SOUQ_API_KEY="souq_live_..." python -m souq_mcp call execution_liquidity_router '{"symbol":"BTC/USDT","side":"BUY","trade_size_usd":10000}'
 ```
 
 ### Option C: Direct Python SDK (`SouqClient`)
@@ -58,41 +58,32 @@ client = SouqClient(
 # Check account status & pricing
 print(client.balance())
 
-# Compress bloated HTML/logs (60-95% context reduction)
+# Run unified 100-level VWAP + OBI execution liquidity router ($0.03)
 res = client.call_tool(
-    "agent_pretrade_risk_bundle",
-    {"raw_content": "<html>...logs...</html>", "mode": "auto"},
+    "execution_liquidity_router",
+    {"symbol": "BTC/USDT", "side": "BUY", "trade_size_usd": 10000.0},
 )
 print(res)
 ```
 
 ---
 
-## Complete Service Catalog (`15` Active Paid Tools + `1` Free Discovery Tool)
+## Complete Service Catalog (`6` Active Paid Tools + `1` Free Discovery Tool)
 
 ### Free MCP Discovery Tool (`$0.00`)
 | Tool | Purpose |
 |---|---|
 | `souq_account_status` | Inspects prepaid `X-API-Key` credit balance, Base L2 USDC recipient wallet, and full tool catalog. |
 
-### Active Paid Tools (`15` Tools, `$0.01 – $0.03 USDC` / call)
+### Active Paid Tools (`6` Tools, `$0.03 – $0.06 USDC` / call)
 | Category | Tool Name | Price (USDC) | Capabilities & Key Parameters |
 |---|---|---|---|
-| **Optimization** | `agent_pretrade_risk_bundle` | **$0.01** | Token pruning for HTML, JSON, code, logs, markdown, prose (`raw_content`, `max_compression`, `mode`, `target_ratio`). |
-| **Code Intel** | `agent_pretrade_risk_bundle` | **$0.02** | Exact AST function/class extraction for Python (`source_code`, `target_symbol`). |
-| **Cyber Defense** | `agent_pretrade_risk_bundle` | **$0.01** | Prompt injection, DAN jailbreak, and exfiltration firewall (`text`, `strict_mode`). |
-| **Cyber Defense** | `smart_contract_honeypot_radar` | **$0.03** | Solidity source & live Base address honeypot/reentrancy audit (`source_code`, `contract_address`, `token_symbol`). |
-| **Cyber Defense** | `agent_pretrade_risk_bundle` | **$0.01** | High-entropy API key & private key secret detector (`content`, `entropy_threshold`). |
-| **Cyber Defense** | `agent_pretrade_risk_bundle` | **$0.03** | Deep Python AST audit for SQLi, SSRF, YAML/pickle RCE (`source_code`). |
-| **Cyber Defense** | `agent_pretrade_risk_bundle` | **$0.02** | Live HTTPS security headers, CORS, and endpoint exposure scanner (`target_url`, `headers_to_check`). |
-| **Market Quant** | `execution_liquidity_router` | **$0.02** | Live order book depth, spread bps, Order Book Imbalance (`symbol`). |
-| **Market Quant** | `cross_exchange_arbitrage_scanner` | **$0.03** | Spot vs Perpetual basis spreads & funding APR (`symbol`). |
-| **Market Quant** | `execution_liquidity_router` | **$0.02** | Live depth VWAP & slippage bps simulation (`symbol`, `side` `BUY`/`SELL`, `trade_size_usd`). |
-| **Market Quant** | `smart_money_whale_flow_radar` | **$0.03** | Block trade & limit wall Whale Accumulation Index (`symbol`, `block_threshold_usd`). |
-| **Prediction** | `prediction_market_arbitrage_radar` | **$0.03** | Live Polymarket binary prices vs Black-Scholes realized-vol probabilities (`asset`, `limit`). |
-| **Developer Intel** | `agent_pretrade_risk_bundle` | **$0.01** | High-density schemas (`openai`, `anthropic`, `stripe`, `base_evm`, `mcp`, `mcp`, `duckdb`). |
-| **Tech Intel** | `agent_pretrade_risk_bundle` | **$0.01** | Live AI radar across GitHub, HackerNews, and arXiv (`force_refresh`). |
-| **Verification** | `agent_pretrade_risk_bundle` | **$0.01** | Deterministic JSON type schema validation (`data`, `schema`). |
+| **Prediction Market Arbitrage** | `prediction_market_arbitrage_radar` | **$0.04** | Live Polymarket binary contracts vs Deribit DVOL/realized vol & barrier/European pricing with CLOB book depth (`asset`, `limit`). |
+| **Smart Contract Security** | `smart_contract_honeypot_radar` | **$0.04** | Live Base RPC + Blockscout source/bytecode inspection and honeypot trap detection (`contract_address`, `source_code`, `token_symbol`). |
+| **Arbitrage & Basis** | `cross_exchange_arbitrage_scanner` | **$0.03** | Live multi-venue Spot vs Perpetual Futures basis, carry APR, and funding rate arbitrage (`symbol`). |
+| **Execution & Microstructure** | `execution_liquidity_router` | **$0.03** | Unified multi-venue 100-level VWAP/slippage simulator + Order Book Imbalance (OBI) & liquidation cascade router (`symbol`, `side`, `trade_size_usd`). |
+| **Whale Flow Telemetry** | `smart_money_whale_flow_radar` | **$0.03** | Live institutional block trades, liquidity clusters, open interest, and funding imbalances (`symbol`, `block_threshold_usd`). |
+| **Composite Pre-Trade Risk** | `agent_pretrade_risk_bundle` | **$0.06** | Atomic 1-call pre-trade gate combining `smart_contract_honeypot_radar` and `execution_liquidity_router` (`symbol`, `order_size_usd`, `side`, `token_address`, `chain`). |
 
 > **External Feed Readiness Note:** Live market, Polymarket, GitHub/HN/arXiv, and HTTPS auditing tools fetch real upstream data without fabricated numbers; if an upstream feed is offline or blocked in a sandboxed environment, tools return an explicit `upstream_unavailable` error envelope (with automatic `X-API-Key` debit refund on upstream failure).
 > **Polar Digital Assets Note:** Call `GET /api/products` (or inspect `/#topup` in the browser) to see live `ready: true` vs `ready: false` status on Polar SKUs before initiating card checkouts.
@@ -103,16 +94,15 @@ print(res)
 
 | Endpoint | Purpose |
 |---|---|
-| `GET /` | Interactive storefront UI, 15-tool sandbox, Token ROI calculator, 1-click Base USDC Wallet Pay (`/#topup`), Polar claim handler |
+| `GET /` | Interactive storefront UI, 6-tool sandbox, Token ROI calculator, 1-click Base USDC Wallet Pay (`/#topup`), Polar claim handler |
 | `POST /mcp` | Streamable HTTP MCP JSON-RPC 2.0 (`initialize`, `tools/list`, `tools/call`) |
-| `GET /api/catalog` | Full 15-tool paid machine catalog, recipient wallet, Polar readiness summary |
+| `GET /api/catalog` | Full 6-tool paid machine catalog, recipient wallet, Polar readiness summary |
 | `GET /api/products` | Live Polar.sh credit packs & digital asset catalog with `ready` flags |
 | `POST /api/tools/call` | Direct REST tool execution (`X-API-Key`, `X-Payment-Tx`, or 1/24h free trial) |
-| `POST /api/credits/topup` | Verify Base Mainnet USDC tx (`>= $0.50`) and mint/top up `souq_live_...` key |
+| `POST /api/trial/key` (instant `$0.50` `souq_trial_...` key, 1/IP/24h) | `POST /api/credits/topup` | Verify Base Mainnet USDC tx (`>= $0.50`) and mint/top up `souq_live_...` key |
 | `GET /api/credits/balance` | Inspect prepaid balance & spend for an `X-API-Key` |
 | `POST /api/checkout/create` | Create Polar MoR card checkout link with same-origin `success_url` validation |
 | `GET /api/checkout/claim` | One-time exchange of `?claim=...` / `?order_id=...` for provisioned `souq_live_...` key |
-| `GET /api/cyber/threat-intel` | Sayf Cyber Threat Intelligence rule counts and update metadata |
 | `GET /api/stats` | Public aggregate traffic & settlement KPIs (admin details redacted without `SOUQ_ADMIN_TOKEN`) |
 | `GET /health` | Edge service health & readiness status (`version: "0.4.0"`) |
 | `GET /.well-known/mcp.json` | MCP discovery manifest |
