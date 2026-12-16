@@ -81,8 +81,9 @@ def resolve_db_target(
     if target.startswith(("postgres://", "postgresql://")):
         return target, True
     env_url = os.getenv("DATABASE_URL", "").strip()
+    project_default = os.path.abspath(os.path.join(PROJECT_ROOT, default_path))
     is_default = (target == default_path) or (
-        os.path.abspath(target) == os.path.abspath(default_path)
+        os.path.abspath(target) in (os.path.abspath(default_path), project_default)
     )
     if is_default and env_url.startswith(("postgres://", "postgresql://")):
         return env_url, True

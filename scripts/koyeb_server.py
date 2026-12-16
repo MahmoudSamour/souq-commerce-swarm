@@ -234,13 +234,17 @@ _SKIP_TELEMETRY_PATHS = frozenset({
 })
 
 
-def _should_skip_telemetry(path: str, user_agent: str) -> bool:
+def _should_skip_telemetry(path: str, user_agent: str, method: str = "GET") -> bool:
     """Suppresses noisy infrastructure / health probe & static crawler logs without hiding real AI agent visits."""
     if path in _SKIP_TELEMETRY_PATHS:
         return True
+    ua_lower = (user_agent or "").strip().lower()
+    method_upper = (method or "GET").strip().upper()
+    if method_upper == "HEAD" and path in ("/", "/health"):
+        if not ua_lower or any(marker in ua_lower for marker in _HEALTH_PROBE_UA_MARKERS):
+            return True
     if path != "/health":
         return False
-    ua_lower = (user_agent or "").strip().lower()
     if not ua_lower or any(marker in ua_lower for marker in _HEALTH_PROBE_UA_MARKERS):
         return True
     category = telemetry_engine.categorize_user_agent(user_agent, endpoint=path)
@@ -262,7 +266,7 @@ class TrafficTelemetryMiddleware(BaseHTTPMiddleware):
 
         response = await call_next(request)
 
-        if _should_skip_telemetry(path, user_agent):
+        if _should_skip_telemetry(path, user_agent, method):
             return response
 
         duration_ms = max(1, int((time.time() - start_time) * 1000))

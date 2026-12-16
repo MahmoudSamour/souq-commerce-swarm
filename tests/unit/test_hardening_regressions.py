@@ -1000,3 +1000,23 @@ const mod = require("./clients/npm/bin/souq-mcp.js");
     )
     assert proc.returncode == 0, f"stderr: {proc.stderr}\nstdout: {proc.stdout}"
     assert "NODE_REGRESSIONS_OK" in proc.stdout
+def test_resolve_db_target_from_any_cwd(monkeypatch, tmp_path):
+    fake_pg = "postgresql://user:pass@ep-test.us-east-1.aws.neon.tech/neondb?sslmode=require"
+    monkeypatch.setenv("DATABASE_URL", fake_pg)
+    monkeypatch.chdir(tmp_path)
+
+    default_abs = str(REPO_ROOT / "data" / "souq_treasury_lake.duckdb")
+    assert resolve_db_target(default_abs) == (fake_pg, True)
+
+    isolated = str(tmp_path / "isolated.duckdb")
+    assert resolve_db_target(isolated) == (isolated, False)
+
+
+def test_should_skip_telemetry_head_probes_vs_mcp_discovery():
+    from scripts.koyeb_server import _should_skip_telemetry
+
+    assert _should_skip_telemetry("/", "UptimeRobot/2.0", "HEAD") is True
+    assert _should_skip_telemetry("/health", "koyeb-healthcheck", "HEAD") is True
+    assert _should_skip_telemetry("/health", "kube-probe/1.28", "HEAD") is True
+    assert _should_skip_telemetry("/.well-known/mcp.json", "UptimeRobot/2.0", "GET") is False
+    assert _should_skip_telemetry("/mcp", "Claude-User/1.0", "POST") is False
