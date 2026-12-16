@@ -7,7 +7,7 @@ from agents.core.conductor import RaisConductor
 from agents.treasury.crypto_receipt_engine import CryptoReceiptEngine
 from agents.treasury.x402_gateway import ERC20_TRANSFER_TOPIC, X402PaymentGateway
 from agents.analytics.negotiation_tracker import NegotiationTracker
-from agents.production.mcp_tool_builder import MarketMicrostructureEngine
+from agents.production.mcp_tool_builder import ExecutionLiquidityRouter
 
 
 def test_full_agent_to_agent_purchase_and_tax_loop(tmp_path):
@@ -27,11 +27,11 @@ def test_full_agent_to_agent_purchase_and_tax_loop(tmp_path):
     receipt_engine = CryptoReceiptEngine(db_path=db_file, receipts_dir=receipts_dir)
     tracker = NegotiationTracker(db_path=db_file)
     gateway = X402PaymentGateway(receipt_engine=receipt_engine, negotiation_tracker=tracker)
-    micro_engine = MarketMicrostructureEngine()
+    exec_router = ExecutionLiquidityRouter()
 
     # Step 1: Agent calls without payment
     challenge = gateway.generate_402_challenge(
-        tool_name="quant_microstructure_radar",
+        tool_name="execution_liquidity_router",
         price_usdc=0.02,
         client_agent_id="external_trading_agent_01"
     )
@@ -43,7 +43,7 @@ def test_full_agent_to_agent_purchase_and_tax_loop(tmp_path):
     settled, settlement_info = gateway.verify_payment_and_settle(
         tx_hash=tx_hash,
         expected_price_usdc=0.02,
-        tool_name="quant_microstructure_radar",
+        tool_name="execution_liquidity_router",
         payload_data={"symbol": "BTC/USDT"},
         client_agent_id="external_trading_agent_01",
         simulate_test=True
@@ -53,14 +53,14 @@ def test_full_agent_to_agent_purchase_and_tax_loop(tmp_path):
     receipt_id = settlement_info["receipt_id"]
 
     # Step 3: Service executes
-    calc_result = micro_engine.get_microstructure_metrics("BTC/USDT")
-    assert "metrics" in calc_result
+    calc_result = exec_router.route_execution("BTC/USDT", "BUY", 10000.0)
+    assert "microstructure" in calc_result
 
     # Step 4: Replay attack blocked
     replayed, replay_info = gateway.verify_payment_and_settle(
         tx_hash=tx_hash,
         expected_price_usdc=0.02,
-        tool_name="quant_microstructure_radar",
+        tool_name="execution_liquidity_router",
         payload_data={"symbol": "BTC/USDT"},
         client_agent_id="external_trading_agent_01",
         simulate_test=True
@@ -105,7 +105,7 @@ def test_full_agent_to_agent_purchase_and_tax_loop(tmp_path):
     settled_real, real_info = gateway.verify_payment_and_settle(
         tx_hash=real_tx_hash,
         expected_price_usdc=0.02,
-        tool_name="quant_microstructure_radar",
+        tool_name="execution_liquidity_router",
         payload_data={"symbol": "BTC/USDT"},
         client_agent_id="external_trading_agent_02",
         simulate_test=False,

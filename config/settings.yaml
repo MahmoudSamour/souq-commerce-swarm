@@ -19,7 +19,7 @@ logging:
   audit_dir: "data/receipts"
   exports_dir: "data/exports"
 
-fastmcp:
+mcp_server:
   host: "0.0.0.0"
   port: 8402
   transport: "sse"

@@ -29,7 +29,7 @@ Turn SOUQ from a single-seller tool store into an **open two-sided marketplace**
    - Screens every submitted listing (`tool_id`, `title`, `description`, `endpoint_url`) before activation.
    - Blocks SSRF/private IPs (`127.0.0.1`, `10.*`, `169.254.*`, `192.168.*`, `localhost`), enforces `https://` only, rejects PII/malware/illegal keywords, and verifies live healthcheck response `<3.0s`.
 3. **Sayf Cyber Sentinel ([`agents/production/cyber_defense_vault.py`](/home/mm/Souq/souq-commerce-swarm/agents/production/cyber_defense_vault.py)):**
-   - Scans incoming buyer arguments and outgoing seller JSON responses through `prompt_injection_firewall` and `secret_leak_scanner` so malicious third-party sellers cannot inject prompts into buyer agents.
+   - Scans incoming buyer arguments and outgoing seller JSON responses through `agent_pretrade_risk_bundle` and `agent_pretrade_risk_bundle` so malicious third-party sellers cannot inject prompts into buyer agents.
 4. **Sayrafi Treasury & Split Ledger ([`agents/treasury/api_key_ledger.py`](/home/mm/Souq/souq-commerce-swarm/agents/treasury/api_key_ledger.py) & [`agents/treasury/x402_gateway.py`](/home/mm/Souq/souq-commerce-swarm/agents/treasury/x402_gateway.py)):**
    - Atomically debits the buyer's `X-API-Key` (or verifies `X-Payment-Tx` on Base USDC), records the **80% Seller / 20% SOUQ** split in `marketplace_settlements`, and handles payout requests.
 5. **Buhuth Market Researcher ([`agents/discovery/market_researcher.py`](/home/mm/Souq/souq-commerce-swarm/agents/discovery/market_researcher.py)):**
@@ -139,7 +139,7 @@ Turn SOUQ from a single-seller tool store into an **open two-sided marketplace**
 * **File to Edit:** `/home/mm/nexus_2.0/agents/distribution/souq_dispatcher.py`
 * **What to Change:**
   - In the daily Company Page post and Founder Quote-Repost footer, add a 1-line seller recruitment hook:
-    `• Built an AI Agent or API? List it on the SOUQ Marketplace in 60s & keep 80% revenue: https://written-emera-arapython-bf7436a4.apps.mistral.run`
+    `• Built an AI Agent or API? List it on the SOUQ Marketplace in 60s & keep 80% revenue: https://api.souqswarm.tech`
 
 ### Step 5: Unit & Integration Tests
 * **File to Create:** `/home/mm/Souq/souq-commerce-swarm/tests/unit/test_marketplace_registry.py`

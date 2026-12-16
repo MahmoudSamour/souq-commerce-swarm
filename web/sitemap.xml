@@ -1,62 +1,62 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
   <url>
-    <loc>https://written-emera-arapython-bf7436a4.apps.mistral.run/</loc>
+    <loc>https://api.souqswarm.tech/</loc>
     <changefreq>daily</changefreq>
     <priority>1.0</priority>
   </url>
   <url>
-    <loc>https://written-emera-arapython-bf7436a4.apps.mistral.run/llms.txt</loc>
+    <loc>https://api.souqswarm.tech/llms.txt</loc>
     <changefreq>daily</changefreq>
     <priority>0.9</priority>
   </url>
   <url>
-    <loc>https://written-emera-arapython-bf7436a4.apps.mistral.run/llms-full.txt</loc>
+    <loc>https://api.souqswarm.tech/llms-full.txt</loc>
     <changefreq>daily</changefreq>
     <priority>0.9</priority>
   </url>
   <url>
-    <loc>https://written-emera-arapython-bf7436a4.apps.mistral.run/.well-known/mcp.json</loc>
+    <loc>https://api.souqswarm.tech/.well-known/mcp.json</loc>
     <changefreq>daily</changefreq>
     <priority>0.9</priority>
   </url>
   <url>
-    <loc>https://written-emera-arapython-bf7436a4.apps.mistral.run/.well-known/agent-card.json</loc>
+    <loc>https://api.souqswarm.tech/.well-known/agent-card.json</loc>
     <changefreq>daily</changefreq>
     <priority>0.9</priority>
   </url>
   <url>
-    <loc>https://written-emera-arapython-bf7436a4.apps.mistral.run/.well-known/agent.json</loc>
+    <loc>https://api.souqswarm.tech/.well-known/agent.json</loc>
     <changefreq>daily</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
-    <loc>https://written-emera-arapython-bf7436a4.apps.mistral.run/openapi.json</loc>
+    <loc>https://api.souqswarm.tech/openapi.json</loc>
     <changefreq>daily</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
-    <loc>https://written-emera-arapython-bf7436a4.apps.mistral.run/api/catalog</loc>
+    <loc>https://api.souqswarm.tech/api/catalog</loc>
     <changefreq>daily</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
-    <loc>https://written-emera-arapython-bf7436a4.apps.mistral.run/api/products</loc>
+    <loc>https://api.souqswarm.tech/api/products</loc>
     <changefreq>daily</changefreq>
     <priority>0.7</priority>
   </url>
   <url>
-    <loc>https://written-emera-arapython-bf7436a4.apps.mistral.run/api/cyber/threat-intel</loc>
+    <loc>https://api.souqswarm.tech/api/catalog</loc>
     <changefreq>daily</changefreq>
     <priority>0.7</priority>
   </url>
   <url>
-    <loc>https://written-emera-arapython-bf7436a4.apps.mistral.run/api/stats</loc>
+    <loc>https://api.souqswarm.tech/api/stats</loc>
     <changefreq>hourly</changefreq>
     <priority>0.6</priority>
   </url>
   <url>
-    <loc>https://written-emera-arapython-bf7436a4.apps.mistral.run/health</loc>
+    <loc>https://api.souqswarm.tech/health</loc>
     <changefreq>hourly</changefreq>
     <priority>0.5</priority>
   </url>

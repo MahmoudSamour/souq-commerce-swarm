@@ -381,70 +381,49 @@ class SecurityHeadersAndProtectionMiddleware(BaseHTTPMiddleware):
 
 
 from agents.production.mcp_tool_builder import (
-    MarketMicrostructureEngine,
-    ASTSecurityScanner,
-    SyntheticSchemaVerifier,
     CrossExchangeArbitrageScanner,
-    OrderBookSlippageSimulator,
+    ExecutionLiquidityRouter,
     SmartMoneyWhaleRadar,
     PredictionMarketArbitrageRadar,
+    AgentPretradeRiskBundle,
 )
-from agents.production.token_compressor import TokenContextCompressor, CodeASTSlicer
-from agents.production.dev_intelligence_vault import DevAPICheatSheetVault, DailyTechTrendsRadar
-from agents.production.cyber_threat_intelligence import CyberThreatIntelligenceRadar
-from agents.production.cyber_defense_vault import (
-    PromptInjectionFirewall,
-    SmartContractHoneypotRadar,
-    SecretLeakScanner,
-    DeepASTVulnerabilityAuditor,
-    APIAttackSurfaceScanner,
-)
+from agents.production.cyber_defense_vault import SmartContractHoneypotRadar
 
-# Initialize Production Analytical Engines
-micro_engine = MarketMicrostructureEngine()
-security_scanner = ASTSecurityScanner()
-schema_verifier = SyntheticSchemaVerifier()
+# Initialize Production Analytical Engines (SOUQ v0.4.0)
 arbitrage_scanner = CrossExchangeArbitrageScanner()
-slippage_simulator = OrderBookSlippageSimulator()
+execution_router = ExecutionLiquidityRouter()
 whale_radar = SmartMoneyWhaleRadar()
 prediction_radar = PredictionMarketArbitrageRadar()
-token_compressor = TokenContextCompressor()
-ast_slicer = CodeASTSlicer()
-dev_vault = DevAPICheatSheetVault()
-trends_radar = DailyTechTrendsRadar()
-threat_radar = CyberThreatIntelligenceRadar()
-prompt_firewall = PromptInjectionFirewall()
 honeypot_radar = SmartContractHoneypotRadar()
-secret_scanner = SecretLeakScanner()
-deep_ast_auditor = DeepASTVulnerabilityAuditor()
-api_surface_scanner = APIAttackSurfaceScanner()
+pretrade_bundle = AgentPretradeRiskBundle(execution_router=execution_router, honeypot_radar=honeypot_radar)
 
 
 HIGH_ALPHA_LIVE_FEEDS = (
     "prediction_market_arbitrage_radar",
-    "cross_exchange_arbitrage_scanner",
-    "quant_microstructure_radar",
-    "orderbook_slippage_simulator",
     "smart_contract_honeypot_radar",
+    "cross_exchange_arbitrage_scanner",
+    "execution_liquidity_router",
+    "smart_money_whale_flow_radar",
+    "agent_pretrade_risk_bundle",
 )
 
-LEAD_MAGNET_UTILITIES = frozenset({
-    "token_context_compressor",
-    "ast_structural_slicer",
-    "dev_api_cheatsheet_vault",
-    "synthetic_schema_verifier",
-    "prompt_injection_firewall",
-    "secret_leak_scanner",
-    "deep_ast_vulnerability_auditor",
-})
+LEAD_MAGNET_UTILITIES = frozenset()
 
 TOOL_ECONOMICS = {
     "prediction_market_arbitrage_radar": {
-        "price_usdc": 0.03,
+        "price_usdc": 0.04,
         "avg_tokens_saved": 35000,
         "est_inference_savings_usd": 0.175,
-        "net_roi_pct": 483,
+        "net_roi_pct": 337,
         "category": "Prediction Market Arbitrage",
+        "tier": "PAID_HIGH_ALPHA_LIVE_FEED",
+    },
+    "smart_contract_honeypot_radar": {
+        "price_usdc": 0.04,
+        "avg_tokens_saved": 25000,
+        "est_inference_savings_usd": 0.125,
+        "net_roi_pct": 212,
+        "category": "Smart Contract & Token Security",
         "tier": "PAID_HIGH_ALPHA_LIVE_FEED",
     },
     "cross_exchange_arbitrage_scanner": {
@@ -455,45 +434,13 @@ TOOL_ECONOMICS = {
         "category": "Arbitrage & Basis",
         "tier": "PAID_HIGH_ALPHA_LIVE_FEED",
     },
-    "quant_microstructure_radar": {
-        "price_usdc": 0.02,
-        "avg_tokens_saved": 15000,
-        "est_inference_savings_usd": 0.075,
-        "net_roi_pct": 275,
-        "category": "Alpha & Microstructure",
-        "tier": "PAID_HIGH_ALPHA_LIVE_FEED",
-    },
-    "orderbook_slippage_simulator": {
-        "price_usdc": 0.02,
-        "avg_tokens_saved": 15000,
-        "est_inference_savings_usd": 0.075,
-        "net_roi_pct": 275,
-        "category": "Execution Optimization",
-        "tier": "PAID_HIGH_ALPHA_LIVE_FEED",
-    },
-    "smart_contract_honeypot_radar": {
+    "execution_liquidity_router": {
         "price_usdc": 0.03,
         "avg_tokens_saved": 25000,
         "est_inference_savings_usd": 0.125,
         "net_roi_pct": 316,
-        "category": "Smart Contract & Token Security",
+        "category": "Execution & Microstructure",
         "tier": "PAID_HIGH_ALPHA_LIVE_FEED",
-    },
-    "token_context_compressor": {
-        "price_usdc": 0.01,
-        "avg_tokens_saved": 14000,
-        "est_inference_savings_usd": 0.070,
-        "net_roi_pct": 600,
-        "category": "Context Optimization",
-        "tier": "FREE_FUNNEL_LEAD_MAGNET",
-    },
-    "ast_structural_slicer": {
-        "price_usdc": 0.02,
-        "avg_tokens_saved": 3000,
-        "est_inference_savings_usd": 0.015,
-        "net_roi_pct": 75,
-        "category": "Code Slicing",
-        "tier": "FREE_FUNNEL_LEAD_MAGNET",
     },
     "smart_money_whale_flow_radar": {
         "price_usdc": 0.03,
@@ -501,63 +448,15 @@ TOOL_ECONOMICS = {
         "est_inference_savings_usd": 0.100,
         "net_roi_pct": 233,
         "category": "Whale Flow Telemetry",
-        "tier": "PAID_LIVE_INTELLIGENCE",
+        "tier": "PAID_HIGH_ALPHA_LIVE_FEED",
     },
-    "dev_api_cheatsheet_vault": {
-        "price_usdc": 0.01,
-        "avg_tokens_saved": 40000,
-        "est_inference_savings_usd": 0.200,
-        "net_roi_pct": 1900,
-        "category": "API Schema Reference",
-        "tier": "FREE_FUNNEL_LEAD_MAGNET",
-    },
-    "daily_tech_ai_trends_radar": {
-        "price_usdc": 0.01,
-        "avg_tokens_saved": 25000,
-        "est_inference_savings_usd": 0.125,
-        "net_roi_pct": 1150,
-        "category": "AI Technology Radar",
-        "tier": "PAID_LIVE_INTELLIGENCE",
-    },
-    "synthetic_schema_verifier": {
-        "price_usdc": 0.01,
-        "avg_tokens_saved": 1500,
-        "est_inference_savings_usd": 0.008,
-        "net_roi_pct": 80,
-        "category": "Schema Conformity",
-        "tier": "FREE_FUNNEL_LEAD_MAGNET",
-    },
-    "prompt_injection_firewall": {
-        "price_usdc": 0.01,
-        "avg_tokens_saved": 10000,
-        "est_inference_savings_usd": 0.050,
-        "net_roi_pct": 400,
-        "category": "Adversarial Prompt Defense",
-        "tier": "FREE_FUNNEL_LEAD_MAGNET",
-    },
-    "secret_leak_scanner": {
-        "price_usdc": 0.01,
-        "avg_tokens_saved": 15000,
-        "est_inference_savings_usd": 0.075,
-        "net_roi_pct": 650,
-        "category": "Credential & Key Leak Prevention",
-        "tier": "FREE_FUNNEL_LEAD_MAGNET",
-    },
-    "deep_ast_vulnerability_auditor": {
-        "price_usdc": 0.03,
-        "avg_tokens_saved": 15000,
-        "est_inference_savings_usd": 0.075,
-        "net_roi_pct": 150,
-        "category": "Static AST Code Security",
-        "tier": "FREE_FUNNEL_LEAD_MAGNET",
-    },
-    "api_attack_surface_scanner": {
-        "price_usdc": 0.02,
-        "avg_tokens_saved": 12000,
-        "est_inference_savings_usd": 0.060,
-        "net_roi_pct": 200,
-        "category": "API Attack Surface & Defense Headers",
-        "tier": "PAID_LIVE_INTELLIGENCE",
+    "agent_pretrade_risk_bundle": {
+        "price_usdc": 0.06,
+        "avg_tokens_saved": 45000,
+        "est_inference_savings_usd": 0.225,
+        "net_roi_pct": 275,
+        "category": "Composite Pre-Trade Risk",
+        "tier": "PAID_HIGH_ALPHA_LIVE_FEED",
     },
 }
 
@@ -568,171 +467,73 @@ MCP_TOOLS_SCHEMA = [
         "inputSchema": {"type": "object", "properties": {}},
     },
     {
-        "name": "token_context_compressor",
-        "description": "Compresses bloated HTML, JSON objects/arrays, code, logs, or markdown by 60-95% while preserving entities ($0.01 USDC).",
+        "name": "prediction_market_arbitrage_radar",
+        "description": "Scans live Polymarket binary contracts vs Deribit DVOL/realized volatility & spot barrier/European pricing with CLOB book depth ($0.04 USDC).",
         "inputSchema": {
             "type": "object",
             "properties": {
-                "raw_content": {"type": "string", "description": "Raw HTML, JSON, code, log, or markdown text to compress"},
-                "max_compression": {"type": "boolean", "default": True},
-                "mode": {
-                    "type": "string",
-                    "enum": ["auto", "html", "json", "code", "log", "logs", "markdown", "prose"],
-                    "default": "auto",
-                },
-                "target_ratio": {"type": "number", "description": "Optional target compression ratio in (0.05, 0.95)"},
+                "asset": {"type": "string", "default": "BTC", "description": "Base asset symbol (e.g. BTC, ETH, SOL)."},
+                "limit": {"type": "integer", "default": 5, "description": "Maximum number of contracts to return."},
             },
-            "required": ["raw_content"],
         },
     },
     {
-        "name": "ast_structural_slicer",
-        "description": "Surgically extracts a single AST function or class from Python source code ($0.02 USDC).",
+        "name": "smart_contract_honeypot_radar",
+        "description": "Audits EVM/Base smart contracts via live Base RPC + Blockscout source/bytecode inspection and honeypot trap detection ($0.04 USDC).",
         "inputSchema": {
             "type": "object",
             "properties": {
-                "source_code": {"type": "string"},
-                "target_symbol": {"type": "string"},
+                "contract_address": {"type": "string", "description": "Base/EVM contract address (0x...) to inspect live on-chain."},
+                "source_code": {"type": "string", "description": "Optional Solidity source code to audit directly."},
+                "token_symbol": {"type": "string", "default": "TKN", "description": "Optional token ticker label."},
             },
-            "required": ["source_code", "target_symbol"],
-        },
-    },
-    {
-        "name": "quant_microstructure_radar",
-        "description": "Live order book depth, spread bps, Order Book Imbalance (OBI), and cascade risk score ($0.02 USDC).",
-        "inputSchema": {
-            "type": "object",
-            "properties": {"symbol": {"type": "string", "default": "BTC/USDT"}},
         },
     },
     {
         "name": "cross_exchange_arbitrage_scanner",
-        "description": "Scans Spot vs Perpetual Futures basis spreads and annualized delta-neutral funding APR ($0.03 USDC).",
-        "inputSchema": {
-            "type": "object",
-            "properties": {"symbol": {"type": "string", "default": "BTC/USDT"}},
-        },
-    },
-    {
-        "name": "orderbook_slippage_simulator",
-        "description": "Walks 100 levels of live order book depth to compute expected VWAP, slippage bps, and impact ($0.02 USDC).",
+        "description": "Scans live multi-venue Spot vs Perpetual Futures basis, carry APR, and funding rate arbitrage ($0.03 USDC).",
         "inputSchema": {
             "type": "object",
             "properties": {
-                "symbol": {"type": "string", "default": "BTC/USDT"},
+                "symbol": {"type": "string", "default": "BTC/USDT", "description": "Trading pair (e.g. BTC/USDT, ETH/USDT)."},
+            },
+        },
+    },
+    {
+        "name": "execution_liquidity_router",
+        "description": "Unified multi-venue 100-level VWAP/slippage simulator + Order Book Imbalance (OBI) & liquidation cascade router ($0.03 USDC).",
+        "inputSchema": {
+            "type": "object",
+            "properties": {
+                "symbol": {"type": "string", "default": "BTC/USDT", "description": "Trading pair (e.g. BTC/USDT, ETH/USDT)."},
                 "side": {"type": "string", "enum": ["BUY", "SELL"], "default": "BUY"},
-                "trade_size_usd": {"type": "number", "default": 10000.0},
+                "trade_size_usd": {"type": "number", "default": 10000.0, "description": "Order notional size in USD."},
             },
         },
     },
     {
         "name": "smart_money_whale_flow_radar",
-        "description": "Aggregates large block trades and limit walls to calculate Whale Accumulation Index ($0.03 USDC).",
+        "description": "Tracks live institutional block trades, liquidity clusters, open interest, and funding imbalances ($0.03 USDC).",
         "inputSchema": {
             "type": "object",
             "properties": {
-                "symbol": {"type": "string", "default": "BTC/USDT"},
-                "block_threshold_usd": {"type": "number", "default": 50000.0},
+                "symbol": {"type": "string", "default": "BTC/USDT", "description": "Trading pair (e.g. BTC/USDT, ETH/USDT)."},
+                "block_threshold_usd": {"type": "number", "default": 50000.0, "description": "Minimum USD size for block trade detection."},
             },
         },
     },
     {
-        "name": "prediction_market_arbitrage_radar",
-        "description": "Compares live Polymarket crypto markets against 30d realized-volatility Black-Scholes probabilities ($0.03 USDC).",
+        "name": "agent_pretrade_risk_bundle",
+        "description": "Composite 1-call pre-trade gate combining smart_contract_honeypot_radar (if token_address given) and execution_liquidity_router ($0.06 USDC).",
         "inputSchema": {
             "type": "object",
             "properties": {
-                "asset": {"type": "string", "default": "BTC"},
-                "limit": {"type": "integer", "default": 5},
+                "symbol": {"type": "string", "default": "BTC/USDT", "description": "Trading pair for execution liquidity check."},
+                "order_size_usd": {"type": "number", "default": 10000.0, "description": "Hypothetical order size in USD."},
+                "side": {"type": "string", "enum": ["BUY", "SELL"], "default": "BUY"},
+                "token_address": {"type": "string", "description": "Optional Base/EVM token contract address (0x...) for honeypot check."},
+                "chain": {"type": "string", "default": "base", "description": "Target EVM chain (default base)."},
             },
-        },
-    },
-    {
-        "name": "dev_api_cheatsheet_vault",
-        "description": "High-density API schemas & snippets for openai, anthropic, stripe, base_evm, fastmcp, mcp, duckdb ($0.01 USDC).",
-        "inputSchema": {
-            "type": "object",
-            "properties": {
-                "ecosystem": {"type": "string", "enum": ["openai", "anthropic", "stripe", "base_evm", "fastmcp", "mcp", "duckdb"], "default": "openai"},
-            },
-        },
-    },
-    {
-        "name": "daily_tech_ai_trends_radar",
-        "description": "Live AI technology radar from GitHub AI repos, HackerNews top stories, and arXiv cs.AI/cs.CL ($0.01 USDC).",
-        "inputSchema": {
-            "type": "object",
-            "properties": {"force_refresh": {"type": "boolean", "default": False}},
-        },
-    },
-    {
-        "name": "synthetic_schema_verifier",
-        "description": "Validates JSON payloads against expected type schemas with zero hallucinations ($0.01 USDC).",
-        "inputSchema": {
-            "type": "object",
-            "properties": {"data": {"type": "object"}, "schema": {"type": "object"}},
-            "required": ["data", "schema"],
-        },
-    },
-    {
-        "name": "prompt_injection_firewall",
-        "description": "Detects prompt injection, DAN jailbreaks, and system prompt exfiltration attacks ($0.01 USDC).",
-        "inputSchema": {
-            "type": "object",
-            "properties": {
-                "text": {"type": "string"},
-                "strict_mode": {"type": "boolean", "default": False},
-            },
-            "required": ["text"],
-        },
-    },
-    {
-        "name": "smart_contract_honeypot_radar",
-        "description": "Audits Solidity source OR live Base contract addresses for honeypots, hidden mints, and reentrancy ($0.03 USDC).",
-        "inputSchema": {
-            "type": "object",
-            "properties": {
-                "source_code": {"type": "string", "default": ""},
-                "contract_address": {"type": "string", "description": "Optional Base 0x... contract address for live bytecode & Blockscout source inspection"},
-                "token_symbol": {"type": "string", "default": "TKN"},
-            },
-        },
-    },
-    {
-        "name": "secret_leak_scanner",
-        "description": "High-entropy credential scanner catching AWS, OpenAI, Anthropic, and EVM private keys ($0.01 USDC).",
-        "inputSchema": {
-            "type": "object",
-            "properties": {
-                "content": {"type": "string"},
-                "entropy_threshold": {"type": "number", "default": 4.2},
-            },
-            "required": ["content"],
-        },
-    },
-    {
-        "name": "deep_ast_vulnerability_auditor",
-        "description": "Deep Python AST vulnerability scanner detecting SQLi, SSRF, YAML/pickle RCE ($0.03 USDC).",
-        "inputSchema": {
-            "type": "object",
-            "properties": {"source_code": {"type": "string"}},
-            "required": ["source_code"],
-        },
-    },
-    {
-        "name": "api_attack_surface_scanner",
-        "description": "Audits live HTTPS endpoints for security headers, CORS misconfiguration, and exposure ($0.02 USDC).",
-        "inputSchema": {
-            "type": "object",
-            "properties": {
-                "target_url": {"type": "string"},
-                "headers_to_check": {
-                    "type": "object",
-                    "additionalProperties": {"type": "string"},
-                    "description": "Optional header map (name -> value) for offline header inspection",
-                },
-            },
-            "required": ["target_url"],
         },
     },
 ]
@@ -948,95 +749,6 @@ def _consume_free_trial(ip_hash: str, now_ts: Optional[float] = None) -> Tuple[b
 
 def _dispatch_tool(tool_name: str, body: Dict[str, Any]) -> Dict[str, Any]:
     """Synchronously executes the requested analytical engine inside a worker thread."""
-    if tool_name == "token_context_compressor":
-        raw_content = None
-        for key in ("raw_content", "content", "text"):
-            if key in body and body[key] is not None:
-                raw_content = body[key]
-                break
-        if raw_content is None or (isinstance(raw_content, str) and not raw_content.strip()):
-            return _err("missing_raw_content", "Parameter 'raw_content' is required.")
-        mode = body.get("mode", "auto")
-        if not isinstance(mode, str) or not mode.strip():
-            return _err("invalid_parameter", "Parameter 'mode' must be a non-empty string.")
-        target_ratio = None
-        if "target_ratio" in body and body["target_ratio"] is not None:
-            parsed_ratio, ratio_err = _parse_float_param(body, "target_ratio", 0.5)
-            if ratio_err:
-                return ratio_err
-            target_ratio = parsed_ratio
-        return token_compressor.compress_text_or_json(
-            raw_content,
-            max_compression=bool(body.get("max_compression", True)),
-            mode=mode,
-            target_ratio=target_ratio,
-        )
-
-    if tool_name == "ast_structural_slicer":
-        source_code, err = _require_str(body, "source_code")
-        if err:
-            return err
-        target_symbol, err = _require_str(body, "target_symbol")
-        if err:
-            return err
-        return ast_slicer.slice_symbol(source_code, target_symbol)
-
-    if tool_name == "quant_microstructure_radar":
-        symbol = body.get("symbol", "BTC/USDT")
-        if not isinstance(symbol, str) or not symbol.strip():
-            return _err("invalid_symbol", "Parameter 'symbol' must be a non-empty string.")
-        return micro_engine.get_microstructure_metrics(symbol)
-
-    if tool_name == "cross_exchange_arbitrage_scanner":
-        symbol = body.get("symbol", "BTC/USDT")
-        if not isinstance(symbol, str) or not symbol.strip():
-            return _err("invalid_symbol", "Parameter 'symbol' must be a non-empty string.")
-        return arbitrage_scanner.scan_arbitrage_and_funding(symbol)
-
-    if tool_name == "orderbook_slippage_simulator":
-        symbol = body.get("symbol", "BTC/USDT")
-        if not isinstance(symbol, str) or not symbol.strip():
-            return _err("invalid_symbol", "Parameter 'symbol' must be a non-empty string.")
-        side = body.get("side", "BUY")
-        if not isinstance(side, str):
-            return _err("invalid_side", "Parameter 'side' must be 'BUY' or 'SELL'.")
-        trade_size_usd, err = _parse_float_param(body, "trade_size_usd", 10000.0)
-        if err:
-            return err
-        return slippage_simulator.simulate_slippage(
-            symbol=symbol,
-            side=side,
-            trade_size_usd=trade_size_usd,
-        )
-
-    if tool_name == "smart_money_whale_flow_radar":
-        symbol = body.get("symbol", "BTC/USDT")
-        if not isinstance(symbol, str) or not symbol.strip():
-            return _err("invalid_symbol", "Parameter 'symbol' must be a non-empty string.")
-        block_threshold_usd, err = _parse_float_param(body, "block_threshold_usd", 50000.0)
-        if err:
-            return err
-        return whale_radar.get_whale_flow_telemetry(
-            symbol=symbol,
-            block_threshold_usd=block_threshold_usd,
-        )
-
-    if tool_name == "dev_api_cheatsheet_vault":
-        ecosystem = body.get("ecosystem", "openai")
-        if not isinstance(ecosystem, str) or not ecosystem.strip():
-            return _err("invalid_parameter", "Parameter 'ecosystem' must be a non-empty string.")
-        return dev_vault.get_api_cheatsheet(ecosystem=ecosystem)
-
-    if tool_name == "daily_tech_ai_trends_radar":
-        return trends_radar.refresh_cache_and_get(force_refresh=bool(body.get("force_refresh", False)))
-
-    if tool_name == "synthetic_schema_verifier":
-        if "data" not in body or "schema" not in body:
-            return _err("missing_required_parameter", "Parameters 'data' and 'schema' are required.")
-        if not isinstance(body["data"], dict) or not isinstance(body["schema"], dict):
-            return _err("invalid_parameter", "Parameters 'data' and 'schema' must be JSON objects.")
-        return schema_verifier.verify_schema_conformity(body["data"], body["schema"])
-
     if tool_name == "prediction_market_arbitrage_radar":
         asset = body.get("asset", body.get("symbol", "BTC"))
         if not isinstance(asset, str) or not asset.strip():
@@ -1046,18 +758,9 @@ def _dispatch_tool(tool_name: str, body: Dict[str, Any]) -> Dict[str, Any]:
             return err
         return prediction_radar.scan_prediction_arbitrage(asset=asset, limit=limit)
 
-    if tool_name == "prompt_injection_firewall":
-        text, err = _require_str(body, "text", "prompt")
-        if err:
-            return err
-        return prompt_firewall.scan_prompt(
-            text=text,
-            strict_mode=bool(body.get("strict_mode", False)),
-        )
-
     if tool_name == "smart_contract_honeypot_radar":
         source_code = body.get("source_code")
-        contract_address = body.get("contract_address")
+        contract_address = body.get("contract_address", body.get("token_address"))
         if source_code is not None and not isinstance(source_code, str):
             return _err("invalid_parameter", "Parameter 'source_code' must be a string.")
         if contract_address is not None and not isinstance(contract_address, str):
@@ -1075,54 +778,65 @@ def _dispatch_tool(tool_name: str, body: Dict[str, Any]) -> Dict[str, Any]:
             contract_address=contract_address,
         )
 
-    if tool_name == "secret_leak_scanner":
-        content, err = _require_str(body, "content", "source_code", "text")
+    if tool_name == "cross_exchange_arbitrage_scanner":
+        symbol = body.get("symbol", "BTC/USDT")
+        if not isinstance(symbol, str) or not symbol.strip():
+            return _err("invalid_symbol", "Parameter 'symbol' must be a non-empty string.")
+        return arbitrage_scanner.scan_arbitrage_and_funding(symbol)
+
+    if tool_name == "execution_liquidity_router":
+        symbol = body.get("symbol", "BTC/USDT")
+        if not isinstance(symbol, str) or not symbol.strip():
+            return _err("invalid_symbol", "Parameter 'symbol' must be a non-empty string.")
+        side = body.get("side", "BUY")
+        if not isinstance(side, str):
+            return _err("invalid_side", "Parameter 'side' must be 'BUY' or 'SELL'.")
+        raw_size = body.get("trade_size_usd", body.get("order_size_usd", 10000.0))
+        trade_size_usd, err = _parse_float_param({"v": raw_size}, "v", 10000.0)
         if err:
             return err
-        entropy_threshold, err = _parse_float_param(body, "entropy_threshold", 4.2)
-        if err:
-            return err
-        return secret_scanner.scan_for_secrets(
-            content=content,
-            entropy_threshold=entropy_threshold,
+        return execution_router.route_execution(
+            symbol=symbol,
+            side=side,
+            trade_size_usd=trade_size_usd,
         )
 
-    if tool_name == "deep_ast_vulnerability_auditor":
-        source_code, err = _require_str(body, "source_code")
+    if tool_name == "smart_money_whale_flow_radar":
+        symbol = body.get("symbol", "BTC/USDT")
+        if not isinstance(symbol, str) or not symbol.strip():
+            return _err("invalid_symbol", "Parameter 'symbol' must be a non-empty string.")
+        block_threshold_usd, err = _parse_float_param(body, "block_threshold_usd", 50000.0)
         if err:
             return err
-        return deep_ast_auditor.scan_code(source_code)
-
-    if tool_name == "api_attack_surface_scanner":
-        target_url, err = _require_str(body, "target_url", "url")
-        if err:
-            return err
-        headers_to_check = body.get("headers_to_check")
-        if headers_to_check is not None and (
-            not isinstance(headers_to_check, dict)
-            or not all(isinstance(k, str) and isinstance(v, str) for k, v in headers_to_check.items())
-        ):
-            return _err("invalid_parameter", "Parameter 'headers_to_check' must be an object mapping header names to strings.")
-        res = api_surface_scanner.audit_url(
-            target_url=target_url,
-            headers_to_check=headers_to_check,
+        return whale_radar.get_whale_flow_telemetry(
+            symbol=symbol,
+            block_threshold_usd=block_threshold_usd,
         )
-        if isinstance(res, dict) and res.get("status") == "error" and "error" not in res:
-            msg_lower = str(res.get("message", "")).lower()
-            if (
-                "ssrf" in msg_lower
-                or "private" in msg_lower
-                or "loopback" in msg_lower
-                or "unresolvable" in msg_lower
-                or "redirect" in msg_lower
-            ):
-                res["error"] = "ssrf_blocked_or_unresolvable_host"
-            elif "failed to reach" in msg_lower or "timed out" in msg_lower or "timeout" in msg_lower:
-                res["status"] = "upstream_unavailable"
-                res["error"] = "upstream_unavailable"
-            else:
-                res["error"] = "invalid_url"
-        return res
+
+    if tool_name == "agent_pretrade_risk_bundle":
+        symbol = body.get("symbol", "BTC/USDT")
+        if not isinstance(symbol, str) or not symbol.strip():
+            return _err("invalid_symbol", "Parameter 'symbol' must be a non-empty string.")
+        side = body.get("side", "BUY")
+        if not isinstance(side, str):
+            return _err("invalid_side", "Parameter 'side' must be 'BUY' or 'SELL'.")
+        raw_size = body.get("order_size_usd", body.get("trade_size_usd", 10000.0))
+        order_size_usd, err = _parse_float_param({"v": raw_size}, "v", 10000.0)
+        if err:
+            return err
+        token_address = body.get("token_address", body.get("contract_address"))
+        if token_address is not None and not isinstance(token_address, str):
+            return _err("invalid_parameter", "Parameter 'token_address' must be a string.")
+        chain = body.get("chain", "base")
+        if not isinstance(chain, str) or not chain.strip():
+            return _err("invalid_parameter", "Parameter 'chain' must be a non-empty string.")
+        return pretrade_bundle.evaluate_pretrade_risk(
+            symbol=symbol,
+            order_size_usd=order_size_usd,
+            side=side,
+            token_address=token_address,
+            chain=chain,
+        )
 
     if tool_name.startswith("ext_"):
         return marketplace_registry.execute_external_tool(tool_name, body)
@@ -1802,6 +1516,16 @@ def _validate_same_origin_url(raw_url: str, request) -> Optional[str]:
             env_netloc = urllib.parse.urlparse(env_url).netloc.lower()
             if env_netloc:
                 allowed_hosts.add(env_netloc)
+    frontend_origins = os.getenv(
+        "SOUQ_ALLOWED_FRONTEND_ORIGINS",
+        "https://souqswarm.tech,https://www.souqswarm.tech",
+    )
+    for origin in frontend_origins.split(","):
+        origin_clean = origin.strip()
+        if origin_clean:
+            origin_netloc = urllib.parse.urlparse(origin_clean).netloc.lower()
+            if origin_netloc:
+                allowed_hosts.add(origin_netloc)
 
     if not parsed.scheme and not parsed.netloc:
         if not candidate.startswith("/") or candidate.startswith("//"):
@@ -1827,7 +1551,7 @@ async def health(request):
     return JSONResponse({
         "status": "healthy",
         "service": "souq-commerce-swarm",
-        "version": "0.3.1",
+        "version": "0.4.0",
         "network": "Base",
         "currency": "USDC",
         "a2a_rail": "x402-v1.0",
@@ -1868,7 +1592,7 @@ async def api_catalog(request):
 
     return JSONResponse({
         "vendor": "SOUQ Autonomous Commerce Swarm",
-        "version": "0.3.1",
+        "version": "0.4.0",
         "protocol": "x402-v1.0",
         "network": "Base",
         "currency": "USDC",
@@ -1895,26 +1619,28 @@ async def api_products(request):
     })
 
 
-async def api_cyber_threat_intel(request):
-    """Live cybersecurity threat intelligence status, rule counts, and active signatures."""
-    sigs = threat_radar.load_cached_signatures()
-    return JSONResponse({
-        "status": "active",
-        "agent": "Sayf Cyber Threat Intelligence Sentinel",
-        "version": sigs.get("version", "2.0.0"),
-        "last_updated_epoch": sigs.get("last_updated_epoch", 0),
-        "total_rules": sigs.get("total_rules", 0),
-        "prompt_injection_rules_count": len(sigs.get("prompt_injection_rules", [])),
-        "honeypot_rules_count": len(sigs.get("honeypot_rules", [])),
-        "secret_rules_count": len(sigs.get("secret_rules", [])),
-        "services_protected": [
-            "prompt_injection_firewall",
-            "smart_contract_honeypot_radar",
-            "secret_leak_scanner",
-            "deep_ast_vulnerability_auditor",
-            "api_attack_surface_scanner"
-        ]
-    })
+async def api_trial_key(request):
+    """Issues an instant souq_trial_... API key with $0.50 credit (1 per IP per 24h)."""
+    client_ip = _extract_client_ip(request)
+    ip_hash = telemetry_engine.hash_ip(client_ip)
+    ok, res = await anyio.to_thread.run_sync(
+        partial(api_key_ledger.issue_trial_key, client_ip_hash=ip_hash, amount_usd=0.50)
+    )
+    if not ok:
+        status = 429 if res.get("error") == "trial_rate_limited" else 400
+        return JSONResponse({"status": "error", **res}, status_code=status)
+    return JSONResponse(
+        {
+            "status": "success",
+            "api_key": res["api_key"],
+            "key_prefix": res["key_prefix"],
+            "balance_usd": res["balance_usd"],
+            "rechargeable": res["rechargeable"],
+            "usage_header": "X-API-Key",
+        },
+        status_code=200,
+        headers={"Cache-Control": "no-store"},
+    )
 
 
 async def api_tool_call(request):
@@ -1924,7 +1650,7 @@ async def api_tool_call(request):
             "endpoint": "/api/tools/call",
             "method": "POST",
             "content_type": "application/json",
-            "example_payload": {"tool": "token_context_compressor", "raw_content": "text to compress"},
+            "example_payload": {"tool": "execution_liquidity_router", "symbol": "BTC/USDT", "side": "BUY", "trade_size_usd": 10000},
             "available_tools": list(TOOL_ECONOMICS.keys()),
         })
 
@@ -2128,6 +1854,7 @@ async def api_checkout_create(request):
             sku=sku,
             success_url=success_url,
             customer_email=customer_email,
+            existing_api_key=body.get("existing_api_key"),
         )
     )
     res_status = res.get("status")
@@ -2161,6 +1888,19 @@ async def api_checkout_claim(request):
             order_id=order_id or None,
         )
     )
+    if not ok and "not found" in str(res.get("error", "")).lower() and order_id:
+        fb_ok, _ = await anyio.to_thread.run_sync(
+            partial(polar_adapter.fetch_and_process_order, order_id)
+        )
+        if fb_ok:
+            ok, res = await anyio.to_thread.run_sync(
+                partial(
+                    polar_adapter.claim_checkout_key,
+                    claim_token=claim_token or None,
+                    order_id=order_id or None,
+                )
+            )
+
     if not ok:
         err_msg = str(res.get("error", "Claim failed"))
         lower = err_msg.lower()
@@ -2285,7 +2025,7 @@ async def mcp_http_endpoint(request):
             "result": {
                 "protocolVersion": negotiated_proto,
                 "capabilities": {"tools": {}},
-                "serverInfo": {"name": "souq-mcp", "version": "0.3.1"},
+                "serverInfo": {"name": "souq-mcp", "version": "0.4.0"},
             },
         })
 
@@ -2333,7 +2073,7 @@ async def mcp_http_endpoint(request):
             trial_limit = _get_free_trial_daily_limit()
             info = {
                 "service": "SOUQ Autonomous Agent Commerce",
-                "version": "0.3.1",
+                "version": "0.4.0",
                 "authenticated_key": key_status,
                 "payment_rails": {
                     "base_usdc_wallet": payment_gw.recipient_wallet,
@@ -2471,7 +2211,7 @@ async def api_stats(request):
 
     payload: Dict[str, Any] = {
         "service": "SOUQ Autonomous Agent Commerce Swarm",
-        "version": "0.3.1",
+        "version": "0.4.0",
         "status": "degraded" if db_degraded else "online",
         "db_degraded": db_degraded,
         "settlement_rail": "Base L2 USDC (x402) + Prepaid X-API-Key + Polar MoR + Partner 80/20 Split",
@@ -2636,7 +2376,7 @@ routes = [
     Route("/mcp", mcp_http_endpoint, methods=["GET", "POST", "DELETE"]),
     Route("/api/catalog", api_catalog),
     Route("/api/products", api_products),
-    Route("/api/cyber/threat-intel", api_cyber_threat_intel),
+    Route("/api/trial/key", api_trial_key, methods=["POST"]),
     Route("/api/stats", api_stats),
     Route("/api/tools/call", api_tool_call, methods=["GET", "POST"]),
     Route("/api/marketplace/listings", api_marketplace_listings, methods=["GET", "POST"]),
@@ -2656,7 +2396,25 @@ middleware = [
     Middleware(SecurityHeadersAndProtectionMiddleware),
     Middleware(
         CORSMiddleware,
-        allow_origins=["*"],
+        allow_origins=list(
+            dict.fromkeys(
+                [
+                    o.strip()
+                    for o in os.getenv(
+                        "SOUQ_ALLOWED_FRONTEND_ORIGINS",
+                        "https://souqswarm.tech,https://www.souqswarm.tech",
+                    ).split(",")
+                    if o.strip()
+                ]
+                + [
+                    "https://api.souqswarm.tech",
+                    "http://localhost:3000",
+                    "http://127.0.0.1:3000",
+                    "http://localhost:8000",
+                    "http://127.0.0.1:8000",
+                ]
+            )
+        ),
         allow_methods=["GET", "POST", "DELETE", "OPTIONS"],
         allow_headers=["*"],
         expose_headers=["*"],
@@ -2668,5 +2426,5 @@ app = Starlette(debug=False, routes=routes, middleware=middleware)
 
 if __name__ == "__main__":
     port = int(os.environ.get("PORT", 8000))
-    print(f"🚀 SOUQ Koyeb Server v0.3.1 starting on port {port}...")
+    print(f"🚀 SOUQ Koyeb Server v0.4.0 starting on port {port}...")
     uvicorn.run(app, host="0.0.0.0", port=port, proxy_headers=True, forwarded_allow_ips="*")

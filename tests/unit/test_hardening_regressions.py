@@ -25,12 +25,10 @@ from agents.production.cyber_defense_vault import (
 )
 from agents.production.mcp_tool_builder import (
     CrossExchangeArbitrageScanner,
-    MarketMicrostructureEngine,
-    OrderBookSlippageSimulator,
+    ExecutionLiquidityRouter,
     PredictionMarketArbitrageRadar,
     SmartMoneyWhaleRadar,
 )
-from agents.production.token_compressor import CodeASTSlicer, TokenContextCompressor
 from agents.treasury.api_key_ledger import APIKeyLedger, normalize_reference_id
 from agents.treasury.crypto_receipt_engine import CryptoReceiptEngine
 from agents.treasury.db_backend import (
@@ -269,7 +267,7 @@ def test_api_key_ledger_concurrent_debit_prevents_double_spend(tmp_path):
 
     def _worker(_idx: int):
         barrier.wait()
-        return ledger.validate_and_debit(api_key, price_usd=0.02, tool_name="prompt_injection_firewall")
+        return ledger.validate_and_debit(api_key, price_usd=0.02, tool_name="smart_contract_honeypot_radar")
 
     with ThreadPoolExecutor(max_workers=12) as pool:
         results = list(pool.map(_worker, range(12)))
@@ -418,7 +416,7 @@ def test_server_ip_isolation_cf_spoof_persistence_and_no_raw_ip_in_db(isolated_s
     monkeypatch.setenv("SOUQ_FREE_TRIAL_DAILY_LIMIT", "1")
     db_file = tmp_path / "ip_isolation.duckdb"
     mod = isolated_server_factory(db_path=db_file)
-    payload = {"tool": "prompt_injection_firewall", "text": "hello safe world"}
+    payload = {"tool": "smart_contract_honeypot_radar", "source_code": "contract Safe { uint256 x; }", "token_symbol": "SAFE"}
 
     # A. Direct non-proxy peer (public IP) rotating CF-Connecting-IP cannot bypass free trial
     direct_client = TestClient(mod.app, client=("198.51.100.77", 44444))
@@ -482,28 +480,28 @@ def test_server_tool_errors_preserve_api_key_tx_and_free_trial(isolated_server_f
 
     def _prepare_error_case(m, case_idx: int):
         if case_idx == 0:
-            return {"tool": "quant_microstructure_radar", "symbol": "BAD!!SYMBOL"}, 400
+            return {"tool": "execution_liquidity_router", "symbol": "BAD!!SYMBOL"}, 400
         if case_idx == 1:
-            return {"tool": "orderbook_slippage_simulator", "symbol": "BTC/USDT", "side": "HOLD"}, 400
+            return {"tool": "execution_liquidity_router", "symbol": "BTC/USDT", "side": "HOLD"}, 400
         if case_idx == 2:
-            return {"tool": "api_attack_surface_scanner", "target_url": "http://169.254.169.254/latest/meta-data/"}, 400
+            return {"tool": "smart_contract_honeypot_radar", "source_code": ""}, 400
         if case_idx == 3:
             m.setattr(
-                mod.micro_engine,
-                "get_microstructure_metrics",
+                mod.execution_router,
+                "route_execution",
                 lambda *a, **kw: {
                     "status": "upstream_unavailable",
                     "error": "All live market data providers failed or unreachable",
-                    "providers_tried": ["binance_vision"],
+                    "providers_tried": ["coinbase_exchange"],
                 },
             )
-            return {"tool": "quant_microstructure_radar", "symbol": "BTC/USDT"}, 503
+            return {"tool": "execution_liquidity_router", "symbol": "BTC/USDT"}, 503
         m.setattr(
-            mod.prompt_firewall,
-            "scan_prompt",
+            mod.honeypot_radar,
+            "audit_contract_code",
             lambda *a, **kw: (_ for _ in ()).throw(RuntimeError("unexpected tool boom")),
         )
-        return {"tool": "prompt_injection_firewall", "text": "trigger boom"}, 503
+        return {"tool": "smart_contract_honeypot_radar", "source_code": "contract Trigger { uint256 x; }"}, 503
 
     # Verify all 5 failure modes across X-API-Key, X-Payment-Tx, and daily free trial
     for idx in range(5):
@@ -541,7 +539,7 @@ def test_server_tool_errors_preserve_api_key_tx_and_free_trial(isolated_server_f
         ok_tx = client.post(
             "/api/tools/call",
             headers={"X-Payment-Tx": f"0x_simulated_atomic_case_{idx}", "CF-Connecting-IP": "198.51.100.200"},
-            json={"tool": "secret_leak_scanner", "content": "clean text"},
+            json={"tool": "smart_contract_honeypot_radar", "source_code": "contract Safe { uint256 x; }", "token_symbol": "SAFE"},
         )
         assert ok_tx.status_code == 200
         assert ok_tx.headers.get("X-Souq-Billing") == "PAID_SETTLEMENT"
@@ -549,7 +547,7 @@ def test_server_tool_errors_preserve_api_key_tx_and_free_trial(isolated_server_f
         ok_trial = client.post(
             "/api/tools/call",
             headers={"CF-Connecting-IP": f"198.51.100.{210 + idx}"},
-            json={"tool": "secret_leak_scanner", "content": "clean text"},
+            json={"tool": "smart_contract_honeypot_radar", "source_code": "contract Safe { uint256 x; }", "token_symbol": "SAFE"},
         )
         assert ok_trial.status_code == 200
         assert ok_trial.headers.get("X-Souq-Billing") == "FREE_TRIAL_EVALUATION"
@@ -582,7 +580,7 @@ def test_server_mcp_jsonrpc_edge_cases_and_telemetry_category(isolated_server_fa
 
     bad_args = client.post(
         "/mcp",
-        json={"jsonrpc": "2.0", "id": 11, "method": "tools/call", "params": {"name": "prompt_injection_firewall", "arguments": ["bad"]}},
+        json={"jsonrpc": "2.0", "id": 11, "method": "tools/call", "params": {"name": "smart_contract_honeypot_radar", "arguments": ["bad"]}},
     )
     assert bad_args.status_code == 400
     assert bad_args.json()["error"]["code"] == -32602
@@ -625,7 +623,7 @@ def test_server_polar_admin_topup_validation_and_security_headers(isolated_serve
 
     unready_sku = client.post(
         "/api/checkout/create",
-        json={"sku": "crypto_5y_microstructure_lake", "success_url": "/thanks"},
+        json={"sku": "sovereign_swarm_boilerplate", "success_url": "/thanks"},
     )
     assert unready_sku.status_code == 503
 
@@ -716,7 +714,7 @@ def test_api_attack_surface_scanner_ssrf_and_redirect_blocking(monkeypatch):
     assert requested_urls == ["https://public.example.org/login"]
 
 
-def test_prompt_injection_firewall_single_scoring_unicode_and_base64():
+def test_smart_contract_honeypot_radar_single_scoring_unicode_and_base64():
     fw = PromptInjectionFirewall()
     # Overlapping dynamic rule with same ID/pattern must NOT double-count findings or score
     fw.dynamic_rules = [dict(fw.INJECTION_RULES[0])]
@@ -837,55 +835,14 @@ def dangerous(cursor, uid, name, payload, url):
     assert "line" in bad_syntax
 
 
-def test_token_compressor_code_mode_and_ast_slicer():
-    compressor = TokenContextCompressor()
-    py_code = """# Leading comment to drop
-def compute(x, y):
-    # Inner comment to drop
-    if x > 0:
-        return x + y
-
-    return y
-"""
-    comp_res = compressor.compress_context(py_code, mode="code", target_ratio=0.5)
-    assert comp_res["status"] == "success"
-    assert comp_res["content_mode"] == "code_preserved"
-    payload = comp_res["compressed_payload"]
-    lines = payload.splitlines()
-    assert lines[0] == "def compute(x, y):"
-    assert "    if x > 0:" in lines
-    assert "        return x + y" in lines
-    assert lines.index("    if x > 0:") < lines.index("        return x + y") < lines.index("    return y")
-
-    source = """
-def unrelated():
-    return 1
-
-class Router:
-    @staticmethod
-    def _helper():
-        return 2
-
-    @auth_required
-    def handle(self, req):
-        return req
-"""
-    slicer = CodeASTSlicer()
-    sliced = slicer.slice_symbol(source, "Router.handle")
-    assert sliced["status"] == "success"
-    assert sliced["sliced_code"].startswith("    @auth_required")
-    assert "def handle(self, req):" in sliced["sliced_code"]
-    assert "unrelated" not in sliced["sliced_code"]
-
-
 def test_mcp_tool_builder_quant_validation_barrier_vs_european_and_range_skip():
     from datetime import datetime, timedelta, timezone
 
     # 1. invalid_symbol & invalid_side
-    micro = MarketMicrostructureEngine().get_microstructure_metrics("INVALID SYMBOL!!")
+    micro = ExecutionLiquidityRouter().route_execution("INVALID SYMBOL!!")
     assert micro["status"] == "error" and micro["error"] == "invalid_symbol"
 
-    slip = OrderBookSlippageSimulator().simulate_slippage("BTC/USDT", side="HOLD", trade_size_usd=500.0)
+    slip = ExecutionLiquidityRouter().route_execution("BTC/USDT", side="HOLD", trade_size_usd=500.0)
     assert slip["status"] == "error" and slip["error"] == "invalid_side"
 
     # 2. Barrier one-touch hit probability strictly exceeds terminal European probability
@@ -1023,11 +980,11 @@ const mod = require("./clients/npm/bin/souq-mcp.js");
   };
 
   await assert.rejects(
-    () => mod.callRemoteTool("prompt_injection_firewall", { text: "hi" }),
+    () => mod.callRemoteTool("smart_contract_honeypot_radar", { text: "hi" }),
     /marked consumed/
   );
   await assert.rejects(
-    () => mod.callRemoteTool("prompt_injection_firewall", { text: "hi" }),
+    () => mod.callRemoteTool("smart_contract_honeypot_radar", { text: "hi" }),
     /already attempted\/consumed/
   );
   assert.deepStrictEqual(seenTxHeaders, ["0x_env_tx_single_attempt_1", null]);

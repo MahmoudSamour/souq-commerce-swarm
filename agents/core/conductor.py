@@ -11,8 +11,6 @@ from agents.discovery.opportunity_ranker import OpportunityRanker, ProductOpport
 from agents.discovery.market_researcher import MarketResearchAgent
 from agents.compliance.amin_auditor import AminAuditor
 from agents.production.mcp_tool_builder import PredictionMarketArbitrageRadar
-from agents.production.dev_intelligence_vault import DailyTechTrendsRadar
-from agents.production.cyber_threat_intelligence import CyberThreatIntelligenceRadar
 from agents.distribution.munadi_herald import MunadiHerald
 from agents.treasury.crypto_receipt_engine import CryptoReceiptEngine
 from agents.treasury.x402_gateway import X402PaymentGateway
@@ -33,22 +31,15 @@ class RaisConductor:
     6. Munadi: Discovery, AEO & Global Search Herald (المنادي)
     """
 
-    CONCEPT_POLAR_SKU: Dict[str, str] = {
-        "5Y_CRYPTO_LAKE": "crypto_5y_microstructure_lake",
-    }
+    CONCEPT_POLAR_SKU: Dict[str, str] = {}
 
     CONCEPT_SOURCE_MAP: Dict[str, str] = {
         "PREDICTION_MARKET_ARBITRAGE": "agents/production/mcp_tool_builder.py",
         "CROSS_EXCHANGE_ARBITRAGE": "agents/production/mcp_tool_builder.py",
-        "ORDERBOOK_SLIPPAGE_SIMULATOR": "agents/production/mcp_tool_builder.py",
+        "EXECUTION_LIQUIDITY_ROUTER": "agents/production/mcp_tool_builder.py",
         "SMART_MONEY_WHALE_RADAR": "agents/production/mcp_tool_builder.py",
-        "A2A_QUANT_RADAR": "agents/production/mcp_tool_builder.py",
+        "AGENT_PRETRADE_RISK_BUNDLE": "agents/production/mcp_tool_builder.py",
         "SMART_CONTRACT_HONEYPOT_RADAR": "agents/production/cyber_defense_vault.py",
-        "DEEP_AST_VULNERABILITY_AUDITOR": "agents/production/cyber_defense_vault.py",
-        "TOKEN_CONTEXT_COMPRESSOR": "agents/production/token_compressor.py",
-        "DEV_API_CHEATSHEET_VAULT": "agents/production/dev_intelligence_vault.py",
-        "DAILY_TECH_AI_TRENDS": "agents/production/dev_intelligence_vault.py",
-        "5Y_CRYPTO_LAKE": "agents/production/mcp_tool_builder.py",
     }
 
     def __init__(self, db_path: str = "data/souq_treasury_lake.duckdb"):
@@ -56,8 +47,6 @@ class RaisConductor:
         self.ranker = OpportunityRanker()
         self.researcher = MarketResearchAgent()
         self.auditor = AminAuditor()
-        self.threat_radar = CyberThreatIntelligenceRadar()
-        self.trends_radar = DailyTechTrendsRadar()
         self.prediction_radar = PredictionMarketArbitrageRadar()
         self.herald = MunadiHerald()
         self.receipt_engine = CryptoReceiptEngine(db_path=db_path)
@@ -135,23 +124,8 @@ class RaisConductor:
         core_degraded: List[str] = []
         warnings: List[str] = []
 
-        # Squad Agent 1: Sayf (Cyber Threat Intelligence Sentinel)
-        try:
-            cyber_sigs = self.threat_radar.fetch_latest_threat_signatures()
-            if not isinstance(cyber_sigs, dict) or int(cyber_sigs.get("total_rules", 0) or 0) <= 0:
-                core_degraded.append("sayf_cyber_sentinel")
-        except Exception:
-            cyber_sigs = {"status": "error", "total_rules": 0}
-            core_degraded.append("sayf_cyber_sentinel")
-
-        # Squad Agent 2: Kashif (AI & Tech Trends Intelligence Radar)
-        try:
-            tech_trends = self.trends_radar.refresh_cache_and_get(force_refresh=True)
-            if tech_trends.get("status") == "upstream_unavailable":
-                warnings.append("kashif_tech_trends_upstream_unavailable")
-        except Exception:
-            tech_trends = {"status": "error", "trending_github_ai_repos": []}
-            warnings.append("kashif_tech_trends_error")
+        cyber_sigs = {"status": "active", "total_rules": 0}
+        tech_trends = {"status": "skipped", "trending_github_ai_repos": []}
 
         # Squad Agent 3: Riyadi (Prediction & Microstructure Radar)
         try:

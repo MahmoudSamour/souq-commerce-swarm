@@ -6,40 +6,38 @@ startCommand:
       souqApiKey:
         type: string
         title: "SOUQ Prepaid API Key (Optional)"
-        description: "Prepaid X-API-Key minted via Base USDC (/api/credits/topup) for unlimited sub-cent calls without per-call wallet signing. Leave blank for 1 daily free evaluation call."
+        description: "Prepaid X-API-Key minted via Base USDC (/api/credits/topup), Polar, or instant trial (/api/trial/key). Leave blank for 1 daily free evaluation call."
       souqPaymentTx:
         type: string
         title: "Base USDC Transaction Hash (Optional)"
         description: "One-off Base mainnet USDC transfer hash to settle an x402 call."
       endpoint:
         type: string
-        default: "https://written-emera-arapython-bf7436a4.apps.mistral.run"
+        default: "https://api.souqswarm.tech"
         description: "SOUQ Edge API endpoint"
   commandFunction: |-
     (config) => ({
       command: "npx",
       args: ["-y", "souq-mcp"],
       env: {
-        SOUQ_ENDPOINT: config.endpoint || "https://written-emera-arapython-bf7436a4.apps.mistral.run",
+        SOUQ_ENDPOINT: config.endpoint || "https://api.souqswarm.tech",
         ...(config.souqApiKey ? { SOUQ_API_KEY: config.souqApiKey } : {}),
         ...(config.souqPaymentTx ? { SOUQ_PAYMENT_TX: config.souqPaymentTx } : {})
       }
     })
 metadata:
   name: "souq-mcp"
-  displayName: "SOUQ Agent Intelligence, Cyber Defense & Token-Saving Swarm"
-  description: "16+ autonomous MCP tools on Base L2: Prompt injection firewall, smart contract honeypot radar, secret leak scanner, live Polymarket arbitrage, JSON/HTML token compressor, and quant whale telemetry."
-  icon: "https://written-emera-arapython-bf7436a4.apps.mistral.run/favicon.ico"
+  displayName: "SOUQ Agent Intelligence & Execution Swarm"
+  description: "6 institutional-grade MCP tools on Base L2: Polymarket barrier/European arbitrage, smart contract honeypot radar, cross-exchange basis, unified 100-level VWAP/OBI execution router, smart-money whale flow, and atomic pre-trade risk bundle."
+  icon: "https://api.souqswarm.tech/favicon.ico"
   tags:
     - mcp
     - ai-agents
-    - cybersecurity
-    - prompt-injection-defense
     - smart-contract-audit
-    - secret-scanner
-    - token-savings
     - prediction-markets
     - arbitrage
+    - execution-router
+    - microstructure
     - web3
     - base-usdc
     - x402

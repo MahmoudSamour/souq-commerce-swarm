@@ -14,7 +14,6 @@ from typing import Any, Dict, List, Optional, Tuple
 
 import requests
 
-from agents.production.cyber_defense_vault import DeepASTVulnerabilityAuditor
 from agents.treasury.db_backend import load_souq_env
 
 load_souq_env()
@@ -67,6 +66,7 @@ class _PublicMarketFeed:
     COINGECKO_BASE = "https://api.coingecko.com/api/v3"
     BINANCE_VISION_BASE = "https://data-api.binance.vision"
     POLYMARKET_GAMMA = "https://gamma-api.polymarket.com/events"
+    POLYMARKET_CLOB = "https://clob.polymarket.com"
 
     KNOWN_QUOTES = ("FDUSD", "USDT", "USDC", "BUSD", "TUSD", "USD", "EUR", "BTC", "ETH")
     _KRAKEN_ASSET_MAP = {"BTC": "XBT", "DOGE": "XDG"}
@@ -660,131 +660,54 @@ class _PublicMarketFeed:
         return all_events
 
 
-_SHARED_FEED = _PublicMarketFeed()
-
-
-class MarketMicrostructureEngine:
-    """
-    Direct multi-venue REST integration calculating live order-book depth,
-    Order Book Imbalance (OBI), and liquidation cascade probabilities.
-    """
-
-    def __init__(self, feed: Optional[_PublicMarketFeed] = None):
-        self.feed = feed or _SHARED_FEED
-
-    def get_microstructure_metrics(self, symbol: str = "BTC/USDT") -> Dict[str, Any]:
-        """
-        Calculates mathematical order book metrics. 100% descriptive factual math.
-        """
-        start_t = time.time()
-        ok, clean_symbol = _validate_symbol(symbol)
-        if not ok:
-            return {
-                "status": "error",
-                "error": "invalid_symbol",
-                "message": "symbol must match ^[A-Z0-9/_-]{2,20}$",
-            }
-        standardized_symbol = _PublicMarketFeed.standardize_symbol(clean_symbol)
-
+    def fetch_polymarket_clob_book(self, token_id: str) -> Optional[Dict[str, Any]]:
+        """Fetches live Polymarket CLOB orderbook summary (/book) for a given token_id."""
+        tok = (token_id or "").strip()
+        if not tok:
+            return None
         try:
-            bids, asks, venue = self.feed.fetch_spot_order_book(standardized_symbol, limit=20)
-            best_bid = bids[0][0]
-            best_ask = asks[0][0]
-            mid_price = (best_bid + best_ask) / 2.0
-            spread_bps = ((best_ask - best_bid) / mid_price) * 10000.0
-
-            total_bid_vol = sum(b[1] for b in bids)
-            total_ask_vol = sum(a[1] for a in asks)
-
-            # Order Book Imbalance (OBI) in [-1.0, 1.0]
-            obi = (total_bid_vol - total_ask_vol) / (total_bid_vol + total_ask_vol) if (total_bid_vol + total_ask_vol) > 0 else 0.0
-            liquidation_risk = round(min(1.0, max(0.0, abs(obi) * 0.85 + (spread_bps / 50.0) * 0.15)), 4)
-
-            regime = "NEUTRAL_RANGEBOUND"
-            if obi > 0.25 and spread_bps < 5.0:
-                regime = "BULL_ACCUMULATION"
-            elif obi < -0.25 and spread_bps < 5.0:
-                regime = "BEAR_DISTRIBUTION"
-            elif spread_bps >= 5.0:
-                regime = "HIGH_VOLATILITY_EXPANSION"
-
-            latency_ms = int((time.time() - start_t) * 1000)
-
-            return {
-                "status": "success",
-                "data_source": f"live:{venue}",
-                "symbol": standardized_symbol,
-                "timestamp_ms": int(time.time() * 1000),
-                "metrics": {
-                    "mid_price": round(mid_price, 2),
-                    "best_bid": round(best_bid, 2),
-                    "best_ask": round(best_ask, 2),
-                    "spread_bps": round(spread_bps, 2),
-                    "order_book_imbalance_obi": round(obi, 4),
-                    "total_bid_volume_20d": round(total_bid_vol, 4),
-                    "total_ask_volume_20d": round(total_ask_vol, 4),
-                    "liquidation_cascade_risk_score": liquidation_risk,
-                    "market_regime": regime
-                },
-                "latency_ms": latency_ms,
-                "disclaimer": "Descriptive statistical telemetry for algorithmic research only. Does not constitute financial advice."
-            }
-
-        except Exception as e:
-            latency_ms = int((time.time() - start_t) * 1000)
-            return _upstream_unavailable(
-                providers_tried=["coinbase_exchange", "kraken", "hyperliquid", "binance_vision"],
-                detail=str(e),
-                extra={"symbol": standardized_symbol, "latency_ms": latency_ms},
+            book = self._get_json(f"{self.POLYMARKET_CLOB}/book", params={"token_id": tok}, ttl_s=30.0)
+            if not isinstance(book, dict):
+                return None
+            bids = book.get("bids") or []
+            asks = book.get("asks") or []
+            parsed_bids = []
+            for b in bids:
+                try:
+                    parsed_bids.append((float(b["price"]), float(b["size"])))
+                except (KeyError, TypeError, ValueError):
+                    continue
+            parsed_asks = []
+            for a in asks:
+                try:
+                    parsed_asks.append((float(a["price"]), float(a["size"])))
+                except (KeyError, TypeError, ValueError):
+                    continue
+            parsed_bids.sort(key=lambda x: x[0], reverse=True)
+            parsed_asks.sort(key=lambda x: x[0])
+            best_bid = parsed_bids[0][0] if parsed_bids else None
+            best_ask = parsed_asks[0][0] if parsed_asks else None
+            midpoint = round((best_bid + best_ask) / 2.0, 4) if (best_bid is not None and best_ask is not None) else None
+            spread_bps = (
+                round(((best_ask - best_bid) / midpoint) * 10000.0, 2)
+                if (best_bid is not None and best_ask is not None and midpoint and midpoint > 0)
+                else None
             )
+            bid_liq = round(sum(px * sz for px, sz in parsed_bids[:10]), 2)
+            ask_liq = round(sum(px * sz for px, sz in parsed_asks[:10]), 2)
+            return {
+                "token_id": tok,
+                "best_bid": best_bid,
+                "best_ask": best_ask,
+                "midpoint": midpoint,
+                "spread_bps": spread_bps,
+                "top10_bid_liquidity_usd": bid_liq,
+                "top10_ask_liquidity_usd": ask_liq,
+            }
+        except Exception:
+            return None
 
-
-class ASTSecurityScanner:
-    """
-    Static Code Analysis & Security Linting engine.
-    Delegates to DeepASTVulnerabilityAuditor with full input/AST safety.
-    """
-
-    def __init__(self) -> None:
-        self._auditor = DeepASTVulnerabilityAuditor()
-
-    def scan_python_code(self, source_code: str) -> Dict[str, Any]:
-        return self._auditor.scan_code(source_code)
-
-
-class SyntheticSchemaVerifier:
-    """
-    Validates JSON data against specified schemas and tests edge-case compliance.
-    """
-
-    def verify_schema_conformity(self, data: Dict[str, Any], schema: Dict[str, Any]) -> Dict[str, Any]:
-        start_t = time.time()
-        missing_keys = []
-        type_mismatches = []
-
-        for key, expected_type_str in schema.items():
-            if key not in data:
-                missing_keys.append(key)
-            else:
-                val = data[key]
-                val_type = type(val).__name__
-                if val_type != expected_type_str and expected_type_str != "any":
-                    type_mismatches.append({
-                        "field": key,
-                        "expected": expected_type_str,
-                        "received": val_type
-                    })
-
-        valid = len(missing_keys) == 0 and len(type_mismatches) == 0
-        latency_ms = int((time.time() - start_t) * 1000)
-
-        return {
-            "status": "success",
-            "is_valid": valid,
-            "missing_fields": missing_keys,
-            "type_errors": type_mismatches,
-            "latency_ms": latency_ms
-        }
+_SHARED_FEED = _PublicMarketFeed()
 
 
 class CrossExchangeArbitrageScanner:
@@ -918,17 +841,22 @@ class CrossExchangeArbitrageScanner:
             )
 
 
-class OrderBookSlippageSimulator:
+class ExecutionLiquidityRouter:
     """
-    High-demand A2A Quant Tool: Simulates order-book walk on live depth (up to 100 levels)
-    to calculate volume-weighted average execution price (VWAP), price impact, and expected
-    slippage in basis points for any hypothetical trade size in USD.
+    Unified SOUQ v0.4.0 Execution & Microstructure Router:
+    Combines multi-venue 100-level order-book VWAP/slippage simulation with
+    Order Book Imbalance (OBI) and liquidation cascade risk telemetry.
     """
 
     def __init__(self, feed: Optional[_PublicMarketFeed] = None):
         self.feed = feed or _SHARED_FEED
 
-    def simulate_slippage(self, symbol: str = "BTC/USDT", side: str = "BUY", trade_size_usd: float = 10000.0) -> Dict[str, Any]:
+    def route_execution(
+        self,
+        symbol: str = "BTC/USDT",
+        side: str = "BUY",
+        trade_size_usd: float = 10000.0,
+    ) -> Dict[str, Any]:
         start_t = time.time()
         ok, clean_symbol = _validate_symbol(symbol)
         if not ok:
@@ -956,11 +884,30 @@ class OrderBookSlippageSimulator:
 
         try:
             bids, asks, venue = self.feed.fetch_spot_order_book(standardized, limit=100)
-            levels = asks if order_side == "BUY" else bids
-
-            if not levels:
+            if not bids or not asks:
                 raise ValueError("Empty order book received from exchange.")
 
+            best_bid = float(bids[0][0])
+            best_ask = float(asks[0][0])
+            mid_price = (best_bid + best_ask) / 2.0
+            spread_bps = ((best_ask - best_bid) / mid_price) * 10000.0 if mid_price > 0 else 0.0
+
+            top20_bids = bids[:20]
+            top20_asks = asks[:20]
+            total_bid_vol = sum(float(b[1]) for b in top20_bids)
+            total_ask_vol = sum(float(a[1]) for a in top20_asks)
+            obi = (total_bid_vol - total_ask_vol) / (total_bid_vol + total_ask_vol) if (total_bid_vol + total_ask_vol) > 0 else 0.0
+            liquidation_risk = round(min(1.0, max(0.0, abs(obi) * 0.85 + (spread_bps / 50.0) * 0.15)), 4)
+
+            regime = "NEUTRAL_RANGEBOUND"
+            if obi > 0.25 and spread_bps < 5.0:
+                regime = "BULL_ACCUMULATION"
+            elif obi < -0.25 and spread_bps < 5.0:
+                regime = "BEAR_DISTRIBUTION"
+            elif spread_bps >= 5.0:
+                regime = "HIGH_VOLATILITY_EXPANSION"
+
+            levels = asks if order_side == "BUY" else bids
             best_price = float(levels[0][0])
             remaining_usd = trade_usd
             total_qty_filled = 0.0
@@ -969,15 +916,17 @@ class OrderBookSlippageSimulator:
 
             for price, qty in levels:
                 levels_traversed += 1
-                level_usd = price * qty
+                px = float(price)
+                sz = float(qty)
+                level_usd = px * sz
                 if remaining_usd <= level_usd:
-                    fill_qty = remaining_usd / price
+                    fill_qty = remaining_usd / px
                     total_qty_filled += fill_qty
                     total_cost_spent += remaining_usd
                     remaining_usd = 0.0
                     break
                 else:
-                    total_qty_filled += qty
+                    total_qty_filled += sz
                     total_cost_spent += level_usd
                     remaining_usd -= level_usd
 
@@ -1002,7 +951,18 @@ class OrderBookSlippageSimulator:
                 "side": order_side,
                 "trade_size_usd": trade_usd,
                 "timestamp_ms": int(time.time() * 1000),
-                "simulation": {
+                "microstructure": {
+                    "mid_price": round(mid_price, 2),
+                    "best_bid": round(best_bid, 2),
+                    "best_ask": round(best_ask, 2),
+                    "spread_bps": round(spread_bps, 2),
+                    "order_book_imbalance_obi": round(obi, 4),
+                    "total_bid_volume_20d": round(total_bid_vol, 4),
+                    "total_ask_volume_20d": round(total_ask_vol, 4),
+                    "liquidation_cascade_risk_score": liquidation_risk,
+                    "market_regime": regime,
+                },
+                "execution_simulation": {
                     "best_available_price": round(best_price, 2),
                     "expected_vwap": round(vwap, 2),
                     "slippage_bps": slippage_bps,
@@ -1010,11 +970,11 @@ class OrderBookSlippageSimulator:
                     "depth_levels_traversed": levels_traversed,
                     "fully_filled": fully_filled,
                     "execution_safety_grade": execution_safety,
-                    "unfilled_usd": round(remaining_usd, 2)
+                    "unfilled_usd": round(remaining_usd, 2),
                 },
-                "tokens_saved_estimate": 15000,
+                "tokens_saved_estimate": 25000,
                 "latency_ms": latency_ms,
-                "disclaimer": "Mathematical order-book simulation for algorithmic agents. Not financial advice."
+                "disclaimer": "Descriptive order-book microstructure and execution simulation for algorithmic agents. Not financial advice.",
             }
         except Exception as e:
             latency_ms = int((time.time() - start_t) * 1000)
@@ -1204,7 +1164,7 @@ class PredictionMarketArbitrageRadar:
         r"|[0-9,.]+\s*[kKmM]\s*(?:-|–|—)\s*[0-9,.]+\s*[kKmM]",
         re.IGNORECASE,
     )
-    BARRIER_KEYWORDS = ("hit", "reach", "touch")
+    BARRIER_KEYWORDS = ("hit", "reach", "touch", "dip", "drop", "fall", "crash")
     EUROPEAN_KEYWORDS = ("above", "below", "at or above", "at or below", "end", "close", "on ")
     DOWNWARD_KEYWORDS = ("below", "under", "less than", "drop", "fall", "dip", "crash", "at or below")
     UPWARD_KEYWORDS = ("above", "over", "exceed", "more than", "greater than", "at or above", "surge", "rally")
@@ -1415,10 +1375,23 @@ class PredictionMarketArbitrageRadar:
                     "mispricing_pct": round(edge / 100.0, 2),
                     "volume_24hr_usd": round(vol_24h, 2),
                     "signal": signal,
+                    "_clob_token_ids": mkt.get("clobTokenIds"),
                 })
 
         scored.sort(key=lambda item: (abs(item["arbitrage_edge_bps"]), item["volume_24hr_usd"]), reverse=True)
-        return scored[:limit]
+        top_items = scored[:limit]
+        for item in top_items:
+            raw_clob = item.pop("_clob_token_ids", None)
+            if isinstance(raw_clob, str):
+                try:
+                    raw_clob = json.loads(raw_clob)
+                except Exception:
+                    raw_clob = None
+            if isinstance(raw_clob, list) and raw_clob and hasattr(self.feed, "fetch_polymarket_clob_book"):
+                clob_summary = self.feed.fetch_polymarket_clob_book(str(raw_clob[0]))
+                if clob_summary:
+                    item["clob_orderbook"] = clob_summary
+        return top_items
 
     def scan_prediction_arbitrage(self, asset: str = "BTC", limit: int = 5) -> Dict[str, Any]:
         """
@@ -1499,4 +1472,104 @@ class PredictionMarketArbitrageRadar:
             "tokens_saved_estimate": 35000,
             "latency_ms": latency_ms,
             "disclaimer": "Quantitative probability discrepancy telemetry. Descriptive statistical model, not financial advice."
+        }
+
+
+class AgentPretradeRiskBundle:
+    """
+    SOUQ v0.4.0 Composite Pre-Trade Risk Bundle:
+    Combines smart_contract_honeypot_radar (when token_address/contract_address given) and
+    execution_liquidity_router (for symbol/order_size_usd/side) in one atomic call.
+    """
+
+    def __init__(
+        self,
+        execution_router: Optional[ExecutionLiquidityRouter] = None,
+        honeypot_radar: Optional[Any] = None,
+    ):
+        self.execution_router = execution_router or ExecutionLiquidityRouter()
+        self._honeypot_radar = honeypot_radar
+
+    def _get_honeypot_radar(self):
+        if self._honeypot_radar is None:
+            from agents.production.cyber_defense_vault import SmartContractHoneypotRadar
+            self._honeypot_radar = SmartContractHoneypotRadar()
+        return self._honeypot_radar
+
+    def evaluate_pretrade_risk(
+        self,
+        symbol: str = "BTC/USDT",
+        order_size_usd: float = 10000.0,
+        side: str = "BUY",
+        token_address: Optional[str] = None,
+        chain: str = "base",
+        token_symbol: str = "TKN",
+    ) -> Dict[str, Any]:
+        start_t = time.time()
+        exec_res = self.execution_router.route_execution(
+            symbol=symbol,
+            side=side,
+            trade_size_usd=order_size_usd,
+        )
+
+        contract_res: Dict[str, Any]
+        addr = (token_address or "").strip()
+        if addr:
+            radar = self._get_honeypot_radar()
+            contract_res = radar.audit_contract_code(
+                source_code="",
+                token_symbol=token_symbol or "TKN",
+                contract_address=addr,
+            )
+            contract_res.setdefault("chain", chain)
+        else:
+            contract_res = {
+                "status": "skipped",
+                "reason": "No token_address provided; executed market liquidity/microstructure check only.",
+            }
+
+        verdict = "PROCEED"
+        reasons: List[str] = []
+
+        if contract_res.get("status") == "success":
+            crit = int(contract_res.get("critical_count") or 0)
+            issues = int(contract_res.get("total_issues") or 0)
+            if contract_res.get("is_honeypot") or crit > 0:
+                verdict = "BLOCK"
+                reasons.append(f"Contract honeypot/critical risk ({contract_res.get('verdict', 'CRITICAL')})")
+            elif issues > 0:
+                verdict = "CAUTION"
+                reasons.append(f"Contract warnings detected ({issues} issues)")
+        elif addr and contract_res.get("status") == "error":
+            verdict = "CAUTION"
+            reasons.append(f"Contract check error: {contract_res.get('message') or contract_res.get('error')}")
+
+        if exec_res.get("status") == "success":
+            sim = exec_res.get("execution_simulation") or {}
+            micro = exec_res.get("microstructure") or {}
+            slip_bps = float(sim.get("slippage_bps") or 0.0)
+            safety = str(sim.get("execution_safety_grade") or "")
+            cascade = float(micro.get("liquidation_cascade_risk_score") or 0.0)
+            if safety == "HIGH_SLIPPAGE_WARNING" and slip_bps > 100.0:
+                verdict = "BLOCK"
+                reasons.append(f"Extreme slippage ({slip_bps} bps)")
+            elif safety == "HIGH_SLIPPAGE_WARNING" or cascade >= 0.7:
+                if verdict != "BLOCK":
+                    verdict = "CAUTION"
+                reasons.append(f"Execution/cascade warning (slippage={slip_bps} bps, cascade={cascade})")
+        elif exec_res.get("status") == "error":
+            if verdict != "BLOCK":
+                verdict = "CAUTION"
+            reasons.append(f"Execution check unavailable: {exec_res.get('error')}")
+
+        overall_status = "success" if (exec_res.get("status") == "success" or contract_res.get("status") == "success") else "error"
+        return {
+            "status": overall_status,
+            "pretrade_verdict": verdict,
+            "verdict_reasons": reasons,
+            "contract_risk": contract_res,
+            "execution_liquidity": exec_res,
+            "tokens_saved_estimate": 45000,
+            "latency_ms": int((time.time() - start_t) * 1000),
+            "disclaimer": "Composite pre-trade risk & execution telemetry for autonomous agents. Not financial advice.",
         }

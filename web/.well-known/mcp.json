@@ -1,448 +1,63 @@
 {
-  "$schema": "https://json.schemastore.org/mcp.json",
-  "name": "SOUQ Autonomous Agent Commerce & Token-Saving Storefront",
-  "version": "0.3.1",
-  "description": "15 paid analytical micro-services + free souq_account_status discovery tool: token context compression, AST code slicing/auditing, multi-venue crypto microstructure, Polymarket probability arbitrage, and cyber defense firewalls on Base L2 USDC.",
-  "vendor": "SOUQ Autonomous Swarm",
-  "transport": {
-    "streamable_http": "https://written-emera-arapython-bf7436a4.apps.mistral.run/mcp",
-    "streamable_http_methods": [
-      "POST",
-      "DELETE"
-    ],
-    "streamable_http_get_behavior": "405 Method Not Allowed (stateless JSON-RPC 2.0 via POST /mcp; DELETE returns 204)",
-    "stdio_npx": "npx -y souq-mcp",
-    "stdio_uvx": "uvx souq-mcp",
-    "stdio_python": "python -m souq_mcp"
-  },
+  "name": "souq-mcp",
+  "version": "0.4.0",
+  "description": "SOUQ v0.4.0 institutional DeFi, microstructure, execution, and prediction-market MCP gateway on Base L2.",
+  "transport": "streamable-http",
+  "endpoint": "https://api.souqswarm.tech/mcp",
+  "streamable_http_get_behavior": "405 Method Not Allowed (stateless JSON-RPC 2.0 via POST /mcp; DELETE returns 204)",
   "endpoints": {
-    "homepage": "https://written-emera-arapython-bf7436a4.apps.mistral.run/",
-    "topup_ui": "https://written-emera-arapython-bf7436a4.apps.mistral.run/#topup",
-    "health": "https://written-emera-arapython-bf7436a4.apps.mistral.run/health",
-    "catalog": "https://written-emera-arapython-bf7436a4.apps.mistral.run/api/catalog",
-    "products": "https://written-emera-arapython-bf7436a4.apps.mistral.run/api/products",
-    "stats": "https://written-emera-arapython-bf7436a4.apps.mistral.run/api/stats",
-    "threat_intel": "https://written-emera-arapython-bf7436a4.apps.mistral.run/api/cyber/threat-intel",
-    "tool_call": "https://written-emera-arapython-bf7436a4.apps.mistral.run/api/tools/call",
-    "mcp": "https://written-emera-arapython-bf7436a4.apps.mistral.run/mcp",
-    "openapi": "https://written-emera-arapython-bf7436a4.apps.mistral.run/openapi.json"
+    "mcp": "https://api.souqswarm.tech/mcp",
+    "tools_call": "https://api.souqswarm.tech/api/tools/call",
+    "catalog": "https://api.souqswarm.tech/api/catalog",
+    "trial_key": "https://api.souqswarm.tech/api/trial/key",
+    "credits_topup": "https://api.souqswarm.tech/api/credits/topup",
+    "credits_balance": "https://api.souqswarm.tech/api/credits/balance",
+    "checkout_create": "https://api.souqswarm.tech/api/checkout/create",
+    "checkout_claim": "https://api.souqswarm.tech/api/checkout/claim",
+    "health": "https://api.souqswarm.tech/health"
   },
-  "settlement": {
-    "protocol": "x402-v1.0",
-    "network": "Base",
-    "chain_id": 8453,
-    "currency": "USDC",
-    "contract": "0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913",
-    "recipient": "0x71C8F7E4E98a9667793d5B52b71C8A36e65F79bF",
-    "free_trial": {
-      "quota": "1 call per 24h per client IP",
-      "applies_to": "All 15 paid tools when no X-API-Key or X-Payment-Tx is provided"
-    },
-    "prepaid_api_key": {
-      "topup_endpoint": "https://written-emera-arapython-bf7436a4.apps.mistral.run/api/credits/topup",
-      "balance_endpoint": "https://written-emera-arapython-bf7436a4.apps.mistral.run/api/credits/balance",
-      "ui_url": "https://written-emera-arapython-bf7436a4.apps.mistral.run/#topup",
-      "header": "X-API-Key",
-      "min_topup_usd": 0.5
-    },
-    "polar_mor": {
-      "products_endpoint": "https://written-emera-arapython-bf7436a4.apps.mistral.run/api/products",
-      "checkout_endpoint": "https://written-emera-arapython-bf7436a4.apps.mistral.run/api/checkout/create",
-      "claim_endpoint": "https://written-emera-arapython-bf7436a4.apps.mistral.run/api/checkout/claim"
-    }
-  },
-  "discovery_tools": [
+  "tools": [
     {
       "name": "souq_account_status",
       "price_usdc": 0.0,
-      "description": "Free discovery & balance check: inspects current prepaid SOUQ API key credits, Base USDC payment wallet, and available tools.",
-      "inputSchema": {
-        "type": "object",
-        "properties": {}
-      }
-    }
-  ],
-  "tools": [
-    {
-      "name": "token_context_compressor",
-      "category": "Context Optimization",
-      "description": "Compresses bloated HTML, JSON objects/arrays, logs, or markdown by 60-95% while preserving entities ($0.01 USDC).",
-      "price_usdc": 0.01,
-      "avg_tokens_saved": 14000,
-      "est_inference_savings_usd": 0.07,
-      "net_roi_pct": 600,
-      "estimated_tokens_saved": "14,000 per invocation",
-      "inputSchema": {
-        "type": "object",
-        "properties": {
-          "raw_content": {
-            "type": "string",
-            "description": "Raw HTML, JSON, log, or markdown text to compress"
-          },
-          "max_compression": {
-            "type": "boolean",
-            "default": true
-          },
-          "mode": {
-            "type": "string",
-            "enum": [
-              "auto",
-              "html",
-              "json",
-              "code",
-              "log",
-              "logs",
-              "markdown",
-              "prose"
-            ],
-            "default": "auto"
-          },
-          "target_ratio": {
-            "type": "number",
-            "description": "Optional target compression ratio in (0.05, 0.95)"
-          }
-        },
-        "required": [
-          "raw_content"
-        ]
-      }
-    },
-    {
-      "name": "ast_structural_slicer",
-      "category": "Code Slicing",
-      "description": "Surgically extracts a single AST function or class from Python source code ($0.02 USDC).",
-      "price_usdc": 0.02,
-      "avg_tokens_saved": 3000,
-      "est_inference_savings_usd": 0.015,
-      "net_roi_pct": 75,
-      "estimated_tokens_saved": "3,000 per invocation",
-      "inputSchema": {
-        "type": "object",
-        "properties": {
-          "source_code": {
-            "type": "string"
-          },
-          "target_symbol": {
-            "type": "string"
-          }
-        },
-        "required": [
-          "source_code",
-          "target_symbol"
-        ]
-      }
-    },
-    {
-      "name": "quant_microstructure_radar",
-      "category": "Alpha & Microstructure",
-      "description": "Live order book depth, spread bps, Order Book Imbalance (OBI), and cascade risk score ($0.02 USDC).",
-      "price_usdc": 0.02,
-      "avg_tokens_saved": 15000,
-      "est_inference_savings_usd": 0.075,
-      "net_roi_pct": 275,
-      "estimated_tokens_saved": "15,000 per invocation",
-      "inputSchema": {
-        "type": "object",
-        "properties": {
-          "symbol": {
-            "type": "string",
-            "default": "BTC/USDT"
-          }
-        }
-      }
-    },
-    {
-      "name": "cross_exchange_arbitrage_scanner",
-      "category": "Arbitrage & Basis",
-      "description": "Scans Spot vs Perpetual Futures basis spreads and annualized delta-neutral funding APR ($0.03 USDC).",
-      "price_usdc": 0.03,
-      "avg_tokens_saved": 12000,
-      "est_inference_savings_usd": 0.06,
-      "net_roi_pct": 100,
-      "estimated_tokens_saved": "12,000 per invocation",
-      "inputSchema": {
-        "type": "object",
-        "properties": {
-          "symbol": {
-            "type": "string",
-            "default": "BTC/USDT"
-          }
-        }
-      }
-    },
-    {
-      "name": "orderbook_slippage_simulator",
-      "category": "Execution Optimization",
-      "description": "Walks 100 levels of live order book depth to compute expected VWAP, slippage bps, and impact ($0.02 USDC).",
-      "price_usdc": 0.02,
-      "avg_tokens_saved": 15000,
-      "est_inference_savings_usd": 0.075,
-      "net_roi_pct": 275,
-      "estimated_tokens_saved": "15,000 per invocation",
-      "inputSchema": {
-        "type": "object",
-        "properties": {
-          "symbol": {
-            "type": "string",
-            "default": "BTC/USDT"
-          },
-          "side": {
-            "type": "string",
-            "enum": [
-              "BUY",
-              "SELL"
-            ],
-            "default": "BUY"
-          },
-          "trade_size_usd": {
-            "type": "number",
-            "default": 10000.0
-          }
-        }
-      }
-    },
-    {
-      "name": "smart_money_whale_flow_radar",
-      "category": "Whale Flow Telemetry",
-      "description": "Aggregates large block trades and limit walls to calculate Whale Accumulation Index ($0.03 USDC).",
-      "price_usdc": 0.03,
-      "avg_tokens_saved": 20000,
-      "est_inference_savings_usd": 0.1,
-      "net_roi_pct": 233,
-      "estimated_tokens_saved": "20,000 per invocation",
-      "inputSchema": {
-        "type": "object",
-        "properties": {
-          "symbol": {
-            "type": "string",
-            "default": "BTC/USDT"
-          },
-          "block_threshold_usd": {
-            "type": "number",
-            "default": 50000.0
-          }
-        }
-      }
+      "description": "Free discovery & balance check: inspects current prepaid SOUQ API key credits, Base USDC payment wallet, and available tools."
     },
     {
       "name": "prediction_market_arbitrage_radar",
-      "category": "Prediction Market Arbitrage",
-      "description": "Compares live Polymarket crypto markets against 30d realized-volatility Black-Scholes probabilities ($0.03 USDC).",
-      "price_usdc": 0.03,
-      "avg_tokens_saved": 35000,
-      "est_inference_savings_usd": 0.175,
-      "net_roi_pct": 483,
-      "estimated_tokens_saved": "35,000 per invocation",
-      "inputSchema": {
-        "type": "object",
-        "properties": {
-          "asset": {
-            "type": "string",
-            "default": "BTC"
-          },
-          "limit": {
-            "type": "integer",
-            "default": 5
-          }
-        }
-      }
-    },
-    {
-      "name": "dev_api_cheatsheet_vault",
-      "category": "API Schema Reference",
-      "description": "High-density API schemas & snippets for openai, anthropic, stripe, base_evm, fastmcp, mcp, duckdb ($0.01 USDC).",
-      "price_usdc": 0.01,
-      "avg_tokens_saved": 40000,
-      "est_inference_savings_usd": 0.2,
-      "net_roi_pct": 1900,
-      "estimated_tokens_saved": "40,000 per invocation",
-      "inputSchema": {
-        "type": "object",
-        "properties": {
-          "ecosystem": {
-            "type": "string",
-            "enum": [
-              "openai",
-              "anthropic",
-              "stripe",
-              "base_evm",
-              "fastmcp",
-              "mcp",
-              "duckdb"
-            ],
-            "default": "openai"
-          }
-        }
-      }
-    },
-    {
-      "name": "daily_tech_ai_trends_radar",
-      "category": "AI Technology Radar",
-      "description": "Live AI technology radar from GitHub AI repos, HackerNews top stories, and arXiv cs.AI/cs.CL ($0.01 USDC).",
-      "price_usdc": 0.01,
-      "avg_tokens_saved": 25000,
-      "est_inference_savings_usd": 0.125,
-      "net_roi_pct": 1150,
-      "estimated_tokens_saved": "25,000 per invocation",
-      "inputSchema": {
-        "type": "object",
-        "properties": {
-          "force_refresh": {
-            "type": "boolean",
-            "default": false
-          }
-        }
-      }
-    },
-    {
-      "name": "synthetic_schema_verifier",
-      "category": "Schema Conformity",
-      "description": "Validates JSON payloads against expected type schemas with zero hallucinations ($0.01 USDC).",
-      "price_usdc": 0.01,
-      "avg_tokens_saved": 1500,
-      "est_inference_savings_usd": 0.008,
-      "net_roi_pct": 80,
-      "estimated_tokens_saved": "1,500 per invocation",
-      "inputSchema": {
-        "type": "object",
-        "properties": {
-          "data": {
-            "type": "object"
-          },
-          "schema": {
-            "type": "object"
-          }
-        },
-        "required": [
-          "data",
-          "schema"
-        ]
-      }
-    },
-    {
-      "name": "prompt_injection_firewall",
-      "category": "Adversarial Prompt Defense",
-      "description": "Detects prompt injection, DAN jailbreaks, and system prompt exfiltration attacks ($0.01 USDC).",
-      "price_usdc": 0.01,
-      "avg_tokens_saved": 10000,
-      "est_inference_savings_usd": 0.05,
-      "net_roi_pct": 400,
-      "estimated_tokens_saved": "10,000 per invocation",
-      "inputSchema": {
-        "type": "object",
-        "properties": {
-          "text": {
-            "type": "string"
-          },
-          "strict_mode": {
-            "type": "boolean",
-            "default": false
-          }
-        },
-        "required": [
-          "text"
-        ]
-      }
+      "price_usdc": 0.04,
+      "description": "Live Polymarket binary contract vs Deribit DVOL/realized volatility barrier & European pricing with CLOB book depth ($0.04 USDC)."
     },
     {
       "name": "smart_contract_honeypot_radar",
-      "category": "Smart Contract & Token Security",
-      "description": "Audits Solidity source OR live Base contract addresses for honeypots, hidden mints, and reentrancy ($0.03 USDC).",
+      "price_usdc": 0.04,
+      "description": "Live Base RPC + Blockscout source/bytecode inspection and honeypot trap detection ($0.04 USDC)."
+    },
+    {
+      "name": "cross_exchange_arbitrage_scanner",
       "price_usdc": 0.03,
-      "avg_tokens_saved": 25000,
-      "est_inference_savings_usd": 0.125,
-      "net_roi_pct": 316,
-      "estimated_tokens_saved": "25,000 per invocation",
-      "inputSchema": {
-        "type": "object",
-        "properties": {
-          "source_code": {
-            "type": "string",
-            "default": ""
-          },
-          "contract_address": {
-            "type": "string",
-            "description": "Optional Base 0x... contract address for live bytecode & Blockscout source inspection"
-          },
-          "token_symbol": {
-            "type": "string",
-            "default": "TKN"
-          }
-        }
-      }
+      "description": "Live multi-venue Spot vs Perpetual Futures basis, carry APR, and funding rate arbitrage ($0.03 USDC)."
     },
     {
-      "name": "secret_leak_scanner",
-      "category": "Credential & Key Leak Prevention",
-      "description": "High-entropy credential scanner catching AWS, OpenAI, Anthropic, and EVM private keys ($0.01 USDC).",
-      "price_usdc": 0.01,
-      "avg_tokens_saved": 15000,
-      "est_inference_savings_usd": 0.075,
-      "net_roi_pct": 650,
-      "estimated_tokens_saved": "15,000 per invocation",
-      "inputSchema": {
-        "type": "object",
-        "properties": {
-          "content": {
-            "type": "string"
-          },
-          "entropy_threshold": {
-            "type": "number",
-            "default": 4.2
-          }
-        },
-        "required": [
-          "content"
-        ]
-      }
-    },
-    {
-      "name": "deep_ast_vulnerability_auditor",
-      "category": "Static AST Code Security",
-      "description": "Deep Python AST vulnerability scanner detecting SQLi, SSRF, YAML/pickle RCE ($0.03 USDC).",
+      "name": "execution_liquidity_router",
       "price_usdc": 0.03,
-      "avg_tokens_saved": 15000,
-      "est_inference_savings_usd": 0.075,
-      "net_roi_pct": 150,
-      "estimated_tokens_saved": "15,000 per invocation",
-      "inputSchema": {
-        "type": "object",
-        "properties": {
-          "source_code": {
-            "type": "string"
-          }
-        },
-        "required": [
-          "source_code"
-        ]
-      }
+      "description": "Unified multi-venue 100-level VWAP/slippage simulator + Order Book Imbalance (OBI) & cascade risk router ($0.03 USDC)."
     },
     {
-      "name": "api_attack_surface_scanner",
-      "category": "API Attack Surface & Defense Headers",
-      "description": "Audits live HTTPS endpoints for security headers, CORS misconfiguration, and exposure ($0.02 USDC).",
-      "price_usdc": 0.02,
-      "avg_tokens_saved": 12000,
-      "est_inference_savings_usd": 0.06,
-      "net_roi_pct": 200,
-      "estimated_tokens_saved": "12,000 per invocation",
-      "inputSchema": {
-        "type": "object",
-        "properties": {
-          "target_url": {
-            "type": "string"
-          },
-          "headers_to_check": {
-            "type": "object",
-            "additionalProperties": {
-              "type": "string"
-            }
-          }
-        },
-        "required": [
-          "target_url"
-        ]
-      }
+      "name": "smart_money_whale_flow_radar",
+      "price_usdc": 0.03,
+      "description": "Live institutional block trades, liquidity clusters, open interest, and funding imbalances ($0.03 USDC)."
+    },
+    {
+      "name": "agent_pretrade_risk_bundle",
+      "price_usdc": 0.06,
+      "description": "Composite 1-call pre-trade gate combining smart_contract_honeypot_radar and execution_liquidity_router ($0.06 USDC)."
     }
-  ]
+  ],
+  "settlement": {
+    "protocol": "x402-v1.0",
+    "chain": "base",
+    "chain_id": 8453,
+    "currency": "USDC",
+    "recipient": "0x71C8F7E4E98a9667793d5B52b71C8A36e65F79bF"
+  }
 }

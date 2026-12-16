@@ -19,7 +19,7 @@ from agents.production.mcp_tool_builder import (
 )
 
 OUT_PATH = REPO_ROOT / "docs" / "DAILY_POLYMARKET_ALPHA.md"
-EDGE_URL = "https://written-emera-arapython-bf7436a4.apps.mistral.run"
+EDGE_URL = "https://api.souqswarm.tech"
 
 
 def generate_markdown() -> str:

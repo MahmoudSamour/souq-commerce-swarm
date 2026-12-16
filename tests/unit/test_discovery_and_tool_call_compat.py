@@ -25,7 +25,7 @@ def test_api_tools_call_get_returns_usage_schema():
     assert resp.status_code == 200
     data = resp.json()
     assert data["method"] == "POST"
-    assert "token_context_compressor" in data["available_tools"]
+    assert "execution_liquidity_router" in data["available_tools"]
 
 
 def test_api_tools_call_accepts_mcp_name_and_arguments_payload():
@@ -33,8 +33,8 @@ def test_api_tools_call_accepts_mcp_name_and_arguments_payload():
     resp = client.post(
         "/api/tools/call",
         json={
-            "name": "token_context_compressor",
-            "arguments": {"raw_content": "Repeat token context compression payload. " * 15},
+            "name": "execution_liquidity_router",
+            "arguments": {"symbol": "BTC/USDT", "side": "BUY", "trade_size_usd": 10000},
         },
         headers={"X-Forwarded-For": "203.0.113.77"},
     )

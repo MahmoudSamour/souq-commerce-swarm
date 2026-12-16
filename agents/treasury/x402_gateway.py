@@ -136,6 +136,25 @@ class X402PaymentGateway:
         self._consumed_work_orders: Set[str] = set()
         self._redeemed_nullifiers: Set[str] = set()
         self._init_eip3009_nullifiers_table()
+        self._init_quotes_table()
+
+    def _init_quotes_table(self) -> None:
+        db_target = getattr(self.receipt_engine, "db_target", None)
+        if not db_target:
+            return
+        try:
+            with db_transaction(db_target, read_only=False) as con:
+                con.execute("""
+                    CREATE TABLE IF NOT EXISTS x402_quotes (
+                        work_order_id VARCHAR PRIMARY KEY,
+                        quote_json VARCHAR NOT NULL,
+                        consumed BOOLEAN DEFAULT FALSE,
+                        expires_at_epoch BIGINT,
+                        created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+                    );
+                """)
+        except Exception:
+            pass
 
     def _init_eip3009_nullifiers_table(self) -> None:
         db_target = getattr(self.receipt_engine, "db_target", None)
@@ -252,7 +271,22 @@ class X402PaymentGateway:
                     k: v for k, v in self._issued_quotes.items()
                     if int(v.get("expires_at_epoch", 0)) >= now_cut
                 }
-            self._issued_quotes[wo_id] = {**quote_fields, "quote_hash": quote_hash}
+            quote_record = {**quote_fields, "quote_hash": quote_hash}
+            self._issued_quotes[wo_id] = quote_record
+            db_target = getattr(self.receipt_engine, "db_target", None)
+            if db_target:
+                try:
+                    with db_transaction(db_target, read_only=False) as con:
+                        con.execute(
+                            """
+                            INSERT INTO x402_quotes (work_order_id, quote_json, consumed, expires_at_epoch)
+                            VALUES (?, ?, FALSE, ?)
+                            ON CONFLICT (work_order_id) DO NOTHING
+                            """,
+                            (wo_id, json.dumps(quote_record), int(quote_fields["expires_at_epoch"])),
+                        )
+                except Exception:
+                    pass
 
         challenge = {
             "status_code": 402,
@@ -351,6 +385,23 @@ class X402PaymentGateway:
                 return False, f"work_order_id '{wo_id}' has already been consumed (replay rejected)."
 
             issued = self._issued_quotes.get(wo_id)
+            db_target = getattr(self.receipt_engine, "db_target", None)
+            if db_target:
+                try:
+                    with db_transaction(db_target, read_only=True) as con:
+                        row = con.execute(
+                            "SELECT quote_json, consumed FROM x402_quotes WHERE work_order_id = ?",
+                            (wo_id,),
+                        ).fetchone()
+                        if row:
+                            if bool(row[1]):
+                                self._consumed_work_orders.add(wo_id)
+                                return False, f"work_order_id '{wo_id}' has already been consumed (replay rejected)."
+                            if not issued and row[0]:
+                                issued = json.loads(row[0])
+                                self._issued_quotes[wo_id] = issued
+                except Exception:
+                    pass
             if not issued:
                 return False, f"Unknown or expired work_order_id '{wo_id}'."
 
@@ -392,6 +443,16 @@ class X402PaymentGateway:
             return
         with self._quote_lock:
             self._consumed_work_orders.add(wo_id)
+            db_target = getattr(self.receipt_engine, "db_target", None)
+            if db_target:
+                try:
+                    with db_transaction(db_target, read_only=False) as con:
+                        con.execute(
+                            "UPDATE x402_quotes SET consumed = TRUE WHERE work_order_id = ?",
+                            (wo_id,),
+                        )
+                except Exception:
+                    pass
 
     @staticmethod
     def parse_x402_payment_header(header_value: Optional[str]) -> Optional[Dict[str, Any]]:

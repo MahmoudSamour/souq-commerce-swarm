@@ -45,7 +45,7 @@ def _as_utc_datetime(val: Any) -> Optional[datetime]:
 POLAR_PRODUCTS: Dict[str, Dict[str, Any]] = {
     "api_credit_pack_5": {
         "name": "SOUQ Prepaid API Credits ($5 Pack)",
-        "description": "Prepaid $5.00 credit key (~250 tool calls across all 15+ MCP quant, token-compression, and security endpoints). Pass via X-API-Key or SOUQ_API_KEY.",
+        "description": "Prepaid $5.00 credit key across all SOUQ v0.4.0 live institutional DeFi, microstructure, execution, and prediction-market MCP endpoints. Pass via X-API-Key or SOUQ_API_KEY.",
         "price_usd": 5.00,
         "credit_usd": 5.00,
         "kind": "api_credits",
@@ -54,37 +54,15 @@ POLAR_PRODUCTS: Dict[str, Dict[str, Any]] = {
     },
     "api_credit_pack_15": {
         "name": "SOUQ Prepaid API Credits ($15 Pack + 20% Bonus)",
-        "description": "Prepaid $18.00 API credit balance for $15.00 (~900 calls across all MCP endpoints). No wallet setup required.",
+        "description": "Prepaid $18.00 API credit balance for $15.00 across all SOUQ v0.4.0 live MCP endpoints. No wallet setup required.",
         "price_usd": 15.00,
         "credit_usd": 18.00,
         "kind": "api_credits",
         "product_id_env": "POLAR_PRODUCT_ID_CREDIT_15",
         "checkout_url_env": "POLAR_CHECKOUT_URL_CREDIT_15",
     },
-    "crypto_5y_microstructure_lake": {
-        "enabled": False,
-        "name": "5-Year High-Frequency Crypto Microstructure & Volatility Lake",
-        "description": "Cleaned historical order-book imbalance, funding rates, and volatility datasets in Parquet + DuckDB format.",
-        "price_usd": 49.00,
-        "credit_usd": 0.0,
-        "kind": "digital_data_lake",
-        "product_id_env": "POLAR_PRODUCT_ID_DATA_LAKE",
-        "checkout_url_env": "POLAR_CHECKOUT_URL_DATA_LAKE",
-        "asset_url_env": "SOUQ_ASSET_URL_MICROSTRUCTURE",
-    },
-    "agent_guardrail_eval_suite": {
-        "enabled": False,
-        "name": "Agent Guardrail & Prompt Injection Eval Suite (50K Pairs)",
-        "description": "50,000 adversarial prompt-response stress-testing pairs for validating LLM & MCP firewalls.",
-        "price_usd": 79.00,
-        "credit_usd": 0.0,
-        "kind": "digital_data_lake",
-        "product_id_env": "POLAR_PRODUCT_ID_EVAL_SUITE",
-        "checkout_url_env": "POLAR_CHECKOUT_URL_EVAL_SUITE",
-        "asset_url_env": "SOUQ_ASSET_URL_GUARDRAILS",
-    },
     "sovereign_swarm_boilerplate": {
-        "name": "Sovereign Commerce Swarm Boilerplate (x402 + FastMCP + DuckDB)",
+        "name": "Sovereign Commerce Swarm Boilerplate (x402 + MCP + DuckDB/Postgres)",
         "description": "Production template for monetizing AI tools via x402 Base USDC, Polar MoR, and prepaid API keys.",
         "price_usd": 39.00,
         "credit_usd": 0.0,
@@ -310,6 +288,7 @@ class PolarAdapter:
         sku: str,
         success_url: str,
         customer_email: Optional[str] = None,
+        existing_api_key: Optional[str] = None,
     ) -> Dict[str, Any]:
         """
         Creates or resolves a Polar.sh hosted checkout URL for a catalog SKU.
@@ -371,6 +350,7 @@ class PolarAdapter:
                 "souq_claim_token": claim_token,
                 "sku": sku,
                 "souq_sku": sku,
+                **({"existing_api_key": existing_api_key.strip()} if existing_api_key and existing_api_key.strip() else {}),
             },
         }
         if customer_email:
@@ -548,11 +528,13 @@ class PolarAdapter:
             credit_usd = float(spec["credit_usd"])
             claim_token = str(metadata.get("souq_claim_token") or "").strip() or secrets.token_urlsafe(24)
 
+            existing_key = str(metadata.get("existing_api_key") or "").strip() or None
             ok, res = self.api_key_ledger.issue_or_topup_key(
                 reference_id=f"polar:{order_id}",
                 amount_usd=credit_usd,
                 rail="polar_fiat",
                 owner_label=customer_email or order_id,
+                existing_api_key=existing_key,
             )
 
             if ok and res.get("api_key"):
@@ -708,3 +690,30 @@ class PolarAdapter:
             "amount_cents": int(amount_cents) if amount_cents is not None else 0,
         }
 
+
+    def fetch_and_process_order(self, order_id: str) -> Tuple[bool, Dict[str, Any]]:
+        """
+        Polar API fallback when GET /api/checkout/claim is called before the webhook arrives.
+        Fetches order from Polar REST API, verifies paid status, and runs handle_order_webhook idempotently.
+        """
+        ord_id = (order_id or "").strip()
+        if not ord_id or not self.access_token:
+            return False, {"error": "Polar API fallback unavailable"}
+        try:
+            resp = requests.get(
+                f"{self.base_url}/orders/{ord_id}",
+                headers=self.headers,
+                timeout=8,
+            )
+            if resp.status_code != 200:
+                return False, {"error": f"Polar order lookup returned HTTP {resp.status_code}"}
+            order_data = resp.json()
+            if not isinstance(order_data, dict):
+                return False, {"error": "Invalid Polar order response"}
+            paid = bool(order_data.get("paid")) or str(order_data.get("status") or "").lower() == "paid"
+            if not paid:
+                return False, {"error": "Order is not paid yet"}
+            hook_res = self.handle_order_webhook({"type": "order.paid", "data": order_data})
+            return True, hook_res
+        except Exception as exc:
+            return False, {"error": f"Polar API fallback failed: {exc}"}

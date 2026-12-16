@@ -15,6 +15,7 @@ import re
 import threading
 import time
 from typing import Any, Callable, Dict, Iterable, List, Optional, Set
+from agents.treasury.db_backend import db_transaction, resolve_db_target
 
 EVM_ADDRESS_RE = re.compile(r"^0x[0-9a-fA-F]{40}$")
 DEFAULT_RECIPIENT = "0x71C8F7E4E98a9667793d5B52b71C8A36e65F79bF"
@@ -35,6 +36,7 @@ class WalletEnforcementGate:
         max_per_call_usd: Optional[float] = None,
         max_daily_spend_usd: Optional[float] = None,
         ledger_path: Optional[str] = None,
+        db_path: Optional[str] = None,
     ):
         if allowed_recipients is None:
             env_list = os.getenv(
@@ -59,38 +61,76 @@ class WalletEnforcementGate:
             else float(os.getenv("SOUQ_WALLET_MAX_DAILY_USD", "2.00"))
         )
         self.ledger_path = ledger_path
+        self.db_target = None if ledger_path else resolve_db_target(db_path)
         self._lock = threading.RLock()
         self._work_orders: Dict[str, Dict[str, Any]] = {}
         self._spend_log: List[Dict[str, Any]] = []
-        if self.ledger_path:
-            self._load_ledger()
+        self._load_ledger()
+
+    def _ensure_db_table(self, con: Any) -> None:
+        con.execute("""
+            CREATE TABLE IF NOT EXISTS wallet_gate_ledger (
+                ledger_key VARCHAR PRIMARY KEY,
+                payload_json VARCHAR NOT NULL,
+                updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+            );
+        """)
 
     def _load_ledger(self) -> None:
-        if not self.ledger_path or not os.path.exists(self.ledger_path):
+        if self.ledger_path:
+            if not os.path.exists(self.ledger_path):
+                return
+            try:
+                with open(self.ledger_path, "r", encoding="utf-8") as f:
+                    data = json.load(f)
+                if isinstance(data, dict):
+                    self._work_orders = dict(data.get("work_orders") or {})
+                    self._spend_log = list(data.get("spend_log") or [])
+            except Exception:
+                pass
             return
-        try:
-            with open(self.ledger_path, "r", encoding="utf-8") as f:
-                data = json.load(f)
-            if isinstance(data, dict):
-                self._work_orders = dict(data.get("work_orders") or {})
-                self._spend_log = list(data.get("spend_log") or [])
-        except Exception:
-            pass
+        if self.db_target:
+            try:
+                with db_transaction(self.db_target, read_only=False) as con:
+                    self._ensure_db_table(con)
+                    row = con.execute(
+                        "SELECT payload_json FROM wallet_gate_ledger WHERE ledger_key = ?",
+                        ("default",),
+                    ).fetchone()
+                    if row and row[0]:
+                        data = json.loads(row[0])
+                        if isinstance(data, dict):
+                            self._work_orders = dict(data.get("work_orders") or {})
+                            self._spend_log = list(data.get("spend_log") or [])
+            except Exception:
+                pass
 
     def _persist_ledger(self) -> None:
-        if not self.ledger_path:
+        payload = {"work_orders": self._work_orders, "spend_log": self._spend_log}
+        if self.ledger_path:
+            parent = os.path.dirname(os.path.abspath(self.ledger_path))
+            if parent:
+                os.makedirs(parent, exist_ok=True)
+            tmp_path = f"{self.ledger_path}.tmp"
+            with open(tmp_path, "w", encoding="utf-8") as f:
+                json.dump(payload, f, indent=2)
+            os.replace(tmp_path, self.ledger_path)
             return
-        parent = os.path.dirname(os.path.abspath(self.ledger_path))
-        if parent:
-            os.makedirs(parent, exist_ok=True)
-        tmp_path = f"{self.ledger_path}.tmp"
-        with open(tmp_path, "w", encoding="utf-8") as f:
-            json.dump(
-                {"work_orders": self._work_orders, "spend_log": self._spend_log},
-                f,
-                indent=2,
-            )
-        os.replace(tmp_path, self.ledger_path)
+        if self.db_target:
+            try:
+                serialized = json.dumps(payload)
+                with db_transaction(self.db_target, read_only=False) as con:
+                    self._ensure_db_table(con)
+                    con.execute(
+                        """
+                        INSERT INTO wallet_gate_ledger (ledger_key, payload_json)
+                        VALUES (?, ?)
+                        ON CONFLICT (ledger_key) DO UPDATE SET payload_json = excluded.payload_json, updated_at = CURRENT_TIMESTAMP
+                        """,
+                        ("default", serialized),
+                    )
+            except Exception:
+                pass
 
     def daily_spend_usd(self, now_ts: Optional[float] = None) -> float:
         now = time.time() if now_ts is None else float(now_ts)

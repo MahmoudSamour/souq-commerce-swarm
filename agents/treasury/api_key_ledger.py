@@ -11,7 +11,7 @@ import math
 import hashlib
 import secrets
 import logging
-from datetime import datetime, timezone
+from datetime import datetime, timedelta, timezone
 from typing import Dict, Any, Optional, Tuple
 
 from agents.treasury.db_backend import (
@@ -77,6 +77,13 @@ class APIKeyLedger:
                     amount_usd DECIMAL(18, 6) NOT NULL,
                     payer_identifier VARCHAR,
                     created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+                );
+            """)
+            con.execute("""
+                CREATE TABLE IF NOT EXISTS trial_key_grants (
+                    ip_hash VARCHAR PRIMARY KEY,
+                    key_prefix VARCHAR NOT NULL,
+                    granted_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
                 );
             """)
 
@@ -311,6 +318,83 @@ class APIKeyLedger:
             "amount_refunded_usd": refund_val,
             "balance_usd": round(float(new_bal), 6),
             "reason": reason,
+        }
+
+
+    def issue_trial_key(
+        self,
+        client_ip_hash: str,
+        amount_usd: float = 0.50,
+        cooldown_hours: int = 24,
+    ) -> Tuple[bool, Dict[str, Any]]:
+        """
+        Issues an instant souq_trial_... key with $0.50 credit (1 per IP per 24h).
+        Rechargeable later via Polar existing_api_key metadata or Base USDC topup.
+        """
+        ip_h = (client_ip_hash or "").strip()
+        if not ip_h:
+            return False, {"error": "Missing client_ip_hash"}
+
+        now = datetime.now(timezone.utc)
+        cutoff = now - timedelta(hours=cooldown_hours)
+        amount_val = round(float(amount_usd), 6)
+
+        with db_transaction(self.db_target, read_only=False) as con:
+            existing = con.execute(
+                "SELECT granted_at FROM trial_key_grants WHERE ip_hash = ?",
+                (ip_h,),
+            ).fetchone()
+            if existing and existing[0] is not None:
+                prev_dt = existing[0]
+                if isinstance(prev_dt, str):
+                    try:
+                        prev_dt = datetime.fromisoformat(prev_dt.replace("Z", "+00:00"))
+                    except ValueError:
+                        prev_dt = None
+                if prev_dt is not None:
+                    if prev_dt.tzinfo is None:
+                        prev_dt = prev_dt.replace(tzinfo=timezone.utc)
+                    if prev_dt > cutoff:
+                        return False, {
+                            "error": "trial_rate_limited",
+                            "message": f"Trial key already issued for this IP within the last {cooldown_hours}h.",
+                        }
+
+            raw_key = f"souq_trial_{secrets.token_urlsafe(24)}"
+            key_hash = self._hash_key(raw_key)
+            key_prefix = raw_key[:16]
+            ref_id = f"trial:{ip_h}:{int(now.timestamp())}"
+
+            con.execute(
+                """
+                INSERT INTO api_keys (
+                    key_hash, key_prefix, owner_label, balance_usd,
+                    total_credited_usd, total_spent_usd, calls_count, status, created_at
+                ) VALUES (?, ?, ?, ?, ?, 0.0, 0, 'ACTIVE', ?)
+                """,
+                (key_hash, key_prefix, f"trial:{ip_h[:12]}", amount_val, amount_val, now),
+            )
+            con.execute(
+                """
+                INSERT INTO credit_topups (reference_id, key_hash, rail, amount_usd, payer_identifier, created_at)
+                VALUES (?, ?, 'trial_grant', ?, ?, ?)
+                """,
+                (ref_id, key_hash, amount_val, ip_h[:32], now),
+            )
+            con.execute(
+                """
+                INSERT INTO trial_key_grants (ip_hash, key_prefix, granted_at)
+                VALUES (?, ?, ?)
+                ON CONFLICT (ip_hash) DO UPDATE SET key_prefix = excluded.key_prefix, granted_at = excluded.granted_at
+                """,
+                (ip_h, key_prefix, now),
+            )
+
+        return True, {
+            "api_key": raw_key,
+            "key_prefix": key_prefix,
+            "balance_usd": amount_val,
+            "rechargeable": True,
         }
 
     def get_key_status(self, raw_key: str) -> Optional[Dict[str, Any]]:

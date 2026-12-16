@@ -177,7 +177,7 @@ class MarketplaceRegistry:
         self.secret_scanner = SecretLeakScanner()
         self._session = requests.Session()
         self._session.headers.update({
-            "User-Agent": "SOUQ-Marketplace-Proxy/1.0 (+https://written-emera-arapython-bf7436a4.apps.mistral.run)",
+            "User-Agent": "SOUQ-Marketplace-Proxy/1.0 (+https://api.souqswarm.tech)",
             "Accept": "application/json",
         })
         self._init_db()

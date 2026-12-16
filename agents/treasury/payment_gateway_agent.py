@@ -22,7 +22,7 @@ if str(REPO_ROOT) not in sys.path:
 from agents.treasury.polar_adapter import POLAR_PRODUCTS
 
 POLAR_API = "https://api.polar.sh/v1"
-DEFAULT_SERVICE_URL = "https://written-emera-arapython-bf7436a4.apps.mistral.run"
+DEFAULT_SERVICE_URL = "https://api.souqswarm.tech"
 STATUS_LOG_PATH = REPO_ROOT / "logs" / "payment_gateway_status.json"
 
 

@@ -10,7 +10,7 @@ import json
 import time
 from typing import Any, Dict, List, Optional, Set, Tuple
 
-KOYEB_PUBLIC_URL = "https://written-emera-arapython-bf7436a4.apps.mistral.run"
+KOYEB_PUBLIC_URL = "https://api.souqswarm.tech"
 
 
 class MunadiHerald:

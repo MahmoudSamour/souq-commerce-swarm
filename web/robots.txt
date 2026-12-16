@@ -11,7 +11,6 @@ Allow: /sitemap.xml
 Allow: /api/catalog
 Allow: /api/products
 Allow: /api/stats
-Allow: /api/cyber/threat-intel
 Allow: /api/tools/call
 Allow: /mcp
 Allow: /health
@@ -44,4 +43,4 @@ Allow: /
 User-agent: Bytespider
 Allow: /
 
-Sitemap: https://written-emera-arapython-bf7436a4.apps.mistral.run/sitemap.xml
+Sitemap: https://api.souqswarm.tech/sitemap.xml

@@ -130,7 +130,11 @@ class TrafficTelemetryEngine:
         )
 
         if not billing_status:
-            if endpoint.startswith("/api/tools/call"):
+            if endpoint == "/mcp" and method.upper() == "GET" and status_code == 405:
+                billing_status = "FREE_DISCOVERY"
+            elif endpoint.startswith("/api/tools/call") and method.upper() == "GET" and status_code < 400:
+                billing_status = "FREE_DISCOVERY"
+            elif endpoint.startswith("/api/tools/call"):
                 billing_status = "HTTP_402_CHALLENGE" if status_code == 402 else "TOOL_CALL"
             elif status_code == 429:
                 billing_status = "RATE_LIMITED"

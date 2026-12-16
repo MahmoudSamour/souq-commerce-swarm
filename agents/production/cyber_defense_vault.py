@@ -24,7 +24,7 @@ from typing import Any, Dict, List, Optional, Set, Tuple
 import requests
 
 try:
-    from agents.production.cyber_threat_intelligence import CyberThreatIntelligenceRadar
+    CyberThreatIntelligenceRadar = None
     _THREAT_RADAR = CyberThreatIntelligenceRadar()
 except Exception:
     _THREAT_RADAR = None
@@ -1337,7 +1337,6 @@ class DeepASTVulnerabilityAuditor:
     scan_python_code = scan_code
 
 
-ASTSecurityScanner = DeepASTVulnerabilityAuditor
 
 
 class APIAttackSurfaceScanner:

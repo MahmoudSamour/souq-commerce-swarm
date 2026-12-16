@@ -1,9 +1,9 @@
-# Connect SOUQ to Claude Desktop, Cursor, Windsurf & AI Agents (`v0.3.1`)
+# Connect SOUQ to Claude Desktop, Cursor, Windsurf & AI Agents (`v0.4.0`)
 
 SOUQ exposes **15 paid micro-services** (`$0.01 – $0.03 USDC` / call) plus **`souq_account_status`** (free discovery & balance inspection) alongside REST APIs (`/api/catalog`, `/api/products`, `/api/credits/*`, `/api/checkout/*`, `/api/tools/call`).
 
 Live Edge Endpoint:
-`https://written-emera-arapython-bf7436a4.apps.mistral.run`
+`https://api.souqswarm.tech`
 
 ---
 
@@ -11,14 +11,14 @@ Live Edge Endpoint:
 
 Modern MCP clients that support Streamable HTTP can connect directly to `/mcp` without installing local Node.js or Python packages:
 
-- **URL:** `https://written-emera-arapython-bf7436a4.apps.mistral.run/mcp`
+- **URL:** `https://api.souqswarm.tech/mcp`
 - **Transport:** `POST /mcp` (JSON-RPC 2.0 requests), `DELETE /mcp` (session close). Note: `GET /mcp` intentionally returns HTTP `405` because SOUQ uses stateless Streamable HTTP request/response without SSE streaming.
 
 ```json
 {
   "mcpServers": {
     "souq": {
-      "url": "https://written-emera-arapython-bf7436a4.apps.mistral.run/mcp",
+      "url": "https://api.souqswarm.tech/mcp",
       "headers": {
         "X-API-Key": "optional_souq_live_key_from_topup"
       }
@@ -44,7 +44,7 @@ Add to your `claude_desktop_config.json` (macOS: `~/Library/Application Support/
       "command": "npx",
       "args": ["-y", "souq-mcp"],
       "env": {
-        "SOUQ_ENDPOINT": "https://written-emera-arapython-bf7436a4.apps.mistral.run",
+        "SOUQ_ENDPOINT": "https://api.souqswarm.tech",
         "SOUQ_API_KEY": "optional_souq_live_key_from_topup"
       }
     }
@@ -68,7 +68,7 @@ Install locally with `pip install -e ./clients/python` (or from `souq-mcp` once 
       "command": "python",
       "args": ["-m", "souq_mcp", "serve"],
       "env": {
-        "SOUQ_ENDPOINT": "https://written-emera-arapython-bf7436a4.apps.mistral.run",
+        "SOUQ_ENDPOINT": "https://api.souqswarm.tech",
         "SOUQ_API_KEY": "optional_souq_live_key_from_topup"
       }
     }
@@ -89,7 +89,7 @@ Verified `python -m souq_mcp` CLI subcommands (`clients/python/souq_mcp/cli.py`)
 By default, every client IP receives **1 free trial call every 24 hours**. For continuous production runs:
 
 ### A. 1-Click Base USDC Wallet Pay or Manual Tx Mint (`/#topup`)
-1. Open `https://written-emera-arapython-bf7436a4.apps.mistral.run/#topup`.
+1. Open `https://api.souqswarm.tech/#topup`.
 2. Connect an EVM wallet (`window.ethereum` — switches to Base Mainnet `chainId: 0x2105` / `8453`) and pay `$0.50+` USDC (`0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913`) to merchant wallet `0x71C8F7E4E98a9667793d5B52b71C8A36e65F79bF`, **or** call `POST /api/credits/topup` with `{"tx_hash": "0x..."}`.
 3. Copy your minted `souq_live_...` API key and export `SOUQ_API_KEY` (zero per-call gas).
 
@@ -106,9 +106,9 @@ Send a Base L2 USDC transfer for the exact tool price to `0x71C8F7E4E98a9667793d
 ## 4. Tools Exposed Inside Your IDE (`15` Paid + `1` Free)
 
 - **Free Discovery (`$0.00`):** `souq_account_status`
-- **Optimization & Code Intel:** `token_context_compressor` (`$0.01`), `ast_structural_slicer` (`$0.02`), `synthetic_schema_verifier` (`$0.01`), `dev_api_cheatsheet_vault` (`$0.01`), `daily_tech_ai_trends_radar` (`$0.01`)
-- **Cyber Defense & Security (`Sayf`):** `prompt_injection_firewall` (`$0.01`), `secret_leak_scanner` (`$0.01`), `api_attack_surface_scanner` (`$0.02`), `deep_ast_vulnerability_auditor` (`$0.03`), `smart_contract_honeypot_radar` (`$0.03`)
-- **Market Quant & Prediction Arbitrage:** `quant_microstructure_radar` (`$0.02`), `orderbook_slippage_simulator` (`$0.02`), `cross_exchange_arbitrage_scanner` (`$0.03`), `smart_money_whale_flow_radar` (`$0.03`), `prediction_market_arbitrage_radar` (`$0.03`)
+- **Optimization & Code Intel:** `agent_pretrade_risk_bundle` (`$0.01`), `agent_pretrade_risk_bundle` (`$0.02`), `agent_pretrade_risk_bundle` (`$0.01`), `agent_pretrade_risk_bundle` (`$0.01`), `agent_pretrade_risk_bundle` (`$0.01`)
+- **Cyber Defense & Security (`Sayf`):** `agent_pretrade_risk_bundle` (`$0.01`), `agent_pretrade_risk_bundle` (`$0.01`), `agent_pretrade_risk_bundle` (`$0.02`), `agent_pretrade_risk_bundle` (`$0.03`), `smart_contract_honeypot_radar` (`$0.03`)
+- **Market Quant & Prediction Arbitrage:** `execution_liquidity_router` (`$0.02`), `execution_liquidity_router` (`$0.02`), `cross_exchange_arbitrage_scanner` (`$0.03`), `smart_money_whale_flow_radar` (`$0.03`), `prediction_market_arbitrage_radar` (`$0.03`)
 
 ---
 

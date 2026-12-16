@@ -23,17 +23,15 @@ def test_client_initialization():
 
 
 def test_mcp_metadata_completeness():
-    assert len(TOOLS_METADATA) == 16
+    assert len(TOOLS_METADATA) == 7
     tool_names = [t["name"] for t in TOOLS_METADATA]
     assert "souq_account_status" in tool_names
-    assert "ast_security_scanner" not in tool_names
-    assert "deep_ast_vulnerability_auditor" in tool_names
     assert "prediction_market_arbitrage_radar" in tool_names
-    assert "token_context_compressor" in tool_names
-    assert "quant_microstructure_radar" in tool_names
-    assert "prompt_injection_firewall" in tool_names
     assert "smart_contract_honeypot_radar" in tool_names
-    assert "secret_leak_scanner" in tool_names
+    assert "cross_exchange_arbitrage_scanner" in tool_names
+    assert "execution_liquidity_router" in tool_names
+    assert "smart_money_whale_flow_radar" in tool_names
+    assert "agent_pretrade_risk_bundle" in tool_names
 
 
 def test_mcp_server_initialize_rpc():
@@ -47,7 +45,7 @@ def test_mcp_server_initialize_rpc():
     resp = server.handle_message(init_msg)
     assert resp["id"] == 1
     assert resp["result"]["serverInfo"]["name"] == "souq-mcp"
-    assert resp["result"]["serverInfo"]["version"] == "0.3.1"
+    assert resp["result"]["serverInfo"]["version"] == "0.4.0"
     assert "protocolVersion" in resp["result"]
 
 
@@ -61,7 +59,7 @@ def test_mcp_server_tools_list_rpc():
     }
     resp = server.handle_message(list_msg)
     assert resp["id"] == 2
-    assert len(resp["result"]["tools"]) == 16
+    assert len(resp["result"]["tools"]) == 7
 
 
 def test_client_dict_and_kwargs_signatures_and_402_retry():
@@ -109,13 +107,13 @@ def test_client_dict_and_kwargs_signatures_and_402_retry():
     client = SouqClient(endpoint="https://test.souq.run", private_key="0x" + "1" * 64, api_key="souq_live_abc")
     with patch("urllib.request.urlopen", side_effect=fake_urlopen):
         with patch.object(client, "_settle_usdc_payment", return_value="0x" + "a" * 64):
-            r1 = client.call_tool("prompt_injection_firewall", {"text": "hello"})
+            r1 = client.call_tool("execution_liquidity_router", {"symbol": "BTC/USDT"})
             assert r1["status_code"] == 200
             body1 = json.loads(captured_requests[0].data.decode("utf-8"))
-            assert body1 == {"tool": "prompt_injection_firewall", "text": "hello"}
+            assert body1 == {"tool": "execution_liquidity_router", "symbol": "BTC/USDT"}
             assert captured_requests[0].headers.get("X-api-key") == "souq_live_abc"
 
-            r2 = client.call_tool("deep_ast_vulnerability_auditor", source_code="x = 1")
+            r2 = client.call_tool("smart_contract_honeypot_radar", contract_address="0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913")
             assert r2["billing"] == "PAID_USDC_BASE"
             assert r2["tx_hash"] == "0x" + "a" * 64
             retry_req = captured_requests[2]

@@ -40,21 +40,21 @@ class MarketResearchAgent:
 
     CONCEPT_TO_TOOL: Dict[str, str] = {
         "PREDICTION_MARKET_ARBITRAGE": "prediction_market_arbitrage_radar",
-        "TOKEN_CONTEXT_COMPRESSOR": "token_context_compressor",
+        "EXECUTION_LIQUIDITY_ROUTER": "execution_liquidity_router",
         "CROSS_EXCHANGE_ARBITRAGE": "cross_exchange_arbitrage_scanner",
-        "DEV_API_CHEATSHEET_VAULT": "dev_api_cheatsheet_vault",
-        "A2A_QUANT_RADAR": "quant_microstructure_radar",
-        "MARKET_MICROSTRUCTURE": "quant_microstructure_radar",
-        "QUANT_MICROSTRUCTURE_RADAR": "quant_microstructure_radar",
-        "AST_STRUCTURAL_SLICER": "ast_structural_slicer",
-        "AST_SECURITY_LINTER": "deep_ast_vulnerability_auditor",
-        "DEEP_AST_VULNERABILITY_AUDITOR": "deep_ast_vulnerability_auditor",
-        "PROMPT_INJECTION_FIREWALL": "prompt_injection_firewall",
+        "AGENT_PRETRADE_RISK_BUNDLE": "agent_pretrade_risk_bundle",
+        "A2A_QUANT_RADAR": "execution_liquidity_router",
+        "MARKET_MICROSTRUCTURE": "execution_liquidity_router",
+        "EXECUTION_LIQUIDITY_ROUTER": "execution_liquidity_router",
         "SMART_CONTRACT_HONEYPOT_RADAR": "smart_contract_honeypot_radar",
-        "SECRET_LEAK_SCANNER": "secret_leak_scanner",
-        "ORDERBOOK_SLIPPAGE_SIMULATOR": "orderbook_slippage_simulator",
+        "AST_SECURITY_LINTER": "smart_contract_honeypot_radar",
+        "SMART_CONTRACT_HONEYPOT_RADAR": "smart_contract_honeypot_radar",
+        "AGENT_PRETRADE_RISK_BUNDLE": "agent_pretrade_risk_bundle",
+        "SMART_CONTRACT_HONEYPOT_RADAR": "smart_contract_honeypot_radar",
+        "SMART_CONTRACT_HONEYPOT_RADAR": "smart_contract_honeypot_radar",
+        "EXECUTION_LIQUIDITY_ROUTER": "execution_liquidity_router",
         "SMART_MONEY_WHALE_RADAR": "smart_money_whale_flow_radar",
-        "DAILY_TECH_AI_TRENDS": "daily_tech_ai_trends_radar",
+        "PREDICTION_MARKET_ARBITRAGE": "prediction_market_arbitrage_radar",
     }
 
     def __init__(self):
@@ -76,7 +76,7 @@ class MarketResearchAgent:
             ),
             AgentDemandSignal(
                 category="CONTEXT_OPTIMIZATION",
-                target_tool="token_context_compressor",
+                target_tool="execution_liquidity_router",
                 search_volume_score=9.8,
                 willingness_to_pay_usdc=0.01,
                 competitive_density="LOW",
@@ -90,7 +90,7 @@ class MarketResearchAgent:
             ),
             AgentDemandSignal(
                 category="MARKET_MICROSTRUCTURE",
-                target_tool="quant_microstructure_radar",
+                target_tool="execution_liquidity_router",
                 search_volume_score=9.4,
                 willingness_to_pay_usdc=0.02,
                 competitive_density="MEDIUM",
@@ -117,7 +117,7 @@ class MarketResearchAgent:
             ),
             AgentDemandSignal(
                 category="CODE_INTELLIGENCE",
-                target_tool="ast_structural_slicer",
+                target_tool="smart_contract_honeypot_radar",
                 search_volume_score=9.1,
                 willingness_to_pay_usdc=0.02,
                 competitive_density="LOW",
@@ -130,20 +130,20 @@ class MarketResearchAgent:
             ),
             AgentDemandSignal(
                 category="DEV_SCHEMAS",
-                target_tool="dev_api_cheatsheet_vault",
+                target_tool="agent_pretrade_risk_bundle",
                 search_volume_score=9.3,
                 willingness_to_pay_usdc=0.01,
                 competitive_density="LOW",
                 key_intent_queries=[
                     "clean openai anthropic api schema json",
                     "zero fluff developer api snippets agent",
-                    "fastmcp duckdb api cheat sheet"
+                    "base defi pretrade risk bundle"
                 ],
                 growth_driver="Agents hallucinate API syntax; compressed reference schemas eliminate documentation scraping."
             ),
             AgentDemandSignal(
                 category="CYBER_PROMPT_FIREWALL",
-                target_tool="prompt_injection_firewall",
+                target_tool="agent_pretrade_risk_bundle",
                 search_volume_score=9.9,
                 willingness_to_pay_usdc=0.01,
                 competitive_density="LOW",
@@ -171,7 +171,7 @@ class MarketResearchAgent:
             ),
             AgentDemandSignal(
                 category="CYBER_SECRET_SCANNER",
-                target_tool="secret_leak_scanner",
+                target_tool="smart_contract_honeypot_radar",
                 search_volume_score=9.6,
                 willingness_to_pay_usdc=0.01,
                 competitive_density="LOW",
@@ -185,7 +185,7 @@ class MarketResearchAgent:
             ),
             AgentDemandSignal(
                 category="CODE_SECURITY",
-                target_tool="deep_ast_vulnerability_auditor",
+                target_tool="smart_contract_honeypot_radar",
                 search_volume_score=9.2,
                 willingness_to_pay_usdc=0.03,
                 competitive_density="LOW",

@@ -14,7 +14,7 @@ except ImportError:  # Standalone PyPI install without swarm repo
 
 DEFAULT_EDGE_ENDPOINT = os.getenv(
     "SOUQ_ENDPOINT",
-    "https://written-emera-arapython-bf7436a4.apps.mistral.run",
+    "https://api.souqswarm.tech",
 )
 PINNED_TREASURY_WALLET = "0x71C8F7E4E98a9667793d5B52b71C8A36e65F79bF"
 DEFAULT_WALLET_GATE_LEDGER = os.path.expanduser("~/.cache/souq_mcp/wallet_gate_ledger.json")
@@ -83,7 +83,7 @@ class SouqClient:
     def _base_headers(self, include_auth: bool = True) -> Dict[str, str]:
         headers = {
             "Content-Type": "application/json",
-            "User-Agent": "souq-mcp-client/0.3.1",
+            "User-Agent": "souq-mcp-client/0.4.0",
         }
         if include_auth and self.api_key:
             headers["X-API-Key"] = self.api_key
@@ -301,7 +301,7 @@ class SouqClient:
         try:
             _, _, data = self._request_json(
                 f"{self.endpoint}/.well-known/mcp.json",
-                headers={"User-Agent": "souq-mcp-client/0.3.1"},
+                headers={"User-Agent": "souq-mcp-client/0.4.0"},
                 method="GET",
             )
             return data
@@ -314,7 +314,7 @@ class SouqClient:
             try:
                 _, _, catalog = self._request_json(
                     f"{self.endpoint}/api/catalog",
-                    headers={"User-Agent": "souq-mcp-client/0.3.1"},
+                    headers={"User-Agent": "souq-mcp-client/0.4.0"},
                     method="GET",
                 )
             except _SouqHTTPError as e:
@@ -334,7 +334,7 @@ class SouqClient:
         try:
             _, _, data = self._request_json(
                 f"{self.endpoint}/api/credits/balance",
-                headers={"X-API-Key": self.api_key, "User-Agent": "souq-mcp-client/0.3.1"},
+                headers={"X-API-Key": self.api_key, "User-Agent": "souq-mcp-client/0.4.0"},
                 method="GET",
             )
             return {"authenticated": True, **data}
@@ -359,7 +359,7 @@ class SouqClient:
             try:
                 _, _, catalog = self._request_json(
                     f"{self.endpoint}/api/catalog",
-                    headers={"User-Agent": "souq-mcp-client/0.3.1"},
+                    headers={"User-Agent": "souq-mcp-client/0.4.0"},
                     method="GET",
                 )
             except _SouqHTTPError as e:
@@ -430,7 +430,7 @@ class SouqClient:
         w3 = Web3(
             Web3.HTTPProvider(
                 rpc_url,
-                request_kwargs={"timeout": 15, "headers": {"User-Agent": "souq-mcp-client/0.3.1"}},
+                request_kwargs={"timeout": 15, "headers": {"User-Agent": "souq-mcp-client/0.4.0"}},
             )
         )
         account = Account.from_key(self.private_key)
@@ -503,49 +503,17 @@ class SouqClient:
         return tx_hash_hex
 
     # Convenience Tool Methods
-    def compress(
-        self,
-        raw_content: str,
-        max_compression: bool = True,
-        mode: Optional[str] = None,
-    ) -> Dict[str, Any]:
-        extra: Dict[str, Any] = {"max_compression": max_compression}
-        if mode is not None:
-            extra["mode"] = mode
-        return self.call_tool("token_context_compressor", raw_content=raw_content, **extra)
-
-    def ast_slice(self, source_code: str, target_symbol: str) -> Dict[str, Any]:
-        return self.call_tool("ast_structural_slicer", source_code=source_code, target_symbol=target_symbol)
-
-    def microstructure(self, symbol: str = "BTC/USDT") -> Dict[str, Any]:
-        return self.call_tool("quant_microstructure_radar", symbol=symbol)
+    def execution_router(self, symbol: str = "BTC/USDT", side: str = "BUY", trade_size_usd: float = 10000.0) -> Dict[str, Any]:
+        return self.call_tool("execution_liquidity_router", symbol=symbol, side=side, trade_size_usd=trade_size_usd)
 
     def funding_arbitrage(self, symbol: str = "BTC/USDT") -> Dict[str, Any]:
         return self.call_tool("cross_exchange_arbitrage_scanner", symbol=symbol)
 
-    def simulate_slippage(self, symbol: str = "BTC/USDT", side: str = "BUY", trade_size_usd: float = 10000.0) -> Dict[str, Any]:
-        return self.call_tool("orderbook_slippage_simulator", symbol=symbol, side=side, trade_size_usd=trade_size_usd)
-
     def whale_flow(self, symbol: str = "BTC/USDT", block_threshold_usd: float = 50000.0) -> Dict[str, Any]:
         return self.call_tool("smart_money_whale_flow_radar", symbol=symbol, block_threshold_usd=block_threshold_usd)
 
-    def dev_cheatsheet(self, ecosystem: str = "openai") -> Dict[str, Any]:
-        return self.call_tool("dev_api_cheatsheet_vault", ecosystem=ecosystem)
-
-    def tech_trends(self, force_refresh: bool = False) -> Dict[str, Any]:
-        return self.call_tool("daily_tech_ai_trends_radar", force_refresh=force_refresh)
-
     def prediction_arbitrage(self, asset: str = "BTC", limit: int = 5) -> Dict[str, Any]:
         return self.call_tool("prediction_market_arbitrage_radar", asset=asset, limit=limit)
-
-    def security_scan(self, source_code: str) -> Dict[str, Any]:
-        return self.call_tool("deep_ast_vulnerability_auditor", source_code=source_code)
-
-    def verify_schema(self, data: Dict[str, Any], schema: Dict[str, Any]) -> Dict[str, Any]:
-        return self.call_tool("synthetic_schema_verifier", data=data, schema=schema)
-
-    def prompt_firewall(self, text: str, strict_mode: bool = False) -> Dict[str, Any]:
-        return self.call_tool("prompt_injection_firewall", text=text, strict_mode=strict_mode)
 
     def honeypot_radar(self, source_code: str = "", token_symbol: str = "TKN", contract_address: Optional[str] = None) -> Dict[str, Any]:
         return self.call_tool(
@@ -555,11 +523,19 @@ class SouqClient:
             contract_address=contract_address,
         )
 
-    def secret_scan(self, content: str, entropy_threshold: float = 4.2) -> Dict[str, Any]:
-        return self.call_tool("secret_leak_scanner", content=content, entropy_threshold=entropy_threshold)
-
-    def deep_ast_audit(self, source_code: str) -> Dict[str, Any]:
-        return self.call_tool("deep_ast_vulnerability_auditor", source_code=source_code)
-
-    def api_attack_surface(self, target_url: str, headers_to_check: Optional[Dict[str, str]] = None) -> Dict[str, Any]:
-        return self.call_tool("api_attack_surface_scanner", target_url=target_url, headers_to_check=headers_to_check)
+    def pretrade_risk_bundle(
+        self,
+        symbol: str = "BTC/USDT",
+        order_size_usd: float = 10000.0,
+        side: str = "BUY",
+        token_address: Optional[str] = None,
+        chain: str = "base",
+    ) -> Dict[str, Any]:
+        return self.call_tool(
+            "agent_pretrade_risk_bundle",
+            symbol=symbol,
+            order_size_usd=order_size_usd,
+            side=side,
+            token_address=token_address,
+            chain=chain,
+        )

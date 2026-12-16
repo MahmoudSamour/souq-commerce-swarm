@@ -123,8 +123,8 @@ def test_free_trial_daily_limit_default_is_one(monkeypatch):
 
     assert ks._get_free_trial_daily_limit() == 1
     assert "ast_security_scanner" not in ks.TOOL_ECONOMICS
-    assert "deep_ast_vulnerability_auditor" in ks.TOOL_ECONOMICS
-    assert len(ks.HIGH_ALPHA_LIVE_FEEDS) == 5
+    assert "smart_contract_honeypot_radar" in ks.TOOL_ECONOMICS
+    assert len(ks.HIGH_ALPHA_LIVE_FEEDS) == 6
     for feed in ks.HIGH_ALPHA_LIVE_FEEDS:
         assert ks.TOOL_ECONOMICS[feed]["tier"] == "PAID_HIGH_ALPHA_LIVE_FEED"
 
@@ -528,17 +528,31 @@ def test_eip3009_replay_blocked_when_facilitator_returns_tx_hash(tmp_path):
     assert err_replay["error"] == "Payment Nullified"
 
 
-def test_ast_security_scanner_removed_from_all_surfaces():
-    """Defect 5: Ensure ast_security_scanner is purged from server, npm, web, and pricing config."""
+def test_v040_legacy_services_purged_from_all_surfaces():
     repo_root = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", ".."))
-    targets = [
-        "scripts/run_mcp_server.py",
-        "clients/npm/bin/souq-mcp.js",
+    ghosts = (
+        "dev_api_cheatsheet_vault",
+        "synthetic_schema_verifier",
+        "ast_structural_slicer",
+        "api_attack_surface_scanner",
+        "token_context_compressor",
+        "secret_leak_scanner",
+        "prompt_injection_firewall",
+        "deep_ast_vulnerability_auditor",
+        "daily_tech_ai_trends_radar",
+        "crypto_5y_microstructure_lake",
+        "agent_guardrail_eval_suite",
+    )
+    for rel in (
+        "scripts/koyeb_server.py",
         "web/index.html",
         "web/llms.txt",
         "web/llms-full.txt",
-        "config/pricing_models.yaml",
-    ]
-    for rel in targets:
+        "web/openapi.json",
+        "web/.well-known/agent-card.json",
+        "web/.well-known/agent.json",
+        "web/.well-known/mcp.json",
+    ):
         text = open(os.path.join(repo_root, rel), "r", encoding="utf-8").read()
-        assert "ast_security_scanner" not in text, f"Stale ast_security_scanner found in {rel}"
+        for g in ghosts:
+            assert g not in text, f"Ghost {g} found in {rel}"

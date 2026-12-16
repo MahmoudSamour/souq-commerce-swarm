@@ -1,7 +1,7 @@
 # SOUQ Go-To-Market, Target Audience & Reach Plan
 
-**Live Store:** `https://written-emera-arapython-bf7436a4.apps.mistral.run`  
-**Packages:** `pip install souq-mcp` (`0.3.1`) | `npx souq-mcp` (`0.3.1`)  
+**Live Store:** `https://api.souqswarm.tech`  
+**Packages:** `pip install souq-mcp` (`0.4.0`) | `npx souq-mcp` (`0.4.0`)  
 **Payment Rails:** Credit/Debit Cards (Polar.sh `$5` & `$15` API packs) + Base L2 USDC (`x402`)
 
 ---
@@ -24,7 +24,7 @@
 ## 2. Where to Reach Buyers Fast (Action Plan)
 
 ### Channel 1: MCP Directories (Highest-Intent Buyers)
-Submit `souq-mcp` (`https://written-emera-arapython-bf7436a4.apps.mistral.run/.well-known/mcp.json`) to the top active MCP directories:
+Submit `souq-mcp` (`https://api.souqswarm.tech/.well-known/mcp.json`) to the top active MCP directories:
 1. **Glama.ai:** `https://glama.ai/mcp/servers` (submit repo + `.well-known/mcp.json`)
 2. **PulseMCP:** `https://www.pulsemcp.com/` (submit `souq-mcp` PyPI + npm links)
 3. **MCP.so:** `https://mcp.so/` (submit server listing)
@@ -48,5 +48,5 @@ Verified online (`HTTP 200`):
 ---
 
 ## 3. Next High-Value Revenue Upgrades (Optional)
-1. **Build the 2 paused digital downloads** (`Guardrail Eval Suite $79` & `FastMCP Boilerplate $39`) so higher-ticket buyers can purchase them on Polar.
+1. **Build the 2 paused digital downloads** (`Guardrail Eval Suite $79` & `MCP Boilerplate $39`) so higher-ticket buyers can purchase them on Polar.
 2. **Track conversions:** Monitor Polar orders + `x402` USDC receipts weekly via `PaymentGatewayAgent` (`08:30` & `18:30`).

@@ -33,14 +33,9 @@ from agents.production.cyber_defense_vault import (
     SecretLeakScanner,
     SmartContractHoneypotRadar,
 )
-from agents.production.dev_intelligence_vault import (
-    DailyTechTrendsRadar,
-    DevAPICheatSheetVault,
-)
+
 from agents.production.mcp_tool_builder import (
-    ASTSecurityScanner,
-    MarketMicrostructureEngine,
-    SyntheticSchemaVerifier,
+    ExecutionLiquidityRouter,
 )
 from agents.production.token_compressor import CodeASTSlicer, TokenContextCompressor
 from agents.treasury.api_key_ledger import APIKeyLedger
@@ -103,7 +98,7 @@ def _verify_core_tools() -> None:
     )
     assert int(sqli.get("total_vulnerabilities", 0)) >= 1, sqli
 
-    sec_ast = ASTSecurityScanner()
+    sec_ast = SmartContractHoneypotRadar()
     shell_scan = sec_ast.scan_python_code("import subprocess\nsubprocess.run('ls', shell=True)\n")
     assert int(shell_scan.get("total_vulnerabilities", 0)) >= 1, shell_scan
 
@@ -130,7 +125,7 @@ def _verify_core_tools() -> None:
     cs = vault.get_api_cheatsheet("base_evm")
     assert cs.get("status") == "success" and "0x833589fcd6edb6e08f4c7c32d4f71b54bda02913" in json.dumps(cs).lower(), cs
 
-    micro_res = MarketMicrostructureEngine().get_microstructure_metrics("BTC/USDT")
+    micro_res = ExecutionLiquidityRouter().route_execution("BTC/USDT", "BUY", 10000.0)
     assert micro_res.get("status") in ("success", "upstream_unavailable"), micro_res
     console.print(
         f"   [green]OK[/green] Deterministic tools passed (Compressor tokens saved: {comp_res['tokens_saved']}, "
@@ -150,7 +145,7 @@ def _verify_ledger_x402_and_tax(db_path: str, receipts_dir: str, exports_dir: st
     assert ok_issue and issued.get("api_key", "").startswith("souq_live_"), issued
     raw_key = issued["api_key"]
 
-    ok_deb, deb_res = ledger.validate_and_debit(raw_key, 0.03, "deep_ast_vulnerability_auditor")
+    ok_deb, deb_res = ledger.validate_and_debit(raw_key, 0.03, "smart_contract_honeypot_radar")
     assert ok_deb and abs(deb_res["balance_remaining_usd"] - 0.97) < 1e-6, deb_res
 
     ok_ref, ref_res = ledger.refund_debit(raw_key, 0.03, reason="verify_refund_test")
@@ -163,14 +158,14 @@ def _verify_ledger_x402_and_tax(db_path: str, receipts_dir: str, exports_dir: st
     tracker = NegotiationTracker(db_path=db_path)
     gateway = X402PaymentGateway(receipt_engine=receipt_eng, negotiation_tracker=tracker, api_key_ledger=ledger)
 
-    challenge = gateway.generate_402_challenge("token_context_compressor", 0.01, "verify_agent_01")
+    challenge = gateway.generate_402_challenge("execution_liquidity_router", 0.01, "verify_agent_01")
     assert challenge["payment_details"]["chain"] == "Base", challenge
 
     sim_tx = f"0x_simulated_verify_{int(time.time() * 1000)}"
     settled, info = gateway.verify_payment_and_settle(
         tx_hash=sim_tx,
         expected_price_usdc=0.01,
-        tool_name="token_context_compressor",
+        tool_name="execution_liquidity_router",
         payload_data={"raw_content": "hello"},
         client_agent_id="verify_agent_01",
         simulate_test=True,
@@ -180,7 +175,7 @@ def _verify_ledger_x402_and_tax(db_path: str, receipts_dir: str, exports_dir: st
     replayed, replay_err = gateway.verify_payment_and_settle(
         tx_hash=sim_tx,
         expected_price_usdc=0.01,
-        tool_name="token_context_compressor",
+        tool_name="execution_liquidity_router",
         payload_data={"raw_content": "hello"},
         client_agent_id="verify_agent_01",
         simulate_test=True,
@@ -194,7 +189,7 @@ def _verify_ledger_x402_and_tax(db_path: str, receipts_dir: str, exports_dir: st
             payer_address="0x1111111111111111111111111111111111111111",
             recipient_address=gateway.recipient_wallet,
             amount_usdc=0.50,
-            product_id="token_context_compressor",
+            product_id="execution_liquidity_router",
             service_rendered="Paid token compression verification",
             payload_data={"verified": True},
             is_simulated=False,

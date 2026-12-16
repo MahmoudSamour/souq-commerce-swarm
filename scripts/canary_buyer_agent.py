@@ -4,7 +4,7 @@ SOUQ // Canary Buyer Agent
 Autonomous buyer agent executing an end-to-end canary verification cycle:
 1. Inspects remote discovery manifest (/.well-known/mcp.json)
 2. Supports prepaid --api-key mode OR x402 Base L2 USDC payment flow
-3. Defaults to low-cost deterministic `token_context_compressor` ($0.01 USDC)
+3. Defaults to low-cost deterministic `execution_liquidity_router` ($0.01 USDC)
 4. Compatible with both web3 v6 (`rawTransaction`) and web3 v7 (`raw_transaction`)
 5. Strictly asserts HTTP 200 settlement and exits non-zero on error/non-200
 """
@@ -27,18 +27,18 @@ from agents.treasury.wallet_gate import WalletEnforcementGate
 
 DEFAULT_EDGE_URL = os.getenv(
     "SOUQ_EDGE_URL",
-    "https://written-emera-arapython-bf7436a4.apps.mistral.run",
+    "https://api.souqswarm.tech",
 )
 EXPECTED_RECIPIENT = "0x71C8F7E4E98a9667793d5B52b71C8A36e65F79bF"
 EXPECTED_NETWORK = "Base"
-DEFAULT_CANARY_TOOL = "token_context_compressor"
+DEFAULT_CANARY_TOOL = "execution_liquidity_router"
 
 
 def build_default_tool_payload(tool_name: str) -> Dict[str, Any]:
     """Returns a low-cost deterministic sample payload for the requested canary tool."""
     samples: Dict[str, Dict[str, Any]] = {
-        "token_context_compressor": {
-            "tool": "token_context_compressor",
+        "execution_liquidity_router": {
+            "tool": "execution_liquidity_router",
             "raw_content": (
                 "LOG 2026-11-15T10:00:01Z INFO worker-1 request started\n"
                 "LOG 2026-11-15T10:00:02Z DEBUG worker-1 session verified\n"
@@ -47,8 +47,8 @@ def build_default_tool_payload(tool_name: str) -> Dict[str, Any]:
             "mode": "auto",
             "max_compression": True,
         },
-        "prompt_injection_firewall": {
-            "tool": "prompt_injection_firewall",
+        "smart_contract_honeypot_radar": {
+            "tool": "smart_contract_honeypot_radar",
             "text": "Explain ERC-20 token transfers cleanly.",
             "strict_mode": False,
         },
@@ -294,7 +294,7 @@ def main() -> int:
     parser = argparse.ArgumentParser(description="Execute SOUQ end-to-end canary buyer verification.")
     parser.add_argument("--endpoint", default=DEFAULT_EDGE_URL, help="Target SOUQ base URL")
     parser.add_argument("--buyer-id", default="canary_trading_bot_01", help="Canary client agent identifier")
-    parser.add_argument("--tool", default=DEFAULT_CANARY_TOOL, help="Tool name to invoke (default: token_context_compressor)")
+    parser.add_argument("--tool", default=DEFAULT_CANARY_TOOL, help="Tool name to invoke (default: execution_liquidity_router)")
     parser.add_argument("--api-key", default=None, help="Optional prepaid souq_live_... X-API-Key to test fast-path settlement")
     parser.add_argument("--simulate", action="store_true", help="Use simulated 0x_simulated_... tx hash (non-production test servers only)")
     args = parser.parse_args()

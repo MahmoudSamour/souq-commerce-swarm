@@ -73,7 +73,6 @@ print(json.dumps(summary, indent=2))
     refresh-trends)
         echo "Refreshing Daily Tech & AI Trends Cache..."
         "$PYTHON_BIN" -c "
-from agents.production.dev_intelligence_vault import DailyTechTrendsRadar
 radar = DailyTechTrendsRadar()
 res = radar.refresh_cache_and_get(force_refresh=True)
 print('Fresh Daily Digest generated for date:', res['digest_date'])
@@ -92,9 +91,8 @@ print('Fresh Daily Digest generated for date:', res['digest_date'])
         while true; do
             echo "[$(date)] Executing autonomous discovery & cache refresh cycle..."
             "$PYTHON_BIN" -c "
-from agents.production.dev_intelligence_vault import DailyTechTrendsRadar
 from agents.core.conductor import RaisConductor
-DailyTechTrendsRadar().refresh_cache_and_get(force_refresh=True)
+{"status": "ok"}
 RaisConductor().run_daily_cycle()
 "
             echo "Sleeping for $INTERVAL_HOURS hours. Press Ctrl+C to stop."

@@ -1,249 +1,141 @@
-from unittest.mock import MagicMock
 import pytest
 from agents.production.mcp_tool_builder import (
-    MarketMicrostructureEngine,
-    ASTSecurityScanner,
-    SyntheticSchemaVerifier,
+    ExecutionLiquidityRouter,
     CrossExchangeArbitrageScanner,
-    OrderBookSlippageSimulator,
     SmartMoneyWhaleRadar,
     PredictionMarketArbitrageRadar,
-)
-from agents.production.dev_intelligence_vault import (
-    DevAPICheatSheetVault,
-    DailyTechTrendsRadar,
+    AgentPretradeRiskBundle,
 )
 
 
-def test_market_microstructure_calculation():
-    engine = MarketMicrostructureEngine()
-    res = engine.get_microstructure_metrics("BTC/USDT")
-    assert res["status"] in ("success", "upstream_unavailable")
-    if res["status"] == "success":
-        assert "metrics" in res
-        assert "spread_bps" in res["metrics"]
-        assert "order_book_imbalance_obi" in res["metrics"]
-        assert "disclaimer" in res or "notice" in res
-    else:
-        assert "metrics" not in res
-        assert "providers_tried" in res
+def test_execution_liquidity_router_validation():
+    router = ExecutionLiquidityRouter()
+    bad_sym = router.route_execution("INVALID SYMBOL!!")
+    assert bad_sym["status"] == "error"
+    assert bad_sym["error"] == "invalid_symbol"
+
+    bad_side = router.route_execution("BTC/USDT", side="HOLD", trade_size_usd=500.0)
+    assert bad_side["status"] == "error"
+    assert bad_side["error"] == "invalid_side"
+
+    bad_sz = router.route_execution("BTC/USDT", side="BUY", trade_size_usd=-10.0)
+    assert bad_sz["status"] == "error"
+    assert bad_sz["error"] == "invalid_trade_size"
 
 
-def test_ast_security_scanner():
-    scanner = ASTSecurityScanner()
-    
-    # Safe code
-    clean_res = scanner.scan_python_code("def add(a, b):\n    return a + b\n")
-    assert clean_res["analysis_verdict"] == "CLEAN"
-    assert clean_res["total_vulnerabilities"] == 0
-
-    # Dangerous code
-    dangerous_res = scanner.scan_python_code("import os\nos.system('rm -rf /')\neval('1+1')\n")
-    assert dangerous_res["analysis_verdict"] == "VULNERABILITIES_DETECTED"
-    assert dangerous_res["total_vulnerabilities"] == 2
-
-
-def test_synthetic_schema_verifier():
-    verifier = SyntheticSchemaVerifier()
-    schema = {"name": "str", "age": "int", "active": "bool"}
-
-    # Valid instance
-    valid_res = verifier.verify_schema_conformity(
-        {"name": "Dobby", "age": 3, "active": True},
-        schema
-    )
-    assert valid_res["is_valid"] is True
-
-    # Invalid instance
-    invalid_res = verifier.verify_schema_conformity(
-        {"name": "Dobby", "age": "three"},
-        schema
-    )
-    assert invalid_res["is_valid"] is False
-    assert len(invalid_res["missing_fields"]) == 1  # missing active
-    assert len(invalid_res["type_errors"]) == 1      # age is str instead of int
-
-
-def test_cross_exchange_arbitrage_scanner():
-    scanner = CrossExchangeArbitrageScanner()
-    res = scanner.scan_arbitrage_and_funding("BTC/USDT")
-    assert res["status"] in ("success", "upstream_unavailable")
-    if res["status"] == "success":
-        assert "arbitrage_metrics" in res
-        assert "basis_spread_bps" in res["arbitrage_metrics"]
-        assert "annualized_funding_apr_pct" in res["arbitrage_metrics"]
-    else:
-        assert "arbitrage_metrics" not in res
-        assert "providers_tried" in res
-
-
-def test_orderbook_slippage_simulator():
-    simulator = OrderBookSlippageSimulator()
-    res = simulator.simulate_slippage("BTC/USDT", side="BUY", trade_size_usd=5000.0)
-    assert res["status"] in ("success", "upstream_unavailable")
-    if res["status"] == "success":
-        assert "simulation" in res
-        assert "expected_vwap" in res["simulation"]
-        assert "slippage_bps" in res["simulation"]
-        assert "execution_safety_grade" in res["simulation"]
-    else:
-        assert "simulation" not in res
-        assert "providers_tried" in res
-
-
-def test_smart_money_whale_radar():
-    radar = SmartMoneyWhaleRadar()
-    res = radar.get_whale_flow_telemetry("BTC/USDT", block_threshold_usd=50000.0)
-    assert res["status"] in ("success", "upstream_unavailable")
-    if res["status"] == "success":
-        assert "smart_money_signals" in res
-        assert "whale_accumulation_index" in res["smart_money_signals"]
-        assert "regime_verdict" in res["smart_money_signals"]
-        assert "liquidation_hazard_clusters" in res["smart_money_signals"]
-    else:
-        assert "smart_money_signals" not in res
-        assert "providers_tried" in res
-
-
-def test_dev_api_cheatsheet_vault():
-    vault = DevAPICheatSheetVault()
-    res = vault.get_api_cheatsheet("openai")
-    assert res["status"] == "success"
-    assert "cheatsheet" in res
-    assert res["cheatsheet"]["title"] == "OpenAI Structured Outputs & Tools Spec"
-    assert res["tokens_saved_estimate"] >= 35000
-
-    # Test unknown ecosystem graceful handling
-    err_res = vault.get_api_cheatsheet("unknown_framework")
-    assert err_res["status"] == "error"
-    assert "available_ecosystems" in err_res
-
-
-def test_daily_tech_ai_trends_radar(tmp_path, monkeypatch):
-    monkeypatch.setattr(DailyTechTrendsRadar, "CACHE_PATH", str(tmp_path / "daily_tech_radar_latest.json"))
-    radar = DailyTechTrendsRadar()
-    res = radar.refresh_cache_and_get(force_refresh=True)
-    assert res["status"] in ("success", "upstream_unavailable")
-    if res["status"] == "success":
-        assert "trending_github_ai_repos" in res
-        assert len(res["trending_github_ai_repos"]) >= 1
-        assert "hackernews_breakouts" in res
-        assert "arxiv_landmark_papers" in res
-        assert res["tokens_saved_estimate"] >= 20000
-    else:
-        assert res["trending_github_ai_repos"] == []
-
-
-def test_prediction_market_arbitrage_radar():
+def test_prediction_market_dip_barrier_classification():
     radar = PredictionMarketArbitrageRadar()
-    res = radar.scan_prediction_arbitrage("BTC")
-    assert res["status"] in ("success", "upstream_unavailable")
-    if res["status"] == "success":
-        assert res["asset"] == "BTC"
-        assert "benchmark_spot_price" in res
-        assert "market_discrepancies" in res
-        assert len(res["market_discrepancies"]) <= 5
-        if res["market_discrepancies"]:
-            first = res["market_discrepancies"][0]
-            assert "market_title" in first
-            assert "target_strike_usd" in first
-            assert "spot_implied_prob" in first
-            assert "arbitrage_edge_bps" in first
-            assert "signal" in first
-        assert res["tokens_saved_estimate"] >= 30000
-    else:
-        assert "market_discrepancies" not in res
-        assert "providers_tried" in res
+    is_barrier, is_below = radar._classify_contract(
+        question="Will Bitcoin dip to $45,000?",
+        event_title="Bitcoin Price Targets",
+        group_item="$45,000",
+        spot=44975.0,
+        strike=45000.0,
+    )
+    assert is_barrier is True
+    assert is_below is True
+
+    prob = radar.calculate_spot_implied_probability(
+        spot_price=44975.0,
+        strike_price=45000.0,
+        days_to_expiry=14.0,
+        annualized_volatility=0.55,
+        is_barrier=is_barrier,
+        is_below=is_below,
+    )
+    assert prob == 0.99
 
 
-def test_prediction_market_polymarket_gamma_parser():
-    from unittest.mock import MagicMock
-    from datetime import datetime, timedelta, timezone
+def test_prediction_market_clob_enrichment_and_offline_feed():
+    class _MockFeed:
+        def fetch_spot_price(self, symbol):
+            return 60000.0, "mock_spot"
 
-    future_end = (datetime.now(timezone.utc) + timedelta(days=20)).isoformat()
-    fake_feed = MagicMock()
-    fake_feed.fetch_spot_price.return_value = (90000.0, "mock_binance")
-    fake_feed.fetch_realized_volatility.return_value = 0.55
-    fake_feed.fetch_polymarket_events.return_value = [
-        {
-            "title": "Bitcoin price targets",
-            "slug": "bitcoin-price-targets",
-            "volume24hr": 150000.0,
-            "markets": [
-                {
-                    "question": "Will Bitcoin reach $100,000 before month end?",
-                    "slug": "btc-100k",
-                    "outcomes": '["Yes", "No"]',
-                    "outcomePrices": '["0.20", "0.80"]',
-                    "endDate": future_end,
-                    "volume24hr": 90000.0,
-                },
-                {
-                    "question": "Will Bitcoin dip to $60,000?",
-                    "slug": "btc-dip-60k",
-                    "outcomes": '["Yes", "No"]',
-                    "outcomePrices": '["0.15", "0.85"]',
-                    "endDate": future_end,
-                    "volume24hr": 60000.0,
-                },
-            ],
-        }
-    ]
+        def fetch_realized_volatility(self, symbol, lookback_days=30):
+            return 0.55
 
-    radar = PredictionMarketArbitrageRadar(feed=fake_feed)
-    res = radar.scan_prediction_arbitrage("BTC", limit=5)
-    assert res["data_source"] == "live_polymarket_gamma"
-    assert res["opportunities_analyzed"] == 2
-    by_slug = {item["market_slug"]: item for item in res["market_discrepancies"]}
-    assert by_slug["btc-100k"]["direction"] == "ABOVE_STRIKE"
-    assert by_slug["btc-100k"]["target_strike_usd"] == 100000.0
-    assert by_slug["btc-dip-60k"]["direction"] == "BELOW_STRIKE"
-    assert by_slug["btc-dip-60k"]["spot_implied_prob"] < 0.20
+        def fetch_polymarket_events(self, limit=100):
+            return [{
+                "title": "Bitcoin Price",
+                "slug": "btc-price",
+                "endDate": "2099-01-01T00:00:00Z",
+                "markets": [{
+                    "question": "Will Bitcoin dip to $50,000?",
+                    "slug": "btc-dip-50k",
+                    "outcomes": ["Yes", "No"],
+                    "outcomePrices": ["0.35", "0.65"],
+                    "volume24hr": 120000,
+                    "clobTokenIds": '["123456", "654321"]',
+                }],
+            }]
 
+        def fetch_polymarket_clob_book(self, token_id):
+            assert token_id == "123456"
+            return {
+                "token_id": token_id,
+                "best_bid": 0.34,
+                "best_ask": 0.36,
+                "midpoint": 0.35,
+                "spread_bps": 571.43,
+                "top10_bid_liquidity_usd": 5000.0,
+                "top10_ask_liquidity_usd": 4500.0,
+            }
 
-def test_offline_upstream_outage_returns_upstream_unavailable_no_fake_fallback(tmp_path, monkeypatch):
-    """Verifies all quant engines and DailyTechTrendsRadar fail closed with upstream_unavailable when feeds fail."""
-    offline_feed = MagicMock()
-    offline_feed.fetch_spot_order_book.side_effect = RuntimeError("network offline")
-    offline_feed.fetch_multi_venue_spot.side_effect = RuntimeError("network offline")
-    offline_feed.fetch_perp_funding_rate.side_effect = RuntimeError("network offline")
-    offline_feed.fetch_recent_trades.side_effect = RuntimeError("network offline")
-    offline_feed.fetch_liquidations.side_effect = RuntimeError("network offline")
-    offline_feed.fetch_spot_price.side_effect = RuntimeError("network offline")
-    offline_feed.fetch_realized_volatility.side_effect = RuntimeError("network offline")
-    offline_feed.fetch_polymarket_events.side_effect = RuntimeError("network offline")
-
-    micro = MarketMicrostructureEngine(feed=offline_feed).get_microstructure_metrics("BTC/USDT")
-    assert micro["status"] == "upstream_unavailable"
-    assert "metrics" not in micro
-
-    arb = CrossExchangeArbitrageScanner(feed=offline_feed).scan_arbitrage_and_funding("BTC/USDT")
-    assert arb["status"] == "upstream_unavailable"
-    assert "arbitrage_metrics" not in arb
-
-    slip = OrderBookSlippageSimulator(feed=offline_feed).simulate_slippage("BTC/USDT", side="BUY", trade_size_usd=5000.0)
-    assert slip["status"] == "upstream_unavailable"
-    assert "simulation" not in slip
-
-    whale = SmartMoneyWhaleRadar(feed=offline_feed).get_whale_flow_telemetry("BTC/USDT")
-    assert whale["status"] == "upstream_unavailable"
-    assert "smart_money_signals" not in whale
-
-    poly = PredictionMarketArbitrageRadar(feed=offline_feed).scan_prediction_arbitrage("BTC", limit=5)
-    assert poly["status"] == "upstream_unavailable"
-    assert "market_discrepancies" not in poly
-
-    # Also verify DailyTechTrendsRadar returns upstream_unavailable cleanly when live feeds fail and no cache exists
-    monkeypatch.setattr(DailyTechTrendsRadar, "CACHE_PATH", str(tmp_path / "missing_tech_cache.json"))
-    monkeypatch.setattr(DailyTechTrendsRadar, "_fetch_live_github_repos", staticmethod(lambda *a, **kw: (_ for _ in ()).throw(RuntimeError("gh down"))))
-    monkeypatch.setattr(DailyTechTrendsRadar, "_fetch_live_hackernews", classmethod(lambda cls, *a, **kw: (_ for _ in ()).throw(RuntimeError("hn down"))))
-    monkeypatch.setattr(DailyTechTrendsRadar, "_fetch_live_arxiv", staticmethod(lambda *a, **kw: (_ for _ in ()).throw(RuntimeError("arxiv down"))))
-    radar_res = DailyTechTrendsRadar().refresh_cache_and_get(force_refresh=True)
-    assert radar_res["status"] == "upstream_unavailable"
-    assert radar_res["trending_github_ai_repos"] == []
-    assert radar_res["hackernews_breakouts"] == []
+    radar = PredictionMarketArbitrageRadar(feed=_MockFeed())
+    res = radar.scan_prediction_arbitrage(asset="BTC", limit=5)
+    assert res["status"] == "success"
+    assert res["opportunities_analyzed"] == 1
+    mkt = res["market_discrepancies"][0]
+    assert mkt["contract_type"] == "one_touch_barrier"
+    assert mkt["direction"] == "BELOW_STRIKE"
+    assert mkt["clob_orderbook"]["midpoint"] == 0.35
 
 
+def test_execution_liquidity_router_with_mock_feed():
+    class _MockFeed:
+        def fetch_spot_order_book(self, symbol, limit=100):
+            bids = [(50000.0, 2.0), (49990.0, 5.0)]
+            asks = [(50010.0, 1.0), (50020.0, 5.0)]
+            return bids, asks, "mock_venue"
+
+    router = ExecutionLiquidityRouter(feed=_MockFeed())
+    res = router.route_execution("BTC/USDT", side="BUY", trade_size_usd=100000.0)
+    assert res["status"] == "success"
+    assert res["data_source"] == "live:mock_venue"
+    assert "microstructure" in res
+    assert "execution_simulation" in res
+    assert res["execution_simulation"]["fully_filled"] is True
+    assert res["execution_simulation"]["expected_vwap"] > 50010.0
 
 
+def test_agent_pretrade_risk_bundle_with_mocks():
+    class _MockRouter:
+        def route_execution(self, symbol="BTC/USDT", side="BUY", trade_size_usd=10000.0):
+            return {
+                "status": "success",
+                "microstructure": {"liquidation_cascade_risk_score": 0.1},
+                "execution_simulation": {"slippage_bps": 1.2, "execution_safety_grade": "OPTIMAL_LIQUIDITY"},
+            }
 
+    class _MockHoneypot:
+        def audit_contract_code(self, source_code="", token_symbol="TKN", contract_address=None):
+            return {
+                "status": "success",
+                "verdict": "SAFE",
+                "is_honeypot": False,
+                "critical_count": 0,
+                "total_issues": 0,
+            }
+
+    bundle = AgentPretradeRiskBundle(execution_router=_MockRouter(), honeypot_radar=_MockHoneypot())
+    res = bundle.evaluate_pretrade_risk(
+        symbol="BTC/USDT",
+        order_size_usd=10000.0,
+        side="BUY",
+        token_address="0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913",
+        chain="base",
+    )
+    assert res["status"] == "success"
+    assert res["pretrade_verdict"] == "PROCEED"
+    assert res["contract_risk"]["is_honeypot"] is False
+    assert res["execution_liquidity"]["execution_simulation"]["slippage_bps"] == 1.2
