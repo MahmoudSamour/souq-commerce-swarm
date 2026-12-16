@@ -8,6 +8,7 @@ Unified ASGI server running on Koyeb:
 """
 
 import os
+import re
 import sys
 import json
 import time
@@ -270,7 +271,8 @@ class TrafficTelemetryMiddleware(BaseHTTPMiddleware):
             return response
 
         duration_ms = max(1, int((time.time() - start_time) * 1000))
-        tool_name = response.headers.get("X-Souq-Tool")
+        tool_name = getattr(request.state, "souq_tool_name", None) or response.headers.get("X-Souq-Tool")
+        arg_keys = getattr(request.state, "souq_arg_keys", None)
         billing_status = response.headers.get("X-Souq-Billing")
 
         await anyio.to_thread.run_sync(
@@ -284,6 +286,7 @@ class TrafficTelemetryMiddleware(BaseHTTPMiddleware):
                 tool_name=tool_name,
                 billing_status=billing_status,
                 duration_ms=duration_ms,
+                arg_keys=arg_keys,
             )
         )
 
@@ -848,6 +851,12 @@ def _dispatch_tool(tool_name: str, body: Dict[str, Any]) -> Dict[str, Any]:
     return _err("unknown_tool", f"Unknown tool '{tool_name}'")
 
 
+def _sanitize_tool_slug(raw: Any) -> str:
+    """Sanitizes arbitrary tool slugs for safe ASGI header emission and DB storage."""
+    safe = re.sub(r"[^a-zA-Z0-9_.:/-]", "", str(raw or "").strip())[:64]
+    return safe if safe else "<empty>"
+
+
 async def _authorize_and_execute_tool(
     request,
     tool_name: str,
@@ -867,14 +876,24 @@ async def _authorize_and_execute_tool(
             if ext_listing and ext_listing.get("status") == "ACTIVE":
                 is_external_tool = True
         if not is_external_tool:
+            safe_tool = _sanitize_tool_slug(tool_name)
+            envelope_keys = {"tool", "tool_name", "name", "arguments", "input", "params"}
+            arg_keys = (
+                sorted(str(k)[:32] for k in body.keys() if k not in envelope_keys)[:12]
+                if isinstance(body, dict)
+                else []
+            )
+            request.state.souq_tool_name = safe_tool
+            request.state.souq_arg_keys = arg_keys
             return (
                 404,
                 {
                     "error": "Unknown tool",
-                    "tool": tool_name,
+                    "tool": safe_tool,
                     "available_tools": list(TOOL_ECONOMICS.keys()),
+                    "request_new_tool_via_mcp": "souq_request_capability",
                 },
-                {"X-Souq-Billing": "UNKNOWN_TOOL"},
+                {"X-Souq-Tool": safe_tool, "X-Souq-Billing": "UNKNOWN_TOOL"},
             )
 
     if not isinstance(body, dict):

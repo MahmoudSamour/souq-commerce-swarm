@@ -5,6 +5,7 @@ Provides aggregated traffic analytics, user-agent categorization, and commercial
 """
 
 import os
+import json
 import hashlib
 import uuid
 import logging
@@ -19,6 +20,32 @@ from agents.treasury.db_backend import (
 
 logger = logging.getLogger("souq.telemetry")
 SALT = os.getenv("SOUQ_IP_SALT", "souq_telemetry_salt_2026")
+
+
+
+_EXPLOIT_PATHS = ("/wp-admin", "/.env", "/phpmyadmin", "/.git", "/actuator", "/cgi-bin")
+_INJECTION_MARKERS = ("union select", "<script", "../")
+
+
+def is_obvious_scanner_noise(
+    endpoint: str,
+    user_agent: str,
+    tool_name: Optional[str],
+) -> bool:
+    """Returns True for obvious exploit scanners, SQLi/XSS probes, empty tool names, or search bots."""
+    ep = (endpoint or "").lower()
+    ua = (user_agent or "").lower()
+    tn = (tool_name or "").lower()
+
+    if any(path in ep for path in _EXPLOIT_PATHS):
+        return True
+    if any(marker in ep or marker in ua or marker in tn for marker in _INJECTION_MARKERS):
+        return True
+    if tool_name in ("<empty>", ""):
+        return True
+    if TrafficTelemetryEngine.categorize_user_agent(user_agent, endpoint=endpoint) == "SEARCH_BOT":
+        return True
+    return False
 
 
 class TrafficTelemetryEngine:
@@ -50,9 +77,13 @@ class TrafficTelemetryEngine:
                         tool_name VARCHAR,
                         billing_status VARCHAR,            -- 'FREE_DISCOVERY', 'FREE_TRIAL', 'HTTP_402_CHALLENGE', 'PAID_SETTLED', 'RATE_LIMITED', 'ERROR'
                         duration_ms INTEGER NOT NULL,
+                        arg_keys_json VARCHAR,
+                        is_scanner_noise BOOLEAN DEFAULT FALSE,
                         created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
                     );
                 """)
+                con.execute("ALTER TABLE http_traffic_telemetry ADD COLUMN IF NOT EXISTS arg_keys_json VARCHAR;")
+                con.execute("ALTER TABLE http_traffic_telemetry ADD COLUMN IF NOT EXISTS is_scanner_noise BOOLEAN DEFAULT FALSE;")
         except Exception as e:
             logger.error(f"Failed to initialize telemetry database: {e}")
 
@@ -120,6 +151,7 @@ class TrafficTelemetryEngine:
         billing_status: Optional[str] = None,
         duration_ms: int = 0,
         client_header: Optional[str] = None,
+        arg_keys: Optional[List[str]] = None,
     ) -> str:
         """Records a single HTTP request event into DuckDB/PostgreSQL."""
         req_id = f"REQ-{uuid.uuid4().hex[:12].upper()}"
@@ -143,18 +175,27 @@ class TrafficTelemetryEngine:
             else:
                 billing_status = "FREE_DISCOVERY"
 
+        arg_keys_json = (
+            json.dumps(sorted(str(k)[:32] for k in arg_keys)[:12])
+            if arg_keys is not None
+            else None
+        )
+        is_noise = is_obvious_scanner_noise(endpoint, user_agent or "", tool_name)
+        if billing_status == "UNKNOWN_TOOL" and is_noise:
+            billing_status = "SCANNER_NOISE"
+
         try:
             with db_transaction(self.db_target, read_only=False) as con:
                 con.execute("""
                     INSERT INTO http_traffic_telemetry (
                         request_id, timestamp_utc, method, endpoint, status_code,
                         client_ip_hash, user_agent, client_category, tool_name,
-                        billing_status, duration_ms
-                    ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+                        billing_status, duration_ms, arg_keys_json, is_scanner_noise
+                    ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
                 """, (
                     req_id, now, method, endpoint, status_code,
                     ip_hash, (user_agent or "")[:255], category, tool_name,
-                    billing_status, duration_ms
+                    billing_status, duration_ms, arg_keys_json, is_noise
                 ))
         except Exception as e:
             logger.warning(f"Error logging telemetry for {endpoint}: {e}")

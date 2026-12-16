@@ -1020,3 +1020,176 @@ def test_should_skip_telemetry_head_probes_vs_mcp_discovery():
     assert _should_skip_telemetry("/health", "kube-probe/1.28", "HEAD") is True
     assert _should_skip_telemetry("/.well-known/mcp.json", "UptimeRobot/2.0", "GET") is False
     assert _should_skip_telemetry("/mcp", "Claude-User/1.0", "POST") is False
+
+
+def test_unknown_tool_records_tool_name_and_arg_keys_without_values(isolated_server_factory, tmp_path):
+    db_file = tmp_path / "unknown_tool_telemetry.duckdb"
+    mod = isolated_server_factory(db_path=db_file)
+    client = TestClient(mod.app)
+
+    r_rest = client.post(
+        "/api/tools/call",
+        json={
+            "name": "solana_rugcheck_feed",
+            "arguments": {"mint": "SECRET_VAL", "chain": "solana"},
+        },
+        headers={"User-Agent": "Claude-User/1.0"},
+    )
+    assert r_rest.status_code == 404
+    assert r_rest.headers.get("X-Souq-Tool") == "solana_rugcheck_feed"
+    assert r_rest.headers.get("X-Souq-Billing") == "UNKNOWN_TOOL"
+    assert r_rest.json()["request_new_tool_via_mcp"] == "souq_request_capability"
+
+    r_mcp = client.post(
+        "/mcp",
+        json={
+            "jsonrpc": "2.0",
+            "id": 1,
+            "method": "tools/call",
+            "params": {
+                "name": "solana_rugcheck_feed",
+                "arguments": {"mint": "SECRET_VAL", "chain": "solana"},
+            },
+        },
+        headers={"User-Agent": "Claude-User/1.0"},
+    )
+    assert r_mcp.status_code == 200
+    assert r_mcp.headers.get("X-Souq-Tool") == "solana_rugcheck_feed"
+    assert r_mcp.headers.get("X-Souq-Billing") == "UNKNOWN_TOOL"
+
+    time.sleep(0.15)
+    with db_transaction(str(db_file), read_only=True) as con:
+        rows = con.execute(
+            "SELECT endpoint, tool_name, billing_status, arg_keys_json FROM http_traffic_telemetry ORDER BY timestamp_utc ASC"
+        ).fetchall()
+        all_rows = con.execute("SELECT * FROM http_traffic_telemetry").fetchall()
+        serialized = json.dumps(all_rows, default=str)
+
+    assert "SECRET_VAL" not in serialized
+    assert len(rows) == 2
+    for ep, tool_name, billing_status, arg_keys_json in rows:
+        assert ep in ("/api/tools/call", "/mcp")
+        assert tool_name == "solana_rugcheck_feed"
+        assert billing_status == "UNKNOWN_TOOL"
+        assert arg_keys_json == '["chain", "mint"]'
+
+
+def test_unknown_tool_malicious_header_chars_sanitized(isolated_server_factory, tmp_path):
+    db_file = tmp_path / "sanitize_tool.duckdb"
+    mod = isolated_server_factory(db_path=db_file)
+    client = TestClient(mod.app)
+
+    res = client.post(
+        "/api/tools/call",
+        json={"name": "bad\r\ntool;DROP", "arguments": {"q": "val"}},
+    )
+    assert res.status_code == 404
+    assert res.headers.get("X-Souq-Tool") == "badtoolDROP"
+    assert res.json()["tool"] == "badtoolDROP"
+
+
+def test_scanner_noise_tagged_and_excluded_from_funnel_demand(isolated_server_factory, tmp_path):
+    from agents.discovery.market_researcher import MarketResearchAgent
+
+    db_file = tmp_path / "scanner_noise.duckdb"
+    mod = isolated_server_factory(db_path=db_file)
+    client = TestClient(mod.app)
+
+    # Empty tool name via /api/tools/call -> sanitized to '<empty>' -> SCANNER_NOISE
+    r_empty = client.post("/api/tools/call", json={"name": "", "arguments": {}})
+    assert r_empty.status_code == 404
+    assert r_empty.headers.get("X-Souq-Tool") == "<empty>"
+
+    # Exploit path probe -> is_scanner_noise = True
+    r_env = client.get("/.env")
+    assert r_env.status_code in (403, 404)
+
+    # Real unmet demand tool
+    r_real = client.post(
+        "/api/tools/call",
+        json={"name": "defi_yield_scanner", "arguments": {"chain": "base"}},
+        headers={"User-Agent": "Claude-User/1.0"},
+    )
+    assert r_real.status_code == 404
+
+    time.sleep(0.15)
+    with db_transaction(str(db_file), read_only=True) as con:
+        empty_row = con.execute(
+            "SELECT billing_status, is_scanner_noise FROM http_traffic_telemetry WHERE tool_name = '<empty>'"
+        ).fetchone()
+        env_row = con.execute(
+            "SELECT is_scanner_noise FROM http_traffic_telemetry WHERE endpoint = '/.env'"
+        ).fetchone()
+
+    assert empty_row == ("SCANNER_NOISE", True)
+    assert env_row == (True,)
+
+    funnel = MarketResearchAgent().query_funnel_telemetry(str(db_file))
+    requested = [item["requested_tool"] for item in funnel["unknown_tool_demand"]]
+    assert "defi_yield_scanner" in requested
+    assert "<empty>" not in requested
+
+
+def test_telemetry_alter_table_migration_preserves_existing_rows(tmp_path):
+    from agents.analytics.traffic_telemetry import TrafficTelemetryEngine
+
+    db_file = tmp_path / "legacy_telemetry.duckdb"
+    with db_transaction(str(db_file), read_only=False) as con:
+        con.execute("""
+            CREATE TABLE http_traffic_telemetry (
+                request_id VARCHAR PRIMARY KEY,
+                timestamp_utc TIMESTAMP NOT NULL,
+                method VARCHAR NOT NULL,
+                endpoint VARCHAR NOT NULL,
+                status_code INTEGER NOT NULL,
+                client_ip_hash VARCHAR NOT NULL,
+                user_agent VARCHAR,
+                client_category VARCHAR NOT NULL,
+                tool_name VARCHAR,
+                billing_status VARCHAR,
+                duration_ms INTEGER NOT NULL,
+                created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+            );
+        """)
+        con.execute("""
+            INSERT INTO http_traffic_telemetry (
+                request_id, timestamp_utc, method, endpoint, status_code,
+                client_ip_hash, user_agent, client_category, tool_name,
+                billing_status, duration_ms
+            ) VALUES (
+                'REQ-LEGACY000001', CURRENT_TIMESTAMP, 'POST', '/api/tools/call', 404,
+                'hash123', 'Claude-User/1.0', 'AI_AGENT', 'legacy_missing_tool',
+                'UNKNOWN_TOOL', 12
+            );
+        """)
+
+    engine = TrafficTelemetryEngine(db_path=str(db_file))
+    engine.record_request(
+        method="POST",
+        endpoint="/mcp",
+        status_code=404,
+        client_ip="1.2.3.4",
+        user_agent="Claude-User/1.0",
+        tool_name="new_missing_tool",
+        billing_status="UNKNOWN_TOOL",
+        duration_ms=8,
+        arg_keys=["alpha", "beta"],
+    )
+
+    with db_transaction(str(db_file), read_only=True) as con:
+        rows = con.execute(
+            "SELECT request_id, tool_name, arg_keys_json, is_scanner_noise FROM http_traffic_telemetry ORDER BY request_id ASC"
+        ).fetchall()
+
+    assert len(rows) == 2
+    by_id = {r[0]: r for r in rows}
+    assert "REQ-LEGACY000001" in by_id
+    legacy_row = by_id["REQ-LEGACY000001"]
+    assert legacy_row[1] == "legacy_missing_tool"
+    assert legacy_row[2] is None
+
+    new_rows = [r for r in rows if r[0] != "REQ-LEGACY000001"]
+    assert len(new_rows) == 1
+    assert new_rows[0][1] == "new_missing_tool"
+    assert new_rows[0][2] == '["alpha", "beta"]'
+    assert new_rows[0][3] is False

@@ -139,15 +139,21 @@ class MarketResearchAgent:
 
                 try:
                     unk_rows = con.execute("""
-                        SELECT tool_name, COUNT(*) AS hits
+                        SELECT tool_name, COUNT(*) AS hits, MAX(arg_keys_json) AS arg_keys_json
                         FROM http_traffic_telemetry
-                        WHERE billing_status = 'UNKNOWN_TOOL' AND tool_name IS NOT NULL
+                        WHERE billing_status = 'UNKNOWN_TOOL'
+                          AND COALESCE(is_scanner_noise, FALSE) = FALSE
+                          AND tool_name IS NOT NULL
                         GROUP BY tool_name
                         ORDER BY hits DESC
                         LIMIT 20
                     """).fetchall()
                     unknown_tools = [
-                        {"requested_tool": str(r[0]), "hits": int(r[1] or 0)}
+                        {
+                            "requested_tool": str(r[0]),
+                            "hits": int(r[1] or 0),
+                            **({"arg_keys_json": r[2]} if r[2] is not None else {}),
+                        }
                         for r in unk_rows
                     ]
                 except Exception:
