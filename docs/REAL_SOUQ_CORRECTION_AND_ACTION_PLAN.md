@@ -1,19 +1,20 @@
-# REAL SOUQ Correction & Action Plan (`v2.0` — Hydrogen-Medium Agent & Reviewer Runbook)
+# REAL SOUQ Correction & Action Plan (`v2.1` — Hydrogen-Medium Builder, Browser Agent & Reviewer Runbook)
 **Author:** SOUQ Lead Specialist Agent (under Root Orchestrator `mas2`)  
 **Principal:** Dr. Mahmoud Sammour  
 **Date:** 2026-12-16  
-**Target Execution Model:** `gemini-4-hydrogen-medium` (Hydrogen Medium — Optimized for deterministic step-by-step execution & independent verification)  
-**Scope:** `MahmoudSamour/souq-commerce-swarm` (**PUBLIC REPO** — Koyeb Edge + GCP `antigravity-server` + GitHub Codespace `glorious-cod` + Neon Postgres + Polar.sh + Base L2 `x402`)  
-**Status:** Ready-to-Execute Blueprint — Zero Production Code Edited Yet (Awaiting Mahmoud Go-Ahead)
+**Target Execution Model:** `gemini-4-hydrogen-medium` (Hydrogen Medium — Deterministic step-by-step Builder, Browser Agent & Independent Reviewer execution)  
+**Scope:** `MahmoudSamour/souq-commerce-swarm` (**PUBLIC REPO** — Koyeb Edge + GCP `antigravity-server` + GitHub Codespace `glorious-cod` + Neon Postgres + Name.com DNS + Polar.sh + Base L2 `x402`)  
+**Status:** Ready-to-Execute Blueprint — Zero Production Code Edited Yet (Awaiting Mahmoud Confirmation of First Step)
 
 ---
 
-## Non-Negotiable Operating Rules
+## Non-Negotiable Operating Rules (Permanent Iron Laws)
 1. **Strict `$0.00` Out-of-Pocket:** Operate strictly within GCP Always Free `e2-micro` (`antigravity-server`, 953 MiB RAM + 2 GiB swap), Koyeb Free Tier, Neon.tech Free Postgres (`100 CU-hr/mo`, `0.5 GB` storage), `.TECH` domain `souqswarm.tech` (Year 1 free), GitHub Student Pack (Codespace + GitHub Actions), Polar.sh MoR (`$0` monthly fee, pay-per-sale % only), and Base L2 USDC (`x402` gasless EIP-3009 / buyer-paid tx). Never charge a card or enable auto-reload.
-2. **Zero Hallucination / Zero Fake Metrics:** If demand is `0`, the score must read `0.0` (`UNVALIDATED`). Every hardcoded demand score, fake ROI percentage, and ghost tool reference must be deleted.
-3. **Customer-First Rule:** Never build, expand, or run daily refreshes on a service unless real external customers (human card buyers or paying AI agents) have demonstrated verified demand.
-4. **Public-Repo Secret Hygiene (`CRITICAL`):** `MahmoudSamour/souq-commerce-swarm` is a **PUBLIC** GitHub repository. Never commit, log, or paste `.env` values, `DATABASE_URL`, `POLAR_*` tokens, `KOYEB_API_TOKEN`, `TELEGRAM_BOT_TOKEN`, `ALLOWED_USER_ID`, private VM IP addresses, or raw customer IPs in any tracked file, test, or commit message.
-5. **Dual Customer Segments:**
+2. **Zero Assumptions & Zero Cutting Corners:** Never guess requirements, DNS records, env values, schemas, file paths, or Mahmoud's preferences. Read actual files/UI state in full, ask Mahmoud whenever anything is uncertain, and confirm clear understanding + exact numbered steps **before** executing changes.
+3. **Zero Hallucination / Zero Made-Up Metrics:** If demand is `0` or unverified, the score must read `0.0` (`UNVALIDATED`). Never invent demand scores, fake ROI percentages, fake customer quotes, or stub statuses claiming `"READY"` / `"ACTIVE"`.
+4. **Interactive "Grill & Co-Design" Rule for Any Customer / New-Service Request:** Whenever Mahmoud asks to find customers, validate market demand, or create a new service/product, **stop and interview ("grill") Mahmoud interactively first** — working through target buyer (human vs. paying AI agent), exact painful problem, raw proof criteria, willingness-to-pay test, price/payment rail, distribution channel, and `$0.00` cost bounds — before writing any product code or claiming demand.
+5. **Public-Repo Secret Hygiene (`CRITICAL`):** `MahmoudSamour/souq-commerce-swarm` is a **PUBLIC** GitHub repository. Never commit, log, or paste `.env` values, `DATABASE_URL`, `POLAR_*` tokens, `KOYEB_API_TOKEN`, `TELEGRAM_BOT_TOKEN`, `ALLOWED_USER_ID`, private VM IP addresses, or raw customer IPs in any tracked file, test, or commit message.
+6. **Dual Customer Segments:**
    - **Humans (People):** Developers, indie agent builders, quant tinkerers, and cybersecurity practitioners paying by **Credit/Debit Card via Polar.sh** (`$5` / `$15` prepaid API credit packs, or `$15–$29` tested cybersecurity skill packs) or using clean web tools on `souqswarm.tech`.
    - **Paying AI Agents:** Autonomous coding, trading, and security agents (Claude Code, Cursor, Windsurf, LangGraph, CrewAI, Coinbase AgentKit, MCP clients) paying per call via **Prepaid `X-API-Key`** or **Base L2 USDC (`x402`)**.
 
@@ -71,21 +72,19 @@ cut -d= -f1 .env 2>/dev/null | grep -v '^#' | grep -v '^$' | sort
 - **Required ONLY on GCP `antigravity-server` for Daily Telegram Digest:**
   - `TELEGRAM_BOT_TOKEN` and `ALLOWED_USER_ID` (loaded from `souq-commerce-swarm/.env` or fallback `../mas2-telegram-bridge/.env` read-only — never copy tokens into tracked files).
 
-### 0.3 Mandatory 3-Role Workflow (`mas2` -> `souq` Builder -> `souq-reviewer` Reviewer)
-To prevent mistakes on `Hydrogen Medium`, **never execute more than ONE Task Card (`TASK-xx`) per turn**, and enforce this 4-step gate on every Task Card:
+### 0.3 Mandatory 4-Role Workflow (`mas2` -> `souq` / `souq-browser` -> `souq-reviewer`)
+To prevent mistakes on `Hydrogen Medium`, **always confirm understanding & exact steps with Mahmoud before starting**, **never execute more than ONE Task Card (`TASK-xx`) per turn**, and enforce this gate on every Task Card:
 
-1. **Step 1 — `mas2` Coordinator Assigns One Task Card:** Passes a single Task ID (e.g., `TASK-0B-1`), target files, and acceptance criteria to `souq` (`Builder`).
-2. **Step 2 — `souq` (`Builder` Agent) Implements & Self-Tests:**
-   - Reads the exact target files in full before editing (never guess imports or line numbers).
-   - Makes minimal, surgical edits using `edit_file` / `write_file`.
-   - Updates matching unit/integration tests listed in the Task Card.
-   - Runs `.venv/bin/pytest tests/ -q` and `./deploy_koyeb.sh --dry-run`.
+1. **Step 1 — `mas2` Coordinator Confirms With Mahmoud & Assigns One Task Card:** Summarizes the single Task ID (e.g., `TASK-0A-1` or `TASK-0A-2A`), exact steps, and expected outcome in plain English, gets Mahmoud's OK, then delegates to `souq` (code/CLI tasks) or `browser` / `souq-browser` (Neon, Koyeb, Name.com DNS, Polar, MCP registry tasks — **never run Playwright/Chromium on the 1 GB GCP `e2-micro`; run browser tasks via Antigravity IDE `browser` subagent or 8 GB Codespace `glorious-cod`**).
+2. **Step 2 — `souq` (`Builder`) or `souq-browser` (`Browser Agent`) Executes Surgical Steps:**
+   - **For Code Tasks (`souq`):** Reads target files in full before editing, makes minimal surgical edits, updates matching tests, and runs `.venv/bin/pytest tests/ -q` + `./deploy_koyeb.sh --dry-run`.
+   - **For Browser Tasks (`browser` / `souq-browser`):** Navigates to the exact dashboard URL, **pauses immediately for Mahmoud on any Login / 2FA / OAuth / CAPTCHA screen** (never attempts to bypass!), verifies `$0.00` Free Tier badges before creating resources, **pauses and shows Mahmoud the exact before/after DNS or config values for confirmation before clicking Save/Deploy/Delete**, and transfers secrets strictly to gitignored `.env` (`chmod 600`) & Koyeb Secret env vars (never into chat logs or tracked files).
 3. **Step 3 — `souq-reviewer` (`Independent Reviewer` Agent, Read-Only Audit):**
-   - Runs `git status --short` and `git diff` across all modified files.
-   - Executes every command in the Task Card's **Reviewer Checklist** (`pytest`, fake-score grep scan, secret scan, SQL compatibility check).
+   - Runs `git status --short` and `git diff` across all modified files (or runs live `curl` / DNS / DB read-only probes for browser tasks).
+   - Executes every command in the Task Card's **Reviewer Checklist** (`pytest`, fake-score grep scan, secret scan, SQL compatibility check, TLS/DNS health check).
    - Outputs a strict structured verdict:
      - `VERDICT: PASS` (with test count + verification output), **OR**
-     - `VERDICT: FAIL` (with exact `file:line`, reason, and required fix).
+     - `VERDICT: FAIL` (with exact `file:line` or endpoint defect, reason, and required fix).
    - **Rule:** `souq` Builder may NOT commit or push until `souq-reviewer` outputs `VERDICT: PASS`.
 4. **Step 4 — Explicit Commit (Never `git add -A`):**
    - Stage **explicit file paths only** (`git add path/to/file1.py path/to/test1.py`).
@@ -203,28 +202,84 @@ To prevent mistakes on `Hydrogen Medium`, **never execute more than ONE Task Car
 
 ---
 
-### `TASK-0A-2` — Wire Live Neon `DATABASE_URL`, Name.com DNS, & Polar `$0` Canary Claim
-- **Owner:** **Mahmoud** (~15 mins browser actions) + `souq` (verification probes) + `souq-reviewer`
-- **Step-by-Step Browser Checklist for Mahmoud:**
-  1. **Neon.tech (`console.neon.tech`, Free Tier — `$0`, no card):**
-     - Create project `souq-prod` in region `AWS US East 1 (N. Virginia)` (matches Koyeb US-East).
-     - Copy the **Pooled connection string** (`postgresql://...-pooler.us-east-1.aws.neon.tech/neondb?sslmode=require`).
-  2. **Name.com DNS (`souqswarm.tech` — Skip Wix Free Custom-Domain Paywall):**
-     - Point `api.souqswarm.tech` (`CNAME`) -> `38a385c8-4499-4b99-bcc6-98569eb3aae3.cname.koyeb.app`.
-     - Add custom domain `souqswarm.tech` and `www.souqswarm.tech` in Koyeb service settings (`souq-commerce-swarm`), then point `www` (`CNAME`) and root `@` (`ANAME` / URL forward or Cloudflare Free CNAME flattening) to Koyeb.
-  3. **Polar.sh Dashboard (`polar.sh`):**
-     - Confirm `$5` (`API Credit Pack $5`) and `$15` (`API Credit Pack $15`) products are active.
-     - Register webhook `https://api.souqswarm.tech/api/webhooks/polar` (events: `order.created`, `order.paid`, `checkout.updated`) and copy `POLAR_WEBHOOK_SECRET`.
-     - Create a temporary 100%-discount code `FOUNDER_CANARY_100` (max redemptions = `1`).
-  4. **Set Env Vars on Koyeb & GCP `~/projects/souq-commerce-swarm/.env` (`chmod 600`):**
-     - Set `DATABASE_URL`, `POLAR_PRODUCT_ID_CREDIT_5`, `POLAR_PRODUCT_ID_CREDIT_15`, `POLAR_WEBHOOK_SECRET`, `SOUQ_PUBLIC_URL=https://api.souqswarm.tech`.
-- **Agent End-to-End Verification Commands:**
+### `TASK-0A-2` — Browser Agent Runbook: Setup Neon Postgres, Koyeb Domains/Env, Name.com DNS & Polar `$0` Canary
+- **Owner:** `browser` / `souq-browser` (Antigravity IDE Browser Subagent or Codespace `glorious-cod` Cloud Browser — **NEVER run Chromium on GCP `e2-micro`**) + **Mahmoud** (Login/2FA & Save Confirmations) + `souq` (CLI Secret/Health Wiring) + `souq-reviewer` (Independent Verification)
+- **Universal Browser Agent Safety Rules (Mandatory Across `0A-2A`..`0A-2D`):**
+  1. **Never Bypass Gates:** If any page shows a Login screen, 2FA code prompt, GitHub/Google OAuth consent, or CAPTCHA/Turnstile challenge, **STOP immediately and ask Mahmoud to complete it in the open browser tab**, then resume in that same session.
+  2. **Strict `$0.00` Billing Check:** Before clicking "Create" or "Save" on Neon, Koyeb, Name.com, or Polar, visually confirm the plan/tier badge reads **`Free` / `$0.00`** and **never** enter payment card details or enable paid add-ons.
+  3. **No Assumptions on Live UI Values:** Read exact CNAME/TXT validation targets, product UUIDs, and DNS record options directly from the live page DOM — never guess or hardcode assumed hostnames.
+  4. **Confirm Before Mutating DNS / Deploys:** Show Mahmoud a clear summary of the exact records/settings about to be saved or deleted and wait for his `YES` before clicking final Save / Delete / Deploy.
+  5. **Zero-Leak Secret Handling:** Never paste `DATABASE_URL`, `POLAR_WEBHOOK_SECRET`, or `POLAR_ACCESS_TOKEN` into tracked files, Git commits, or public logs; write them only to Koyeb Encrypted/Secret Environment Variables and gitignored `.env` (`chmod 600`).
+
+#### Sub-Task `TASK-0A-2A` — Browser Agent: Provision Free Neon Postgres (`console.neon.tech`)
+1. Open `https://console.neon.tech/`. If not signed in, pause for Mahmoud to sign in.
+2. Confirm workspace plan badge shows **`Free Plan`** (`$0/mo`, `100 CU-hr/mo`, `0.5 GB` storage).
+3. Click **New Project** (or open existing `souq-prod` if already created — check first, never create duplicates!):
+   - **Project Name:** `souq-prod`
+   - **Postgres Version:** `16` or `17` (default stable)
+   - **Cloud Region:** `AWS US East 1 (N. Virginia)` (`aws-us-east-1` — matches Koyeb US-East for lowest latency)
+4. Open **Project -> Branches -> `main` -> Compute -> Edit**:
+   - Confirm **Compute size max** is `0.25 CU` (gives `400` active hours/month inside the `100 CU-hr` free limit).
+   - Confirm **Suspend compute after inactivity (Scale to zero)** is enabled and set to **`5 minutes` (`300s`)**.
+5. Open **Connect** modal on the Neon dashboard:
+   - Toggle **Connection pooling** = **ON** (hostname must contain `-pooler.`).
+   - Verify `?sslmode=require` is present at the end of the URI (`postgresql://<user>:<pass>@ep-...-pooler.us-east-1.aws.neon.tech/neondb?sslmode=require`).
+   - Hand off `DATABASE_URL` strictly to `souq` to write into GCP `~/projects/souq-commerce-swarm/.env` (`chmod 600`) and into Koyeb's `DATABASE_URL` secret env var in `TASK-0A-2B`.
+
+#### Sub-Task `TASK-0A-2B` — Browser Agent: Register Custom Domains & Env Vars on Koyeb (`app.koyeb.com`)
+1. Open `https://app.koyeb.com/` -> **Services** -> select `souq-commerce-swarm` (confirm instance type = **`Free` (`$0/mo`)**; never change to paid Nano/Micro!).
+2. Open **Settings -> Domains** (or top-level **Domains** tab in Koyeb control panel):
+   - Check existing custom domains:
+     - Confirm `api.souqswarm.tech` exists and record its exact Koyeb CNAME target shown in the UI (currently `38a385c8-4499-4b99-bcc6-98569eb3aae3.cname.koyeb.app`, **verify exact string on screen**).
+     - Add `www.souqswarm.tech` (assign to service `souq-commerce-swarm`) and record the exact CNAME target Koyeb displays.
+     - Add root `souqswarm.tech` (assign to service `souq-commerce-swarm`) and record the exact `A` / `ANAME` / `CNAME` + `_acme-challenge` TXT target Koyeb displays on screen.
+3. Open `souq-commerce-swarm` -> **Settings -> Environment variables**:
+   - Verify/add (using Koyeb **Secret** type for credentials):
+     - `DATABASE_URL` = pooled Neon Postgres URI from `TASK-0A-2A`
+     - `SOUQ_PUBLIC_URL` = `https://api.souqswarm.tech`
+     - `SOUQ_ALLOWED_FRONTEND_ORIGINS` = `https://souqswarm.tech,https://www.souqswarm.tech`
+     - `POLAR_PRODUCT_ID_CREDIT_5`, `POLAR_PRODUCT_ID_CREDIT_15`, `POLAR_WEBHOOK_SECRET` (from `TASK-0A-2D`)
+   - **Pause and show Mahmoud the list of variable NAMES (redacting secret values) before clicking "Deploy"**.
+
+#### Sub-Task `TASK-0A-2C` — Browser Agent: Wire Name.com DNS (`souqswarm.tech` — Skip Wix Free Paywall)
+1. Open `https://www.name.com/account/domain/details/souqswarm.tech#dns` (pause for Mahmoud login/2FA if prompted).
+2. Read and record **all current DNS records & URL Forwarding entries** on the page first (currently parked at `91.195.240.94`). *Note: Do NOT point to Wix, because Wix Free blocks custom domains without a paid subscription, whereas Koyeb already serves SOUQ's full storefront UI at `/` for `$0.00`.*
+3. Check whether Name.com's record-type dropdown for `souqswarm.tech` offers **`ANAME`** (apex CNAME flattening):
+   - **Case 1 (`ANAME` is available in Name.com dropdown):**
+     - Prepare records:
+       - `CNAME` | Host: `api` | Answer: `<exact Koyeb target for api.souqswarm.tech>` | TTL: `300`
+       - `CNAME` | Host: `www` | Answer: `<exact Koyeb target for www.souqswarm.tech>` | TTL: `300`
+       - `ANAME` | Host: *(blank / `@`)* | Answer: `<exact Koyeb target for souqswarm.tech>` | TTL: `300` (plus any `_acme-challenge` `TXT`/`CNAME` Koyeb requested)
+   - **Case 2 (`ANAME` is NOT offered or Koyeb provides an explicit `A` record IP / URL Forward needed):**
+     - Use the exact `A` record IP Koyeb provides for apex `souqswarm.tech`, **OR** configure Name.com **URL Forwarding** (`https://souqswarm.tech` -> `301 Redirect` -> `https://www.souqswarm.tech`) so visitors on root `souqswarm.tech` land on the HTTPS Koyeb storefront with valid TLS.
+4. **Pause and present the exact Before vs. After DNS table to Mahmoud** (including removing old parking `A` records `91.195.240.94`). After Mahmoud confirms `YES`:
+   - Delete the parking `91.195.240.94` record(s), add the approved Koyeb DNS records, and save.
+5. Return to Koyeb **Domains** tab -> click **Verify / Refresh** once DNS propagates (`dig +short api.souqswarm.tech CNAME`) until Koyeb status reads **`Active` (TLS certificate issued)**.
+
+#### Sub-Task `TASK-0A-2D` — Browser Agent: Polar.sh Products, Webhook & `$0.00` End-to-End Canary Test (`polar.sh`)
+1. Open `https://polar.sh/` organization dashboard (pause for Mahmoud login if prompted).
+2. Go to **Products**:
+   - Confirm **`SOUQ API Credit Pack — $5`** (`$5.00` one-time) and **`SOUQ API Credit Pack — $15`** (`$15.00` one-time) exist and are active; copy exact UUIDs (`POLAR_PRODUCT_ID_CREDIT_5`, `POLAR_PRODUCT_ID_CREDIT_15`).
+   - Check if any old unbuilt `$49` / `$79` stub products exist on Polar; if any exist, **ask Mahmoud for confirmation and archive them** so zero unbuilt products can be bought.
+3. Go to **Settings -> Webhooks**:
+   - Create or update endpoint `https://api.souqswarm.tech/api/webhooks/polar` (Format: `JSON`; Events: `order.created`, `order.paid`, `checkout.updated`).
+   - Copy `POLAR_WEBHOOK_SECRET`, hand off to Koyeb & GCP `.env` (`TASK-0A-2B`), and wait for Koyeb redeploy to show `Healthy`.
+4. Go to **Products -> Discounts**:
+   - Create temporary discount code `FOUNDER_CANARY_100`: `100%` discount, restricted to `$5 API Credit Pack`, **Max redemptions = `1`**.
+5. Open a tab to `https://souqswarm.tech` (or `https://www.souqswarm.tech` / `https://api.souqswarm.tech`):
+   - Click **Buy `$5` API Credit Pack** -> verify redirect to Polar HTTPS checkout -> apply code `FOUNDER_CANARY_100` -> **confirm total due reads `$0.00` (zero card required)** -> submit order.
+   - Confirm redirect back to SOUQ claims a live `souq_live_...` API key (never paste the full live key in chat — verify prefix `souq_live_` + `$5.00` balance via `souq_account_status`, then revoke/zero out the founder test key in Neon so accounting stays 100% clean!).
+6. **Mandatory Cleanup:** Immediately return to Polar -> **Discounts** and **delete/archive `FOUNDER_CANARY_100`**.
+
+- **CLI Verification Commands (`souq` & `souq-reviewer` Run After `0A-2A..2D`):**
   ```bash
-  # 1. Verify HTTPS custom domain & health
+  # 1. Verify DNS resolution & HTTPS TLS on custom domains
+  dig +short api.souqswarm.tech CNAME
   curl -fsSL https://api.souqswarm.tech/health
+  curl -fsSLI https://souqswarm.tech | head -n 10
   curl -fsSL https://api.souqswarm.tech/api/products
 
-  # 2. Verify GCP connects to shared Neon Postgres and sees all tables
+  # 2. Verify GCP connects to shared Neon Postgres and sees Koyeb telemetry rows
   .venv/bin/python -c "
   from agents.treasury.db_backend import resolve_db_target, db_transaction
   target, is_pg = resolve_db_target('data/souq_treasury_lake.duckdb')
@@ -234,11 +289,13 @@ To prevent mistakes on `Hydrogen Medium`, **never execute more than ONE Task Car
       print('NEON_CONNECTED_OK, telemetry_rows=', rows[0][0])
   "
   ```
-- **Canary Checkout Test:** Complete 1 `$0.00` Polar checkout using `FOUNDER_CANARY_100`, claim the `souq_live_...` key via `/api/checkout/claim`, immediately **delete/disable `FOUNDER_CANARY_100` in Polar**, and verify the key survives a Koyeb service restart!
-- **Reviewer (`souq-reviewer`) Checklist:**
-  - [ ] `https://api.souqswarm.tech/health` returns `HTTP 200` with valid TLS certificate.
-  - [ ] `is_pg is True` on GCP and `.env` permissions are `-rw-------` (`600`).
-  - [ ] `FOUNDER_CANARY_100` promo code is disabled after canary test so external users cannot claim free keys.
+- **Reviewer (`souq-reviewer`) Checklist (`PASS` requires ALL 6):**
+  - [ ] `https://api.souqswarm.tech/health` and `https://souqswarm.tech` return `HTTP 200` (or clean `301 -> 200`) over valid HTTPS TLS (no longer parked at `91.195.240.94`).
+  - [ ] `GET https://api.souqswarm.tech/api/products` shows `api_credit_pack_5` and `api_credit_pack_15` `ready: true`, and zero `$49`/`$79` stub products `ready: true`.
+  - [ ] `is_pg is True` on GCP, Neon auto-suspend is `300s` (`<= 0.25 CU`), and `.env` permissions are `-rw-------` (`600`).
+  - [ ] Canary key survived a Koyeb service restart (proving persistence in Neon Postgres, not ephemeral container storage) and test key/balance is marked or revoked cleanly so revenue reports `$0.00` external revenue honestly.
+  - [ ] `FOUNDER_CANARY_100` discount code is confirmed **deleted/disabled** in Polar so external users cannot claim free keys.
+  - [ ] Zero secrets appear in `git status` or tracked files.
 
 ---
 
@@ -551,13 +608,26 @@ To prevent mistakes on `Hydrogen Medium`, **never execute more than ONE Task Car
   - [ ] Zero old/deleted tools or `.apps.mistral.run` fallback URLs remain in `clients/npm` or `clients/python`.
   - [ ] `tests/unit/test_clients.py` passes 100%.
 
-### `TASK-1-2` — Submit to MCP & x402 Directories + Verify `13/13` `MunadiHerald` Endpoints
+### `TASK-1-2` — Browser Agent Runbook: Submit to MCP & x402 Directories + Verify `13/13` `MunadiHerald` Endpoints
 - **Files to Read First:** `agents/distribution/munadi_herald.py`, `scripts/register_marketplaces.py`, `smithery.yaml`.
-- **Builder Actions:**
+- **Step 1 (`souq` CLI Preflight — Must Pass Before Opening Any Directory Form):**
   1. Run `.venv/bin/python -c "from agents.distribution.munadi_herald import MunadiHerald; print(MunadiHerald().verify_public_discovery_endpoints())"` against live `https://api.souqswarm.tech` — must return **`13/13` healthy (`0` degraded)**.
-  2. Submit `https://api.souqswarm.tech/.well-known/mcp.json` and `smithery.yaml` to: (1) Official MCP Registry, (2) Coinbase x402 Bazaar, (3) Smithery.ai, (4) Glama.ai, (5) PulseMCP, (6) MCP.so, and open PRs to `punkpeye/awesome-mcp-servers`.
-- **Reviewer Checklist:**
+  2. Verify `npx -y souq-mcp --help` and `https://api.souqswarm.tech/.well-known/mcp.json` are live first (do NOT submit broken links to public directories!).
+- **Step 2 (`browser` / `souq-browser` Agent Directory Submission Workflow):**
+  - **Honest Listing Metadata Template (Zero Fake Claims Allowed):**
+    - **Name:** `SOUQ Commerce Swarm (souq-mcp)`
+    - **Repository:** `https://github.com/MahmoudSamour/souq-commerce-swarm`
+    - **MCP Endpoint:** `https://api.souqswarm.tech/mcp` (Manifest: `https://api.souqswarm.tech/.well-known/mcp.json`)
+    - **Honest Description:** *"Live Polymarket CLOB arbitrage, Base/EVM smart-contract honeypot detection, cross-exchange orderbook spreads, execution liquidity routing, whale flow radar, and pre-trade risk checks for AI agents. Includes 1 free call/day, prepaid API keys ($5 via Polar), and native Base L2 USDC x402 settlement."* (Zero fake ROI percentages, zero mention of deleted tools!)
+  - **Target Directories (Execute One by One, Pausing on OAuth/CAPTCHA & Confirming Preview With Mahmoud Before Clicking Final "Submit"):**
+    1. **Official MCP Registry** (`https://registry.modelcontextprotocol.io`) — authenticate via GitHub OAuth (pause for Mahmoud approval) and publish `io.github.MahmoudSamour/souq-mcp`.
+    2. **Coinbase x402 Bazaar / Ecosystem Directory** — submit `https://api.souqswarm.tech/api/tools/call` & `/.well-known/x402.json` as a live Base Mainnet USDC (`0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913`) EIP-3009 `x402` service.
+    3. **Smithery.ai** (`https://smithery.ai/new`) — connect `MahmoudSamour/souq-commerce-swarm` (`smithery.yaml` at repo root).
+    4. **Glama.ai** (`https://glama.ai/mcp/servers`), **PulseMCP** (`https://www.pulsemcp.com/submit`), and **MCP.so** (`https://mcp.so/submit`) — fill form using the exact Honest Listing Metadata Template above.
+    5. **GitHub Awesome Lists (`souq` via `gh` CLI after Mahmoud confirms PR diff):** Open concise 1-line PRs to `punkpeye/awesome-mcp-servers` and `appcypher/awesome-mcp-servers`.
+- **Reviewer (`souq-reviewer`) Checklist:**
   - [ ] All 13 discovery endpoints (`/.well-known/mcp.json`, `/.well-known/agent.json`, `/llms.txt`, `/openapi.json`, `/mcp`, etc.) return `HTTP 200` on `https://api.souqswarm.tech`.
+  - [ ] Every submitted listing description was checked for zero exaggerated ROI numbers and zero deleted tool claims, with submission URLs/statuses logged in `MEMORY.md`.
 
 ### `TASK-2-1` — Ship Free Open-Source Lead Magnets & Validate First Real Dollar (Days 11–18)
 - **Track A (Paying AI Agents):** Publish 2 `<150`-line starter examples (`polymarket-mispricing-mcp-bot` and `base-defi-pretrade-guard`) using `npx -y souq-mcp` + optional `SOUQ_API_KEY` / `x402`.
