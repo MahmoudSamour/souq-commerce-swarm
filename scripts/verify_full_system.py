@@ -217,7 +217,7 @@ def _verify_conductor(db_path: str, tmp_dir: str, is_live_db: bool) -> None:
             os.makedirs(conductor.receipt_engine.receipts_dir, exist_ok=True)
 
         report = conductor.run_daily_cycle(broadcast_search=False)
-        assert report.get("status") in ("OPERATIONAL_AND_REVENUE_READY", "DEGRADED"), report
+        assert report.get("status") in ("LIVE_ZERO_REVENUE", "LIVE_EARNING", "DEGRADED"), report
         assert len(report.get("active_catalog", [])) >= 1, report
         assert "polar_catalog_readiness" in report, report
 
@@ -227,7 +227,7 @@ def _verify_conductor(db_path: str, tmp_dir: str, is_live_db: bool) -> None:
         table.add_row("Status", str(report["status"]))
         table.add_row("Active Catalog Count", str(len(report.get("active_catalog", []))))
         table.add_row("Pending Catalog Count", str(len(report.get("pending_catalog", []))))
-        table.add_row("Threat Rules", str(report["cybersecurity_intelligence"]["total_threat_rules"]))
+        table.add_row("Verified Revenue USD", f"${float(report.get('verified_revenue_usd', 0.0)):.4f}")
         console.print(table)
     finally:
         pass

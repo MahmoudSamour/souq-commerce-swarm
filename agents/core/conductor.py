@@ -1,18 +1,21 @@
 """
 SOUQ // Supreme Executive Conductor (Ra'is)
 Coordinates the autonomous commerce lifecycle: Discovery -> Compliance -> Synthesis -> Listing -> Settlement.
+All catalog candidates, demand scores, and revenue statuses are grounded strictly in CANONICAL_TOOLS and DB telemetry.
 """
 
 import os
 from datetime import datetime, timezone
 from typing import Any, Dict, List, Optional, Tuple
 
+from agents.core.catalog_manifest import CANONICAL_TOOLS
 from agents.discovery.opportunity_ranker import OpportunityRanker, ProductOpportunity
 from agents.discovery.market_researcher import MarketResearchAgent
 from agents.compliance.amin_auditor import AminAuditor
 from agents.production.mcp_tool_builder import PredictionMarketArbitrageRadar
 from agents.distribution.munadi_herald import MunadiHerald
 from agents.treasury.crypto_receipt_engine import CryptoReceiptEngine
+from agents.treasury.db_backend import resolve_db_target, db_transaction
 from agents.treasury.x402_gateway import X402PaymentGateway
 from agents.treasury.polar_adapter import POLAR_PRODUCTS, PolarAdapter
 from agents.analytics.negotiation_tracker import NegotiationTracker
@@ -22,25 +25,14 @@ from agents.analytics.traffic_telemetry import TrafficTelemetryEngine
 
 class RaisConductor:
     """
-    Supreme Conductor & Team Lead directing the autonomous sovereign agent squad:
-    1. Sayf: Cyber Threat Intelligence Sentinel (الحارس السيبراني)
-    2. Kashif: AI & Tech Trends Radar (المستكشف)
-    3. Riyadi: Prediction Market & Microstructure Radar (الرياضي)
-    4. Buhuth: Autonomous Market Research Analyst (البحوث)
-    5. Amin: Ethical & Legal Compliance Auditor (الأمين)
-    6. Munadi: Discovery, AEO & Global Search Herald (المنادي)
+    Supreme Conductor & Team Lead directing the active sovereign agent squad:
+    1. Riyadi: Prediction Market & Microstructure Radar
+    2. Buhuth: Autonomous Market Research Analyst
+    3. Amin: Ethical & Legal Compliance Auditor
+    4. Munadi: Discovery, AEO & Global Search Herald
     """
 
     CONCEPT_POLAR_SKU: Dict[str, str] = {}
-
-    CONCEPT_SOURCE_MAP: Dict[str, str] = {
-        "PREDICTION_MARKET_ARBITRAGE": "agents/production/mcp_tool_builder.py",
-        "CROSS_EXCHANGE_ARBITRAGE": "agents/production/mcp_tool_builder.py",
-        "EXECUTION_LIQUIDITY_ROUTER": "agents/production/mcp_tool_builder.py",
-        "SMART_MONEY_WHALE_RADAR": "agents/production/mcp_tool_builder.py",
-        "AGENT_PRETRADE_RISK_BUNDLE": "agents/production/mcp_tool_builder.py",
-        "SMART_CONTRACT_HONEYPOT_RADAR": "agents/production/cyber_defense_vault.py",
-    }
 
     def __init__(self, db_path: str = "data/souq_treasury_lake.duckdb"):
         self.db_path = db_path
@@ -56,41 +48,30 @@ class RaisConductor:
         self.polar_adapter = PolarAdapter(db_path=db_path)
         self.payment_gateway = X402PaymentGateway(
             receipt_engine=self.receipt_engine,
-            negotiation_tracker=self.negotiation_tracker
+            negotiation_tracker=self.negotiation_tracker,
         )
 
-        # Sovereign Agent Squad Registry
         self.team_squad = {
-            "sayf_cyber_sentinel": {
-                "name": "Sayf (سيف)",
-                "role": "Cyber Threat Intelligence Sentinel",
-                "focus": "Dynamic threat signatures, prompt injection firewall rules, smart contract honeypots, secret leaks"
-            },
-            "kashif_tech_radar": {
-                "name": "Kashif (المستكشف)",
-                "role": "Daily AI & Tech Trends Radar",
-                "focus": "GitHub AI trending repositories, developer schema demands, emerging tool ecosystems"
-            },
             "riyadi_prediction_radar": {
                 "name": "Riyadi (الرياضي)",
                 "role": "Prediction Market & Quant Microstructure Engine",
-                "focus": "Black-Scholes probability arbitrage, crypto order-book spreads, whale flow telemetry"
+                "focus": "Black-Scholes probability arbitrage, crypto order-book spreads, whale flow telemetry",
             },
             "buhuth_market_researcher": {
                 "name": "Buhuth (البحوث)",
                 "role": "Autonomous Market Research Analyst",
-                "focus": "Willingness-to-pay elasticity, competitive moat analysis, dynamic AEO directive synthesis"
+                "focus": "Empirical funnel conversion telemetry, unmet tool demand, AEO directive synthesis",
             },
             "amin_compliance_auditor": {
                 "name": "Amin (الأمين)",
                 "role": "Zero-Risk Compliance & Ethics Auditor",
-                "focus": "Terms of service validation, zero-PII guarantee, copyright safety, clearance token signing"
+                "focus": "Terms of service validation, zero-PII guarantee, copyright safety, clearance token signing",
             },
             "munadi_distribution_herald": {
                 "name": "Munadi (المنادي)",
                 "role": "Discovery, AEO & Global Search Herald",
-                "focus": "Edge endpoint verification, machine catalog feeds, IndexNow instant search engine indexing"
-            }
+                "focus": "Edge endpoint verification, machine catalog feeds, IndexNow instant search engine indexing",
+            },
         }
 
     def _evaluate_fulfillment_readiness(
@@ -115,19 +96,28 @@ class RaisConductor:
         product_env = spec.get("product_id_env", "POLAR_PRODUCT_ID")
         return False, sku_id, f"{checkout_env} / {product_env} not configured"
 
+    def _query_verified_external_revenue_usd(self) -> float:
+        """Queries settled external revenue from crypto_receipts, excluding simulated test probes."""
+        try:
+            db_target, _ = resolve_db_target(self.db_path)
+            with db_transaction(db_target, read_only=True) as con:
+                row = con.execute(
+                    "SELECT COALESCE(SUM(amount_usd), 0.0) FROM crypto_receipts WHERE COALESCE(is_simulated, FALSE) = FALSE"
+                ).fetchone()
+                return round(float(row[0] or 0.0), 6) if row else 0.0
+        except Exception:
+            return 0.0
+
     def run_daily_cycle(self, broadcast_search: bool = False) -> Dict[str, Any]:
         """
         Executes an end-to-end autonomous discovery, compliance, and listing cycle
-        coordinated by the Team Lead directing all specialist agents.
+        coordinated by the Team Lead directing all active specialist agents.
         """
         timestamp = datetime.now(timezone.utc).isoformat()
         core_degraded: List[str] = []
         warnings: List[str] = []
 
-        cyber_sigs = {"status": "active", "total_rules": 0}
-        tech_trends = {"status": "skipped", "trending_github_ai_repos": []}
-
-        # Squad Agent 3: Riyadi (Prediction & Microstructure Radar)
+        # Squad Agent 1: Riyadi (Prediction & Microstructure Radar)
         try:
             pred_arb = self.prediction_radar.scan_prediction_arbitrage("BTC")
             if pred_arb.get("status") in ("error", "upstream_unavailable"):
@@ -136,134 +126,41 @@ class RaisConductor:
             pred_arb = {"status": "error", "opportunities_analyzed": 0, "benchmark_spot_price": 0}
             warnings.append("riyadi_prediction_error")
 
-        # 1. Discovery & Opportunity Ranking (Kashif & OpportunityRanker)
-        test_opportunities = [
-            ProductOpportunity(
-                concept_id="PREDICTION_MARKET_ARBITRAGE",
-                title="Black-Scholes vs. Polymarket Prediction Probability Arbitrage Radar",
-                target_buyer="A2A_AGENT",
-                demand_intensity=9.9,
-                willingness_to_pay=9.8,
-                supply_saturation=1.2,
-                synthesis_complexity=1.8,
-                legal_risk_score=1.0,
-                suggested_unit_price_usd=0.03
-            ),
-            ProductOpportunity(
-                concept_id="TOKEN_CONTEXT_COMPRESSOR",
-                title="High-Entropy Semantic Token Context Compressor (90% Savings)",
-                target_buyer="A2A_AGENT",
-                demand_intensity=9.8,
-                willingness_to_pay=9.5,
-                supply_saturation=1.8,
-                synthesis_complexity=1.5,
-                legal_risk_score=1.0,
-                suggested_unit_price_usd=0.01
-            ),
-            ProductOpportunity(
-                concept_id="CROSS_EXCHANGE_ARBITRAGE",
-                title="Spot vs. Perp Basis Spread & Funding Rate APR Arbitrage Scanner",
-                target_buyer="A2A_AGENT",
-                demand_intensity=9.7,
-                willingness_to_pay=9.2,
-                supply_saturation=1.9,
-                synthesis_complexity=2.0,
-                legal_risk_score=1.0,
-                suggested_unit_price_usd=0.03
-            ),
-            ProductOpportunity(
-                concept_id="ORDERBOOK_SLIPPAGE_SIMULATOR",
-                title="Real-Time Order-Book Depth Slippage & Price Impact Simulator",
-                target_buyer="A2A_AGENT",
-                demand_intensity=9.6,
-                willingness_to_pay=9.0,
-                supply_saturation=1.7,
-                synthesis_complexity=1.8,
-                legal_risk_score=1.0,
-                suggested_unit_price_usd=0.02
-            ),
-            ProductOpportunity(
-                concept_id="SMART_MONEY_WHALE_RADAR",
-                title="Smart Money & Whale Block Flow Accumulation Radar",
-                target_buyer="A2A_AGENT",
-                demand_intensity=9.9,
-                willingness_to_pay=9.6,
-                supply_saturation=1.5,
-                synthesis_complexity=2.2,
-                legal_risk_score=1.0,
-                suggested_unit_price_usd=0.03
-            ),
-            ProductOpportunity(
-                concept_id="DEV_API_CHEATSHEET_VAULT",
-                title="Pre-Cleaned Developer API Reference & Schema Vault",
-                target_buyer="A2A_AGENT",
-                demand_intensity=9.8,
-                willingness_to_pay=9.4,
-                supply_saturation=1.2,
-                synthesis_complexity=1.6,
-                legal_risk_score=1.0,
-                suggested_unit_price_usd=0.01
-            ),
-            ProductOpportunity(
-                concept_id="DAILY_TECH_AI_TRENDS",
-                title="Daily AI & Developer Technology Intelligence Snapshot",
-                target_buyer="A2A_AGENT",
-                demand_intensity=9.7,
-                willingness_to_pay=9.3,
-                supply_saturation=1.4,
-                synthesis_complexity=1.8,
-                legal_risk_score=1.0,
-                suggested_unit_price_usd=0.01
-            ),
-            ProductOpportunity(
-                concept_id="A2A_QUANT_RADAR",
-                title="Live Crypto Order-Book Imbalance & Liquidation Radar",
-                target_buyer="A2A_AGENT",
-                demand_intensity=9.5,
-                willingness_to_pay=8.5,
-                supply_saturation=2.0,
-                synthesis_complexity=2.5,
-                legal_risk_score=1.0,
-                suggested_unit_price_usd=0.02
-            ),
-            ProductOpportunity(
-                concept_id="SMART_CONTRACT_HONEYPOT_RADAR",
-                title="Live Base EVM Smart Contract Honeypot & Reentrancy Radar",
-                target_buyer="A2A_AGENT",
-                demand_intensity=9.8,
-                willingness_to_pay=9.4,
-                supply_saturation=1.4,
-                synthesis_complexity=2.0,
-                legal_risk_score=1.0,
-                suggested_unit_price_usd=0.03
-            ),
-            ProductOpportunity(
-                concept_id="DEEP_AST_VULNERABILITY_AUDITOR",
-                title="Deep Python AST Security Vulnerability Auditor (Lead Magnet)",
-                target_buyer="A2A_AGENT",
-                demand_intensity=9.0,
-                willingness_to_pay=8.0,
-                supply_saturation=2.2,
-                synthesis_complexity=2.0,
-                legal_risk_score=1.0,
-                suggested_unit_price_usd=0.03
-            ),
-            ProductOpportunity(
-                concept_id="5Y_CRYPTO_LAKE",
-                title="5-Year High-Frequency Market Microstructure DuckDB Lake",
-                target_buyer="RESEARCHER",
-                demand_intensity=8.5,
-                willingness_to_pay=9.0,
-                supply_saturation=2.5,
-                synthesis_complexity=3.0,
-                legal_risk_score=1.0,
-                suggested_unit_price_usd=49.00
-            )
-        ]
-
+        # 1. Discovery & Empirical Opportunity Ranking from CANONICAL_TOOLS + DB Telemetry
         funnel_telemetry = self.researcher.query_funnel_telemetry(self.db_path)
+        dropoffs = funnel_telemetry.get("funnel_dropoffs_402_to_settled") or {}
+
+        candidate_opportunities: List[ProductOpportunity] = []
+        for tool_slug, spec in CANONICAL_TOOLS.items():
+            funnel_info = dropoffs.get(tool_slug) or dropoffs.get(spec["concept_id"]) or {}
+            settled = int(funnel_info.get("settled_count", 0) or 0)
+            challenged = int(funnel_info.get("challenged_402_count", 0) or 0)
+            free_trials = int(funnel_info.get("free_trial_count", 0) or 0)
+
+            if settled == 0 and challenged == 0 and free_trials == 0:
+                demand_intensity = 0.0
+                willingness_to_pay = 0.0
+            else:
+                demand_intensity = min(10.0, round(settled * 2.0 + challenged * 0.5 + free_trials * 0.25, 2))
+                willingness_to_pay = min(10.0, round(settled * 2.5 + (0.5 if challenged > 0 else 0.0), 2))
+
+            candidate_opportunities.append(
+                ProductOpportunity(
+                    concept_id=spec["concept_id"],
+                    tool_name=tool_slug,
+                    title=spec["title"],
+                    target_buyer=spec["target_buyer"],
+                    demand_intensity=demand_intensity,
+                    willingness_to_pay=willingness_to_pay,
+                    supply_saturation=1.0,
+                    synthesis_complexity=1.0,
+                    legal_risk_score=1.0,
+                    suggested_unit_price_usd=float(spec["price_usdc"]),
+                )
+            )
+
         ranked_opportunities = self.ranker.rank_opportunities(
-            test_opportunities,
+            candidate_opportunities,
             funnel_telemetry=funnel_telemetry,
         )
 
@@ -272,14 +169,18 @@ class RaisConductor:
         polar_catalog = self.polar_adapter.list_catalog()
         approved_catalog: List[Dict[str, Any]] = []
         pending_catalog: List[Dict[str, Any]] = []
+        amin_rejected_tools: List[str] = []
+
         for opp in ranked_opportunities:
-            rel_src = self.CONCEPT_SOURCE_MAP.get(opp["concept_id"])
+            tool_slug = opp.get("tool_name")
+            rel_src = CANONICAL_TOOLS.get(tool_slug, {}).get("source_file")
             abs_src = os.path.join(repo_root, rel_src) if rel_src else ""
             cleared, audit_result = self.auditor.audit_tool_source(
                 abs_src,
                 concept_id=opp["concept_id"],
             )
             if not cleared:
+                amin_rejected_tools.append(str(tool_slug or opp["concept_id"]))
                 continue
 
             fulfillment_ready, polar_sku, unready_reason = self._evaluate_fulfillment_readiness(
@@ -297,6 +198,8 @@ class RaisConductor:
                 opp["reason"] = unready_reason or "Fulfillment configuration pending"
                 pending_catalog.append(opp)
 
+        if amin_rejected_tools:
+            core_degraded.append("amin_compliance_rejected_tool")
         if not approved_catalog:
             core_degraded.append("amin_compliance_empty_catalog")
 
@@ -336,7 +239,6 @@ class RaisConductor:
                 metadata={
                     "active_catalog_count": len(approved_catalog),
                     "pending_catalog_count": len(pending_catalog),
-                    "total_threat_rules": int(cyber_sigs.get("total_rules", 0) or 0),
                 },
             )
             recent_milestones = self.ontology_memory.get_memory_timeline(limit=5)
@@ -351,19 +253,28 @@ class RaisConductor:
             ontology_status = {"status": "error"}
             core_degraded.append("souq_ontology_memory")
 
-        # Squad Agent 6: Munadi (Herald & AEO Distribution)
+        # Squad Agent 4: Munadi (Herald & AEO Distribution)
         try:
             herald_audit = self.herald.verify_public_discovery_endpoints()
         except Exception as exc:
             herald_audit = {"overall_status": "DEGRADED", "error": str(exc), "endpoints": []}
         if herald_audit.get("overall_status") != "ONLINE_AND_DISCOVERABLE":
             warnings.append("munadi_public_endpoints_degraded")
+            if broadcast_search:
+                core_degraded.append("munadi_public_endpoints_degraded")
 
         herald_index = self.herald.broadcast_to_indexnow() if broadcast_search else {"status": "SKIPPED_LOCAL_TEST"}
         if broadcast_search and herald_index.get("status") == "error":
             warnings.append("munadi_indexnow_error")
 
-        overall_status = "DEGRADED" if core_degraded else "OPERATIONAL_AND_REVENUE_READY"
+        verified_revenue_usd = self._query_verified_external_revenue_usd()
+        if core_degraded:
+            overall_status = "DEGRADED"
+        elif verified_revenue_usd > 0.0:
+            overall_status = "LIVE_EARNING"
+        else:
+            overall_status = "LIVE_ZERO_REVENUE"
+
         degraded_components = list(dict.fromkeys(core_degraded + warnings))
         polar_ready_count = sum(1 for info in polar_catalog.values() if info.get("ready"))
 
@@ -375,7 +286,6 @@ class RaisConductor:
             "top_tools": traffic_summary.get("top_tools", []),
         }
 
-        # Squad Agent 7: Marketplace Health & Auto-Pruning Sentinel (Ra'is)
         try:
             from agents.treasury.marketplace_registry import MarketplaceRegistry
             mkt_reg = MarketplaceRegistry(db_path=getattr(self, "db_path", "data/souq_treasury_lake.duckdb"))
@@ -388,35 +298,20 @@ class RaisConductor:
         return {
             "cycle_timestamp": timestamp,
             "status": overall_status,
+            "verified_revenue_usd": verified_revenue_usd,
             "degraded_components": degraded_components,
             "warnings": warnings,
             "team_lead": {
                 "name": "Ra'is (الرئيس)",
                 "role": "Supreme Autonomous Update Team Lead",
                 "total_specialist_agents": len(self.team_squad),
-                "squad": self.team_squad
-            },
-            "cybersecurity_intelligence": {
-                "sentinel": "Sayf",
-                "status": "DEGRADED" if "sayf_cyber_sentinel" in core_degraded else "ACTIVE_AND_REGULARLY_UPDATED",
-                "version": cyber_sigs.get("version", "2.0.0"),
-                "total_threat_rules": cyber_sigs.get("total_rules", 0),
-                "prompt_injection_rules": len(cyber_sigs.get("prompt_injection_rules", [])),
-                "honeypot_rules": len(cyber_sigs.get("honeypot_rules", [])),
-                "secret_leak_rules": len(cyber_sigs.get("secret_rules", []))
-            },
-            "tech_ai_trends": {
-                "radar": "Kashif",
-                "status": tech_trends.get("status", "success"),
-                "digest_date": tech_trends.get("digest_date"),
-                "data_source": tech_trends.get("data_source", "curated"),
-                "total_trending_topics": len(tech_trends.get("trending_github_ai_repos", []))
+                "squad": self.team_squad,
             },
             "prediction_arbitrage": {
                 "quant": "Riyadi",
                 "status": pred_arb.get("status", "success"),
                 "markets_analyzed": pred_arb.get("opportunities_analyzed", 0),
-                "benchmark_spot": pred_arb.get("benchmark_spot_price", 0)
+                "benchmark_spot": pred_arb.get("benchmark_spot_price", 0),
             },
             "active_catalog": approved_catalog,
             "pending_catalog": pending_catalog,
@@ -429,7 +324,7 @@ class RaisConductor:
             "ontology_memory": ontology_status,
             "herald_distribution": {
                 "endpoints_health": herald_audit.get("overall_status"),
-                "indexnow": herald_index
+                "indexnow": herald_index,
             },
             "marketplace_health": marketplace_health,
             "marketplace_kpis": marketplace_kpis,
@@ -440,12 +335,11 @@ class RaisConductor:
                     if polar_ready_count > 0
                     else "PENDING_SKU_CONFIGURATION (Polar.sh Merchant of Record)"
                 ),
-                "rail_c_prepaid_api_key": "ACTIVE (X-API-Key DuckDB Credit Ledger)"
-            }
+                "rail_c_prepaid_api_key": "ACTIVE (X-API-Key DuckDB Credit Ledger)",
+            },
         }
 
 
 # Autonomous Team Lead Aliases
 AutonomousUpdateTeamLead = RaisConductor
 UpdateTeamLead = RaisConductor
-

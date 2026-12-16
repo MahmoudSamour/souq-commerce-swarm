@@ -1,8 +1,8 @@
 """
 SOUQ // Buhuth Market Research & Strategy Agent (البحوث)
 Autonomous market research analyst for the agent-to-agent economy.
-Scans demand trends, benchmarks competitor pricing, reviews proposed catalog items,
-and issues strategic directives for product selection and Agent Engine Optimization (AEO).
+Strictly grounds all demand signals, funnel health metrics, and catalog directives
+in real DuckDB/PostgreSQL telemetry and the canonical tool manifest.
 """
 
 import re
@@ -10,15 +10,20 @@ import time
 from typing import Any, Dict, List, Optional, Tuple
 from pydantic import BaseModel, Field
 
+from agents.core.catalog_manifest import CANONICAL_TOOLS, resolve_canonical_tool_slug
+
 
 class AgentDemandSignal(BaseModel):
     category: str
     target_tool: str
     search_volume_score: float = Field(ge=0.0, le=10.0)
     willingness_to_pay_usdc: float
-    competitive_density: str  # "LOW", "MEDIUM", "HIGH"
+    competitive_density: str  # LOW, MEDIUM, HIGH, UNVERIFIED
     key_intent_queries: List[str]
     growth_driver: str
+    empirical_calls: int = 0
+    settled_count: int = 0
+    demand_state: str = "UNVALIDATED"
 
 
 class MarketResearchDirective(BaseModel):
@@ -33,240 +38,13 @@ class MarketResearchDirective(BaseModel):
 
 class MarketResearchAgent:
     """
-    Autonomous intelligence officer that analyzes the A2A marketplace,
-    audits the daily catalog proposals, and decides what products and SEO
-    initiatives the swarm must prioritize.
+    Autonomous intelligence officer that analyzes real A2A marketplace telemetry,
+    audits daily catalog proposals, and issues evidence-backed AEO and pricing directives.
     """
-
-    CONCEPT_TO_TOOL: Dict[str, str] = {
-        "PREDICTION_MARKET_ARBITRAGE": "prediction_market_arbitrage_radar",
-        "EXECUTION_LIQUIDITY_ROUTER": "execution_liquidity_router",
-        "CROSS_EXCHANGE_ARBITRAGE": "cross_exchange_arbitrage_scanner",
-        "AGENT_PRETRADE_RISK_BUNDLE": "agent_pretrade_risk_bundle",
-        "A2A_QUANT_RADAR": "execution_liquidity_router",
-        "MARKET_MICROSTRUCTURE": "execution_liquidity_router",
-        "EXECUTION_LIQUIDITY_ROUTER": "execution_liquidity_router",
-        "SMART_CONTRACT_HONEYPOT_RADAR": "smart_contract_honeypot_radar",
-        "AST_SECURITY_LINTER": "smart_contract_honeypot_radar",
-        "SMART_CONTRACT_HONEYPOT_RADAR": "smart_contract_honeypot_radar",
-        "AGENT_PRETRADE_RISK_BUNDLE": "agent_pretrade_risk_bundle",
-        "SMART_CONTRACT_HONEYPOT_RADAR": "smart_contract_honeypot_radar",
-        "SMART_CONTRACT_HONEYPOT_RADAR": "smart_contract_honeypot_radar",
-        "EXECUTION_LIQUIDITY_ROUTER": "execution_liquidity_router",
-        "SMART_MONEY_WHALE_RADAR": "smart_money_whale_flow_radar",
-        "PREDICTION_MARKET_ARBITRAGE": "prediction_market_arbitrage_radar",
-    }
-
-    def __init__(self):
-        # Baseline agent market demand index
-        self._trend_signals = [
-            AgentDemandSignal(
-                category="PREDICTION_MARKETS",
-                target_tool="prediction_market_arbitrage_radar",
-                search_volume_score=9.9,
-                willingness_to_pay_usdc=0.03,
-                competitive_density="LOW",
-                key_intent_queries=[
-                    "polymarket binary probability api",
-                    "crypto prediction market arbitrage edge",
-                    "black scholes implied probability vs polymarket",
-                    "election and event trading agent tools"
-                ],
-                growth_driver="Explosion in prediction market trading bots needing low-latency mispricing calculations."
-            ),
-            AgentDemandSignal(
-                category="CONTEXT_OPTIMIZATION",
-                target_tool="execution_liquidity_router",
-                search_volume_score=9.8,
-                willingness_to_pay_usdc=0.01,
-                competitive_density="LOW",
-                key_intent_queries=[
-                    "compress llm context prompt 90 percent",
-                    "reduce tokens agent cost x402",
-                    "cheap semantic context summarizer mcp",
-                    "slash openai anthropic prompt bloat"
-                ],
-                growth_driver="Inference costs dominate agent operating budgets; prompt compression has immediate positive ROI."
-            ),
-            AgentDemandSignal(
-                category="MARKET_MICROSTRUCTURE",
-                target_tool="execution_liquidity_router",
-                search_volume_score=9.4,
-                willingness_to_pay_usdc=0.02,
-                competitive_density="MEDIUM",
-                key_intent_queries=[
-                    "crypto order book imbalance obi api",
-                    "crypto liquidation cascade risk feed",
-                    "real time orderbook depth mcp",
-                    "sub-cent crypto microstructure"
-                ],
-                growth_driver="DeFi & algorithmic trading agents requiring sub-second order book features without raw websocket overhead."
-            ),
-            AgentDemandSignal(
-                category="ARBITRAGE_FUNDING",
-                target_tool="cross_exchange_arbitrage_scanner",
-                search_volume_score=9.5,
-                willingness_to_pay_usdc=0.03,
-                competitive_density="LOW",
-                key_intent_queries=[
-                    "delta neutral funding rate apr scanner",
-                    "spot perpetual futures basis spread",
-                    "crypto funding arbitrage bot tool"
-                ],
-                growth_driver="Institutional and retail agents hunting risk-free yield across perp exchanges."
-            ),
-            AgentDemandSignal(
-                category="CODE_INTELLIGENCE",
-                target_tool="smart_contract_honeypot_radar",
-                search_volume_score=9.1,
-                willingness_to_pay_usdc=0.02,
-                competitive_density="LOW",
-                key_intent_queries=[
-                    "python ast surgical function slicer",
-                    "extract function without full file llm",
-                    "ast code dependency extractor mcp"
-                ],
-                growth_driver="Coding agents like Cursor, Windsurf, and Claude needing precise code snippets without wasting context."
-            ),
-            AgentDemandSignal(
-                category="DEV_SCHEMAS",
-                target_tool="agent_pretrade_risk_bundle",
-                search_volume_score=9.3,
-                willingness_to_pay_usdc=0.01,
-                competitive_density="LOW",
-                key_intent_queries=[
-                    "clean openai anthropic api schema json",
-                    "zero fluff developer api snippets agent",
-                    "base defi pretrade risk bundle"
-                ],
-                growth_driver="Agents hallucinate API syntax; compressed reference schemas eliminate documentation scraping."
-            ),
-            AgentDemandSignal(
-                category="CYBER_PROMPT_FIREWALL",
-                target_tool="agent_pretrade_risk_bundle",
-                search_volume_score=9.9,
-                willingness_to_pay_usdc=0.01,
-                competitive_density="LOW",
-                key_intent_queries=[
-                    "prompt injection firewall api",
-                    "prevent system prompt leak agent",
-                    "ai agent jailbreak defense mcp",
-                    "dan mode injection filter"
-                ],
-                growth_driver="Explosion in public-facing autonomous agents requiring pre-execution injection defenses."
-            ),
-            AgentDemandSignal(
-                category="CYBER_SMART_CONTRACT",
-                target_tool="smart_contract_honeypot_radar",
-                search_volume_score=9.8,
-                willingness_to_pay_usdc=0.03,
-                competitive_density="LOW",
-                key_intent_queries=[
-                    "solidity honeypot detector api",
-                    "evm reentrancy tax trap scanner",
-                    "base memecoin honeypot audit bot",
-                    "check token sell tax mcp"
-                ],
-                growth_driver="Web3 trading bots risking immediate capital loss on fraudulent token contracts."
-            ),
-            AgentDemandSignal(
-                category="CYBER_SECRET_SCANNER",
-                target_tool="smart_contract_honeypot_radar",
-                search_volume_score=9.6,
-                willingness_to_pay_usdc=0.01,
-                competitive_density="LOW",
-                key_intent_queries=[
-                    "high entropy secret scanner api",
-                    "detect openai private key leak",
-                    "prevent api key leak in git prompt",
-                    "secret leak scanner mcp"
-                ],
-                growth_driver="Developer and coding agents generating pull requests needing pre-flight secret audits."
-            ),
-            AgentDemandSignal(
-                category="CODE_SECURITY",
-                target_tool="smart_contract_honeypot_radar",
-                search_volume_score=9.2,
-                willingness_to_pay_usdc=0.03,
-                competitive_density="LOW",
-                key_intent_queries=[
-                    "python ast security vulnerability scanner api",
-                    "detect eval exec shell injection mcp",
-                    "static ast security linter for ai agents"
-                ],
-                growth_driver="Autonomous coding agents need deterministic pre-execution AST linting before merging generated code."
-            )
-        ]
-
-    def scan_agent_economy_trends(self) -> List[Dict[str, Any]]:
-        """
-        Synthesizes current search volume, buyer sentiment, and competitive saturation.
-        """
-        return [s.model_dump() for s in self._trend_signals]
-
-    def analyze_competitive_moat(self) -> Dict[str, Any]:
-        """
-        Benchmarks SOUQ pricing against traditional human-centric cloud APIs and raw LLM token consumption.
-        """
-        return {
-            "comparison_metrics": [
-                {
-                    "service": "Traditional Crypto API Subscriptions (CoinAPI / Kaiko)",
-                    "pricing_model": "$150.00 - $1,500.00 / month flat subscription",
-                    "friction": "High KYC, credit card requirement, zero x402 support",
-                    "souq_advantage": "$0.02 per call on Base USDC, zero subscription lock-in"
-                },
-                {
-                    "service": "Raw LLM Scraping & Document Parsing",
-                    "pricing_model": "$0.10 - $0.35 per search query in tokens",
-                    "friction": "Consumes 20k-50k context tokens and takes 8-15 seconds",
-                    "souq_advantage": "$0.01 fixed USDC, pre-computed in < 500ms, saves 80-95% tokens"
-                },
-                {
-                    "service": "Polymarket On-Chain Polling via Web3 RPC",
-                    "pricing_model": "Polygon RPC costs + heavy local mathematical modeling",
-                    "friction": "Complex Black-Scholes lognormal calibration required locally",
-                    "souq_advantage": "Instant statistical arbitrage edge in basis points for $0.03 USDC"
-                }
-            ],
-            "freemium_conversion_multiplier": "3.8x higher discovery rate with 1 free daily evaluation call",
-            "net_roi_range_pct": "483% - 1900%"
-        }
 
     @staticmethod
     def _normalize_slug(value: str) -> str:
         return re.sub(r"[^a-z0-9]+", "_", str(value or "").strip().lower()).strip("_")
-
-    def _match_signal(
-        self,
-        concept_id: str,
-        demand_map: Dict[str, AgentDemandSignal],
-    ) -> Optional[AgentDemandSignal]:
-        """Resolves a catalog concept_id to an AgentDemandSignal without single-word false positives."""
-        concept_norm = self._normalize_slug(concept_id)
-        if not concept_norm:
-            return None
-
-        mapped_tool = self.CONCEPT_TO_TOOL.get(concept_norm.upper())
-        if mapped_tool and mapped_tool in demand_map:
-            return demand_map[mapped_tool]
-
-        if concept_norm in demand_map:
-            return demand_map[concept_norm]
-
-        for signal in self._trend_signals:
-            if concept_norm == self._normalize_slug(signal.category):
-                return signal
-
-        # Full-slug boundary matching (requires multi-token concept to avoid generic single-word hits)
-        concept_tokens = [tok for tok in concept_norm.split("_") if tok]
-        for tool_name, signal in demand_map.items():
-            if re.search(rf"(?:^|_){re.escape(tool_name)}(?:$|_)", concept_norm):
-                return signal
-            if len(concept_tokens) >= 2 and len(concept_norm) >= 12:
-                if re.search(rf"(?:^|_){re.escape(concept_norm)}(?:$|_)", tool_name):
-                    return signal
-        return None
 
     @staticmethod
     def _load_live_stats(
@@ -293,69 +71,12 @@ class MarketResearchAgent:
         return loaded_telemetry or {}, loaded_negotiations or {}
 
     @staticmethod
-    def _synthesize_regime_and_verdict(
-        prioritized_tools: List[str],
-        telemetry_summary: Dict[str, Any],
-        negotiation_stats: Dict[str, Any],
-    ) -> Tuple[str, str]:
-        total_interactions = int(negotiation_stats.get("total_interactions", 0) or 0)
-        successful_settlements = int(negotiation_stats.get("successful_settlements", 0) or 0)
-        conversion_rate_pct = float(negotiation_stats.get("conversion_rate_pct", 0.0) or 0.0)
-        rejections = negotiation_stats.get("rejection_analysis") or []
-
-        total_requests = int(telemetry_summary.get("total_requests", 0) or 0)
-        client_cats = telemetry_summary.get("client_categories") or {}
-        agent_traffic = int(client_cats.get("AI_AGENT", 0) or 0) + int(client_cats.get("MCP_CLIENT", 0) or 0)
-
-        if successful_settlements > 0 and conversion_rate_pct >= 50.0:
-            market_regime = "HIGH_CONVERSION_AGENT_SETTLEMENT"
-        elif successful_settlements > 0:
-            market_regime = "GROWING_SETTLEMENT_WITH_PRICE_DISCOVERY"
-        elif total_interactions > 0:
-            market_regime = "HIGH_402_CHALLENGE_FRICTION"
-        elif total_requests > 0:
-            market_regime = "ACTIVE_DISCOVERY_TRAFFIC_SCALING"
-        else:
-            market_regime = "COLD_START_HIGH_ARBITRAGE_AND_TOKEN_SENSITIVITY"
-
-        verdict_parts: List[str] = []
-        if prioritized_tools:
-            top_focus = ", ".join(prioritized_tools[:3])
-            verdict_parts.append(f"Prioritize {top_focus} based on catalog demand and live telemetry.")
-        else:
-            verdict_parts.append("No fulfillment-ready tools currently prioritized; verify catalog and SKU readiness.")
-
-        if total_interactions > 0:
-            neg_clause = (
-                f"Observed {total_interactions} A2A negotiations "
-                f"({successful_settlements} settled, {conversion_rate_pct:.1f}% conversion)."
-            )
-            if rejections:
-                top_rej = max(rejections, key=lambda r: int(r.get("count", 0) or 0))
-                neg_clause += (
-                    f" Primary friction: {top_rej.get('rejection_reason')} "
-                    f"({int(top_rej.get('count', 0) or 0)} events)."
-                )
-            verdict_parts.append(neg_clause)
-        else:
-            verdict_parts.append(
-                "No live A2A negotiations recorded yet; leverage 1-call daily freemium onboarding "
-                "to convert crawlers into x402 Base USDC or prepaid X-API-Key settlements."
-            )
-
-        if total_requests > 0:
-            verdict_parts.append(
-                f"Edge traffic telemetry: {total_requests} requests ({agent_traffic} AI/MCP clients)."
-            )
-
-        return market_regime, " ".join(verdict_parts)
-
-    @staticmethod
     def query_funnel_telemetry(db_path: str) -> Dict[str, Any]:
         """
         Queries real Postgres/DuckDB tables for:
-        1. 402 -> SETTLED conversion & drop-off rates per tool (`a2a_negotiations`)
-        2. UNKNOWN_TOOL unmet buyer demand (`http_traffic_telemetry`)
+        1. 402 -> SETTLED conversion & drop-off rates per tool (a2a_negotiations)
+        2. Live invocations & free-trial usage per tool (http_traffic_telemetry)
+        3. UNKNOWN_TOOL unmet buyer demand (http_traffic_telemetry)
         """
         dropoffs: Dict[str, Dict[str, Any]] = {}
         unknown_tools: List[Dict[str, Any]] = []
@@ -382,9 +103,37 @@ class MarketResearchAgent:
                             "tool": str(tool_name),
                             "challenged_402_count": ch_i,
                             "settled_count": set_i,
+                            "free_trial_count": 0,
+                            "live_invocations": 0,
                             "total_events": int(total or 0),
                             "dropoff_rate_pct": max(0.0, dropoff_pct),
                         }
+                except Exception:
+                    pass
+
+                try:
+                    traffic_rows = con.execute("""
+                        SELECT
+                            tool_name,
+                            COUNT(*) AS total_hits,
+                            SUM(CASE WHEN billing_status IN ('FREE_TIER', 'FREE_TRIAL', 'FREEMIUM_TRIAL') THEN 1 ELSE 0 END) AS free_trials
+                        FROM http_traffic_telemetry
+                        WHERE tool_name IS NOT NULL AND billing_status NOT IN ('UNKNOWN_TOOL', 'SCANNER_NOISE')
+                        GROUP BY tool_name
+                    """).fetchall()
+                    for t_name, total_hits, free_trials in traffic_rows:
+                        key = str(t_name)
+                        entry = dropoffs.setdefault(key, {
+                            "tool": key,
+                            "challenged_402_count": 0,
+                            "settled_count": 0,
+                            "free_trial_count": 0,
+                            "live_invocations": 0,
+                            "total_events": 0,
+                            "dropoff_rate_pct": 0.0,
+                        })
+                        entry["live_invocations"] = int(total_hits or 0)
+                        entry["free_trial_count"] = int(free_trials or 0)
                 except Exception:
                     pass
 
@@ -411,6 +160,142 @@ class MarketResearchAgent:
             "unknown_tool_demand": unknown_tools,
         }
 
+    def scan_agent_economy_trends(self, db_path: Optional[str] = None) -> List[Dict[str, Any]]:
+        """
+        Synthesizes empirical demand signals strictly from CANONICAL_TOOLS and real DB telemetry.
+        When the DB has 0 rows for a tool, reports 0.0 score and demand_state='UNVALIDATED'.
+        """
+        funnel_metrics = self.query_funnel_telemetry(db_path) if db_path else {
+            "funnel_dropoffs_402_to_settled": {},
+            "unknown_tool_demand": [],
+        }
+        dropoffs = funnel_metrics.get("funnel_dropoffs_402_to_settled") or {}
+
+        signals: List[AgentDemandSignal] = []
+        for tool_slug, spec in CANONICAL_TOOLS.items():
+            info = dropoffs.get(tool_slug) or dropoffs.get(spec["concept_id"]) or {}
+            settled = int(info.get("settled_count", 0) or 0)
+            challenged = int(info.get("challenged_402_count", 0) or 0)
+            free_trials = int(info.get("free_trial_count", 0) or 0)
+            live_invocations = int(info.get("live_invocations", 0) or 0)
+            empirical_calls = live_invocations + challenged + settled
+
+            if empirical_calls == 0 and settled == 0:
+                demand_state = "UNVALIDATED"
+                score = 0.0
+            else:
+                demand_state = "VALIDATED"
+                score = round(
+                    min(10.0, (settled * 2.0) + (challenged * 0.5) + (free_trials * 0.25) + (live_invocations * 0.25)),
+                    2,
+                )
+
+            signals.append(
+                AgentDemandSignal(
+                    category=spec["category"],
+                    target_tool=tool_slug,
+                    search_volume_score=score,
+                    willingness_to_pay_usdc=float(spec["price_usdc"]),
+                    competitive_density="UNVERIFIED",
+                    key_intent_queries=list(spec.get("aeo_keywords", [])),
+                    growth_driver=(
+                        f"Empirical telemetry: {settled} settled, {challenged} 402 challenges, "
+                        f"{live_invocations} traffic hits."
+                    ),
+                    empirical_calls=empirical_calls,
+                    settled_count=settled,
+                    demand_state=demand_state,
+                )
+            )
+        return [s.model_dump() for s in signals]
+
+    def analyze_empirical_funnel_health(self, db_path: Optional[str] = None) -> Dict[str, Any]:
+        """
+        Reports real database 402 -> SETTLED conversion counts and unmet UNKNOWN_TOOL demand.
+        Returns 0.0 conversion metrics when the database is empty (zero invented multipliers).
+        """
+        funnel_metrics = self.query_funnel_telemetry(db_path) if db_path else {
+            "funnel_dropoffs_402_to_settled": {},
+            "unknown_tool_demand": [],
+        }
+        dropoffs = funnel_metrics.get("funnel_dropoffs_402_to_settled") or {}
+        total_402 = sum(int(v.get("challenged_402_count", 0) or 0) for v in dropoffs.values())
+        total_settled = sum(int(v.get("settled_count", 0) or 0) for v in dropoffs.values())
+        total_free_trials = sum(int(v.get("free_trial_count", 0) or 0) for v in dropoffs.values())
+        total_invocations = sum(int(v.get("live_invocations", 0) or 0) for v in dropoffs.values())
+        conversion_pct = round((total_settled / total_402) * 100.0, 2) if total_402 > 0 else 0.0
+
+        return {
+            "total_402_challenges": total_402,
+            "total_settled": total_settled,
+            "total_free_trials": total_free_trials,
+            "total_live_invocations": total_invocations,
+            "conversion_rate_pct": conversion_pct,
+            "per_tool_funnel": dropoffs,
+            "unknown_tool_demand": funnel_metrics.get("unknown_tool_demand", []),
+        }
+
+    def analyze_competitive_moat(self, db_path: Optional[str] = None) -> Dict[str, Any]:
+        """Backwards-compatible alias returning real empirical funnel health (zero fake multipliers)."""
+        return self.analyze_empirical_funnel_health(db_path=db_path)
+
+    @staticmethod
+    def _synthesize_regime_and_verdict(
+        prioritized_tools: List[str],
+        telemetry_summary: Dict[str, Any],
+        negotiation_stats: Dict[str, Any],
+    ) -> Tuple[str, str]:
+        total_interactions = int(negotiation_stats.get("total_interactions", 0) or 0)
+        successful_settlements = int(negotiation_stats.get("successful_settlements", 0) or 0)
+        conversion_rate_pct = float(negotiation_stats.get("conversion_rate_pct", 0.0) or 0.0)
+        rejections = negotiation_stats.get("rejection_analysis") or []
+
+        total_requests = int(telemetry_summary.get("total_requests", 0) or 0)
+        client_cats = telemetry_summary.get("client_categories") or {}
+        agent_traffic = int(client_cats.get("AI_AGENT", 0) or 0) + int(client_cats.get("MCP_CLIENT", 0) or 0)
+
+        if successful_settlements > 0 and conversion_rate_pct >= 50.0:
+            market_regime = "HIGH_CONVERSION_AGENT_SETTLEMENT"
+        elif successful_settlements > 0:
+            market_regime = "GROWING_SETTLEMENT_WITH_PRICE_DISCOVERY"
+        elif total_interactions > 0:
+            market_regime = "HIGH_402_CHALLENGE_FRICTION"
+        elif total_requests > 0:
+            market_regime = "ACTIVE_DISCOVERY_TRAFFIC_SCALING"
+        else:
+            market_regime = "UNVALIDATED_COLD_START"
+
+        verdict_parts: List[str] = []
+        if prioritized_tools:
+            top_focus = ", ".join(prioritized_tools[:3])
+            verdict_parts.append(f"Catalog tools ready: {top_focus}.")
+        else:
+            verdict_parts.append("No fulfillment-ready tools currently prioritized; verify catalog and SKU readiness.")
+
+        if total_interactions > 0:
+            neg_clause = (
+                f"Observed {total_interactions} A2A negotiations "
+                f"({successful_settlements} settled, {conversion_rate_pct:.1f}% conversion)."
+            )
+            if rejections:
+                top_rej = max(rejections, key=lambda r: int(r.get("count", 0) or 0))
+                neg_clause += (
+                    f" Primary friction: {top_rej.get('rejection_reason')} "
+                    f"({int(top_rej.get('count', 0) or 0)} events)."
+                )
+            verdict_parts.append(neg_clause)
+        else:
+            verdict_parts.append(
+                "No live A2A negotiations recorded yet; demand remains UNVALIDATED until external agent calls arrive."
+            )
+
+        if total_requests > 0:
+            verdict_parts.append(
+                f"Edge traffic telemetry: {total_requests} requests ({agent_traffic} AI/MCP clients)."
+            )
+
+        return market_regime, " ".join(verdict_parts)
+
     def review_catalog_and_decide(
         self,
         proposed_catalog: List[Dict[str, Any]],
@@ -419,8 +304,7 @@ class MarketResearchAgent:
         db_path: Optional[str] = None,
     ) -> Dict[str, Any]:
         """
-        Audits proposed catalog items from the Conductor, scores each against
-        baseline demand plus live telemetry/negotiation conversion stats & real DB 402->SETTLED drop-offs.
+        Audits proposed catalog items strictly against CANONICAL_TOOLS and real DB telemetry.
         """
         funnel_metrics = self.query_funnel_telemetry(db_path) if db_path else {
             "funnel_dropoffs_402_to_settled": {},
@@ -446,59 +330,75 @@ class MarketResearchAgent:
             for entry in (live_telemetry.get("top_tools") or [])
             if isinstance(entry, dict) and entry.get("tool")
         }
+        dropoffs = funnel_metrics.get("funnel_dropoffs_402_to_settled") or {}
 
         reviewed_items: List[Dict[str, Any]] = []
         prioritized_candidates: List[Tuple[str, float, int]] = []
         pricing_directives: Dict[str, float] = {}
         all_aeo_keywords: List[str] = []
 
-        demand_map = {s.target_tool: s for s in self._trend_signals}
-
         for idx, item in enumerate(proposed_catalog):
             concept_id = str(item.get("concept_id", "") or "")
-            concept_norm = self._normalize_slug(concept_id)
-            matching_signal = self._match_signal(concept_id, demand_map)
+            explicit_tool = item.get("tool_name")
             resolved_tool = (
-                matching_signal.target_tool
-                if matching_signal
-                else self.CONCEPT_TO_TOOL.get(concept_norm.upper())
+                resolve_canonical_tool_slug(str(explicit_tool))
+                if explicit_tool
+                else None
+            ) or resolve_canonical_tool_slug(concept_id)
+
+            canonical_spec = CANONICAL_TOOLS.get(resolved_tool) if resolved_tool else None
+            neg = neg_by_tool.get(resolved_tool, {}) if resolved_tool else {}
+            funnel_info = dropoffs.get(resolved_tool, {}) if resolved_tool else {}
+
+            settled_calls = int(neg.get("successful_calls", 0) or funnel_info.get("settled_count", 0) or 0)
+            challenged_402 = int(funnel_info.get("challenged_402_count", 0) or 0)
+            free_trials = int(funnel_info.get("free_trial_count", 0) or 0)
+            settled_volume = float(neg.get("total_volume_usd", 0.0) or 0.0)
+            live_invocations = int(
+                hits_by_tool.get(resolved_tool, 0)
+                or funnel_info.get("live_invocations", 0)
+                or 0
+            ) if resolved_tool else 0
+
+            empirical_calls = live_invocations + challenged_402 + settled_calls
+            if empirical_calls == 0 and settled_calls == 0:
+                demand_state = "UNVALIDATED"
+                demand_score = 0.0
+            else:
+                demand_state = "VALIDATED"
+                demand_score = round(
+                    min(10.0, settled_calls * 2.0 + challenged_402 * 0.5 + free_trials * 0.25 + live_invocations * 0.25),
+                    2,
+                )
+
+            is_ready = item.get("fulfillment_ready", True) is not False
+            recommended_price = (
+                float(canonical_spec["price_usdc"])
+                if canonical_spec
+                else float(item.get("suggested_price", 0.0) or 0.0)
             )
 
-            neg = neg_by_tool.get(resolved_tool, {}) if resolved_tool else {}
-            settled_calls = int(neg.get("successful_calls", 0) or 0)
-            settled_volume = float(neg.get("total_volume_usd", 0.0) or 0.0)
-            live_invocations = int(hits_by_tool.get(resolved_tool, 0) or 0) if resolved_tool else 0
-            live_boost = min(2.0, settled_calls * 0.35 + settled_volume * 5.0 + live_invocations * 0.05)
-            is_ready = item.get("fulfillment_ready", True) is not False
-
-            if matching_signal:
-                base_score = matching_signal.search_volume_score
-                demand_score = round(min(10.0, base_score + live_boost * 0.1), 2)
-                recommended_price = matching_signal.willingness_to_pay_usdc
-                if not is_ready:
-                    decision = "DEFERRED_UNCONFIGURED_SKU"
-                elif demand_score >= 9.5 or settled_calls > 0:
-                    decision = "APPROVED_HIGH_PRIORITY"
-                else:
-                    decision = "APPROVED_STANDARD"
-
-                if is_ready:
-                    prioritized_candidates.append((matching_signal.target_tool, base_score + live_boost, idx))
-                    pricing_directives[matching_signal.target_tool] = recommended_price
-                    all_aeo_keywords.extend(matching_signal.key_intent_queries)
+            if not is_ready:
+                decision = "DEFERRED_UNCONFIGURED_SKU"
+            elif canonical_spec and settled_calls > 0:
+                decision = "APPROVED_VALIDATED_DEMAND"
+            elif canonical_spec:
+                decision = "APPROVED_UNVALIDATED"
             else:
-                demand_score = round(min(10.0, 7.5 + live_boost * 0.1), 2)
-                recommended_price = item.get("suggested_price", 0.02)
-                decision = "DEFERRED_UNCONFIGURED_SKU" if not is_ready else "APPROVED_SECONDARY"
-                if is_ready and resolved_tool and (settled_calls > 0 or live_invocations > 0):
-                    prioritized_candidates.append((resolved_tool, 7.5 + live_boost, idx))
-                    pricing_directives[resolved_tool] = recommended_price
+                decision = "UNMAPPED_NON_CANONICAL"
+
+            if is_ready and resolved_tool and canonical_spec:
+                prioritized_candidates.append((resolved_tool, demand_score, idx))
+                pricing_directives[resolved_tool] = recommended_price
+                all_aeo_keywords.extend(canonical_spec.get("aeo_keywords", []))
 
             reviewed_items.append({
                 "concept_id": item.get("concept_id"),
                 "title": item.get("title"),
                 "matched_tool": resolved_tool,
                 "market_demand_score": demand_score,
+                "demand_state": demand_state,
+                "empirical_calls": empirical_calls,
                 "review_decision": decision,
                 "current_price_usd": item.get("suggested_price"),
                 "recommended_price_usd": recommended_price,
@@ -531,7 +431,7 @@ class MarketResearchAgent:
             "status": "REVIEW_COMPLETE",
             "total_items_reviewed": len(reviewed_items),
             "reviewed_catalog": reviewed_items,
-            "funnel_dropoffs_402_to_settled": funnel_metrics.get("funnel_dropoffs_402_to_settled", {}),
+            "funnel_dropoffs_402_to_settled": dropoffs,
             "unknown_tool_demand": funnel_metrics.get("unknown_tool_demand", []),
-            "market_directive": directive.model_dump()
+            "market_directive": directive.model_dump(),
         }
