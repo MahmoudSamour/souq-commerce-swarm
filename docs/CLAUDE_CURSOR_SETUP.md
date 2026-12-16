@@ -1,6 +1,6 @@
 # Connect SOUQ to Claude Desktop, Cursor, Windsurf & AI Agents (`v0.4.0`)
 
-SOUQ exposes **15 paid micro-services** (`$0.01 – $0.03 USDC` / call) plus **`souq_account_status`** (free discovery & balance inspection) alongside REST APIs (`/api/catalog`, `/api/products`, `/api/credits/*`, `/api/checkout/*`, `/api/tools/call`).
+SOUQ exposes **6 paid micro-services** (`$0.01 – $0.03 USDC` / call) plus **`souq_account_status`** (free discovery & balance inspection) alongside REST APIs (`/api/catalog`, `/api/products`, `/api/credits/*`, `/api/checkout/*`, `/api/tools/call`).
 
 Live Edge Endpoint:
 `https://api.souqswarm.tech`
@@ -89,7 +89,7 @@ Verified `python -m souq_mcp` CLI subcommands (`clients/python/souq_mcp/cli.py`)
 By default, every client IP receives **1 free trial call every 24 hours**. For continuous production runs:
 
 ### A. 1-Click Base USDC Wallet Pay or Manual Tx Mint (`/#topup`)
-1. Open `https://api.souqswarm.tech/#topup`.
+1. Open `https://souqswarm.tech/#topup`.
 2. Connect an EVM wallet (`window.ethereum` — switches to Base Mainnet `chainId: 0x2105` / `8453`) and pay `$0.50+` USDC (`0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913`) to merchant wallet `0x71C8F7E4E98a9667793d5B52b71C8A36e65F79bF`, **or** call `POST /api/credits/topup` with `{"tx_hash": "0x..."}`.
 3. Copy your minted `souq_live_...` API key and export `SOUQ_API_KEY` (zero per-call gas).
 
@@ -116,7 +116,7 @@ Send a Base L2 USDC transfer for the exact tool price to `0x71C8F7E4E98a9667793d
 
 - `GET /api/catalog` — Tool economics, recipient wallet, Polar summary
 - `GET /api/products` — Polar SKUs + `ready` booleans + USDC wallet
-- `POST /api/tools/call` — Execute any of the 15 paid tools
+- `POST /api/tools/call` — Execute any of the 6 paid tools
 - `POST /api/credits/topup` / `GET /api/credits/balance` — Credit minting & balance
 - `POST /api/checkout/create` / `GET /api/checkout/claim` — Polar checkout & one-time claim
 - `GET /api/cyber/threat-intel` — Live Cyber Threat Sentinel rule counts

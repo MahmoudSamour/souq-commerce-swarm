@@ -39,23 +39,34 @@ def build_default_tool_payload(tool_name: str) -> Dict[str, Any]:
     samples: Dict[str, Dict[str, Any]] = {
         "execution_liquidity_router": {
             "tool": "execution_liquidity_router",
-            "raw_content": (
-                "LOG 2026-11-15T10:00:01Z INFO worker-1 request started\n"
-                "LOG 2026-11-15T10:00:02Z DEBUG worker-1 session verified\n"
-                "LOG 2026-11-15T10:00:03Z INFO worker-1 settled 200 OK\n"
-            ),
-            "mode": "auto",
-            "max_compression": True,
+            "symbol": "BTC/USDT",
+            "side": "BUY",
+            "trade_size_usd": 10000.0,
         },
         "smart_contract_honeypot_radar": {
             "tool": "smart_contract_honeypot_radar",
-            "text": "Explain ERC-20 token transfers cleanly.",
-            "strict_mode": False,
+            "source_code": "contract Safe { mapping(address => uint256) bal; function transfer(address to, uint256 amt) public { bal[msg.sender] -= amt; bal[to] += amt; } }",
+            "token_symbol": "SAFE",
         },
         "prediction_market_arbitrage_radar": {
             "tool": "prediction_market_arbitrage_radar",
             "asset": "BTC",
             "limit": 3,
+        },
+        "cross_exchange_arbitrage_scanner": {
+            "tool": "cross_exchange_arbitrage_scanner",
+            "symbol": "BTC/USDT",
+        },
+        "smart_money_whale_flow_radar": {
+            "tool": "smart_money_whale_flow_radar",
+            "symbol": "BTC/USDT",
+            "block_threshold_usd": 50000.0,
+        },
+        "agent_pretrade_risk_bundle": {
+            "tool": "agent_pretrade_risk_bundle",
+            "symbol": "BTC/USDT",
+            "order_size_usd": 10000.0,
+            "side": "BUY",
         },
     }
     return dict(samples.get(tool_name, {"tool": tool_name}))
@@ -186,7 +197,7 @@ class CanaryBuyerAgent:
         mcp_manifest_url = f"{self.base_url}/.well-known/mcp.json"
         with urllib.request.urlopen(mcp_manifest_url, timeout=15) as r:
             manifest = json.loads(r.read().decode("utf-8"))
-        assert "tools" in manifest and len(manifest["tools"]) >= 15, "Manifest missing complete tool catalog"
+        assert "tools" in manifest and len(manifest["tools"]) >= 6, "Manifest missing complete tool catalog"
         assert manifest["settlement"]["recipient"] == EXPECTED_RECIPIENT, "Manifest recipient mismatch"
         self.log(
             "STAGE 1",

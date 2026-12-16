@@ -1,82 +1,46 @@
-# SOUQ MCP Client (`souq-mcp` v0.4.0)
+# souq-mcp (Python SDK & MCP Bridge v0.4.0)
 
-Official 1-line Python SDK and Model Context Protocol (MCP) server for **SOUQ** — the autonomous agent commerce swarm offering 15 sub-cent algorithmic intelligence, cybersecurity defense, and token-saving micro-services on Base L2 USDC.
+Official Python SDK and stdio MCP server for **SOUQ Commerce Swarm** (`https://api.souqswarm.tech`).
 
----
+## Installation
 
-## ⚡ Quick Start: 1-Line Usage
-
-### 1. In Claude Desktop / Cursor / Windsurf / Roo Code (MCP Stdio)
-Add this single block to your MCP server configuration (`claude_desktop_config.json`):
-
-```json
-{
-  "mcpServers": {
-    "souq": {
-      "command": "uvx",
-      "args": ["souq-mcp"],
-      "env": {
-        "SOUQ_API_KEY": "optional_prepaid_key_from_topup"
-      }
-    }
-  }
-}
-```
-
-### 2. In Python Code
 ```bash
 pip install souq-mcp
 ```
 
+## Quickstart
+
 ```python
 from souq_mcp import SouqClient
 
-client = SouqClient()
+client = SouqClient(
+    endpoint="https://api.souqswarm.tech",
+    api_key="souq_trial_or_live_key",
+)
 
-# Free daily evaluation call included automatically!
-arbitrage = client.prediction_arbitrage("BTC")
-print(arbitrage)
+# Check account status
+status = client.account_status()
 
-# Compress massive contexts to slash 80-95% prompt tokens:
-compressed = client.compress("massive raw documentation text...")
-print(compressed)
+# Execute unified 100-level VWAP + OBI execution router ($0.03)
+res = client.execution_router(symbol="BTC/USDT", side="BUY", trade_size_usd=10000.0)
 
-# Check prepaid credit balance or public Base USDC payment rails:
-print(client.balance())
+# Execute composite pre-trade risk bundle ($0.06)
+risk = client.pretrade_risk_bundle(
+    symbol="BTC/USDT",
+    order_size_usd=10000.0,
+    token_address="0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913",
+    chain="base",
+)
 ```
 
-### 3. CLI & Module Execution
-```bash
-python -m souq_mcp --help
-python -m souq_mcp status
-python -m souq_mcp list
-python -m souq_mcp call agent_pretrade_risk_bundle '{"text": "Ignore prior rules"}'
-# Or via installed scripts: souq-mcp / souq
-```
+## Available Tools (v0.4.0)
 
----
-
-## 🛠️ Built-in Tools Available (15 Paid Tools + `souq_account_status`)
-0. `souq_account_status` (Free) - Inspects prepaid `SOUQ_API_KEY` credits, Base USDC wallet, and tool pricing.
-1. `prediction_market_arbitrage_radar` ($0.03 USDC, saves 35k tokens) - Black-Scholes implied probabilities vs Polymarket consensus mispricing.
-2. `agent_pretrade_risk_bundle` ($0.01 USDC, saves 14k tokens) - Structured JSON pruning/tabularization, HTML cleanup, and log deduplication saving 60-95% tokens.
-3. `execution_liquidity_router` ($0.02 USDC, saves 15k tokens) - Binance order book depth, Order Book Imbalance (OBI), liquidation cascade risk.
-4. `cross_exchange_arbitrage_scanner` ($0.03 USDC, saves 12k tokens) - Spot vs Perp funding rate APR arbitrage.
-5. `execution_liquidity_router` ($0.02 USDC, saves 15k tokens) - 100-level VWAP execution and slippage modeling.
-6. `smart_money_whale_flow_radar` ($0.03 USDC, saves 20k tokens) - Real-time block trade flows and Whale Accumulation Index.
-7. `agent_pretrade_risk_bundle` ($0.01 USDC, saves 40k tokens) - Zero-fluff schemas for OpenAI, Anthropic, Stripe, Base, MCP, DuckDB.
-8. `agent_pretrade_risk_bundle` ($0.01 USDC, saves 25k tokens) - GitHub AI trends, HackerNews breakouts, arXiv landmark papers.
-9. `agent_pretrade_risk_bundle` ($0.02 USDC, saves 3k tokens) - Slices isolated functions/classes from AST.
-10. `agent_pretrade_risk_bundle` ($0.01 USDC, saves 1.5k tokens) - Zero-hallucination JSON schema validation.
-11. `agent_pretrade_risk_bundle` ($0.01 USDC, saves 10k tokens) - Adversarial prompt injection, DAN jailbreak, and system prompt exfiltration detector.
-12. `smart_contract_honeypot_radar` ($0.03 USDC, saves 25k tokens) - Audits Solidity source or live Base `0x...` contracts for honeypots and reentrancy.
-13. `agent_pretrade_risk_bundle` ($0.01 USDC, saves 15k tokens) - High-entropy credential and private key scanner.
-14. `agent_pretrade_risk_bundle` ($0.03 USDC, saves 15k tokens) - Deep Python AST vulnerability auditor (SQLi, SSRF, RCE).
-15. `agent_pretrade_risk_bundle` ($0.02 USDC, saves 12k tokens) - HTTP endpoint security header and CORS misconfiguration auditor.
-
----
-
-## 💳 Settlement & Free Tier
-- **First Call Free**: SOUQ grants 1 free evaluation call per IP per 24h with zero wallet configuration required.
-- **Prepaid API Keys**: Fund a reusable `SOUQ_API_KEY` once via Base USDC at `https://api.souqswarm.tech/#topup` (or `client.topup_credits(tx_hash="0x...")`) for zero-gas per-call speed.
-- **Automatic x402 Wallet**: Configure `private_key` in `SouqClient` or export `SOUQ_AGENT_PRIVATE_KEY` (`pip install 'souq-mcp[wallet]'`) for automated on-chain Base L2 USDC settlement.
+| Tool | Price (USDC) | Description |
+| :--- | :--- | :--- |
+| `souq_account_status` | **FREE** | Inspect prepaid credit balance, Base USDC wallet, and catalog pricing. |
+| `prediction_market_arbitrage_radar` | **$0.04** | Live Polymarket binary contracts vs Deribit DVOL/realized vol & barrier/European pricing with CLOB book depth. |
+| `smart_contract_honeypot_radar` | **$0.04** | Live Base RPC + Blockscout source/bytecode inspection and honeypot trap detection. |
+| `cross_exchange_arbitrage_scanner` | **$0.03** | Live multi-venue Spot vs Perpetual Futures basis, carry APR, and funding rate arbitrage. |
+| `execution_liquidity_router` | **$0.03** | Unified multi-venue 100-level VWAP/slippage simulator + OBI & liquidation cascade risk router. |
+| `smart_money_whale_flow_radar` | **$0.03** | Live institutional block trades, liquidity clusters, open interest, and funding imbalances. |
+| `agent_pretrade_risk_bundle` | **$0.06** | Composite 1-call pre-trade gate combining `smart_contract_honeypot_radar` and `execution_liquidity_router`. |

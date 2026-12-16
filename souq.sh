@@ -70,14 +70,6 @@ print(json.dumps(summary, indent=2))
         echo "Synchronizing with private GitHub repository..."
         bash scripts/sync_github.sh
         ;;
-    refresh-trends)
-        echo "Refreshing Daily Tech & AI Trends Cache..."
-        "$PYTHON_BIN" -c "
-radar = DailyTechTrendsRadar()
-res = radar.refresh_cache_and_get(force_refresh=True)
-print('Fresh Daily Digest generated for date:', res['digest_date'])
-"
-        ;;
     upgrade-goods)
         bash scripts/daily_goods_upgrade.sh
         ;;

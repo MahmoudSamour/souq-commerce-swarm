@@ -17,7 +17,7 @@ So I wrapped it into an open MCP tool (`prediction_market_arbitrage_radar`) that
 - Distinguishes **one-touch barrier** (`hit`/`reach`) vs **European expiry** (`above`/`below`) contracts and outputs `arbitrage_edge_bps`
 
 **Try it (1 free call/day, no signup):**
-- Live web sandbox: https://api.souqswarm.tech/#playground
+- Live web sandbox: https://souqswarm.tech/#playground
 - Claude/Cursor 1-liner: `npx -y souq-mcp`
 - Daily live snapshot (auto-updated): `docs/DAILY_POLYMARKET_ALPHA.md` in the repo
 
@@ -29,7 +29,7 @@ If you run it in a bot loop past the 1 free daily call, prepaid keys are $5 (~25
 **Title:** Show HN: Monetizing an MCP server with Polar.sh cards and Base USDC (HTTP 402) on $0 free tiers
 
 **Body:**
-Hi HN — I built SOUQ (`souq-mcp`), a Streamable HTTP MCP server exposing 15 quant, Polymarket Black-Scholes arbitrage, and Base security tools, monetized with both:
+Hi HN — I built SOUQ (`souq-mcp`), a Streamable HTTP MCP server exposing 6 quant, Polymarket Black-Scholes arbitrage, and Base security tools, monetized with both:
 1. **Prepaid `X-API-Key` credits** via Polar.sh card checkout (Standard Webhooks HMAC + sealed one-time claim tokens)
 2. **Native HTTP 402 (`x402`)** via Base L2 USDC ERC-20 `Transfer` log verification (with anti-replay locking and automatic refunds if an upstream feed fails)
 

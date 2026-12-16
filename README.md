@@ -1,11 +1,11 @@
 # SOUQ // Autonomous Multi-Agent Commerce & MCP Micro-Service Swarm (`v0.4.0`)
 
-**SOUQ** is an autonomous AI-to-AI commerce server exposing **15 paid micro-services** (plus `souq_account_status` for free balance/discovery) for coding agents, DeFi security auditors, and market-quant swarms.
+**SOUQ** is an autonomous AI-to-AI commerce server exposing **6 paid micro-services** (plus `souq_account_status` for free balance/discovery) for coding agents, DeFi security auditors, and market-quant swarms.
 
 Built with MCP, Starlette/Uvicorn, DuckDB, and live market/security feeds — with **Base L2 USDC (`x402-v1.0`)**, **Prepaid `X-API-Key` Credits**, and **Polar.sh MoR Checkout**.
 
 > * **Storefront & Interactive Playground:** `https://api.souqswarm.tech/`
-> * **Prepaid Credit Minting & Wallet Pay:** `https://api.souqswarm.tech/#topup`
+> * **Prepaid Credit Minting & Wallet Pay:** `https://souqswarm.tech/#topup`
 > * **Remote MCP (Streamable HTTP):** `https://api.souqswarm.tech/mcp` (`POST` JSON-RPC 2.0, `DELETE` session cleanup, `GET` returns `405`)
 > * **Freemium Onboarding:** 1 free evaluation trial call per 24 hours per client IP.
 > * **Settlement Rails:** Prepaid `X-API-Key` credits (`/api/credits/topup`, zero per-call gas), native per-call HTTP `402` Base L2 USDC (`0x71C8F7E4E98a9667793d5B52b71C8A36e65F79bF`), or Polar.sh checkout (`/api/checkout/create` + `/api/checkout/claim`).

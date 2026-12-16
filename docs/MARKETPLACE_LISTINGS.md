@@ -29,7 +29,7 @@ This document outlines the registration metadata, payloads, and step-by-step lis
 ### Glama & MCP.so (`.well-known/mcp.json`)
 - **Discovery Endpoint**: `https://api.souqswarm.tech/.well-known/mcp.json`
 - **Specification Version**: MCP 2025-03-26 / 2024-11-05
-- **Tool Inventory**: 15 paid micro-services + `souq_account_status` discovery tool.
+- **Tool Inventory**: 6 paid micro-services + `souq_account_status` discovery tool.
 
 ### A2A Protocol (`.well-known/agent-card.json`)
 - **Discovery Endpoint**: `https://api.souqswarm.tech/.well-known/agent-card.json`

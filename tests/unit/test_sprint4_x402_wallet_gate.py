@@ -556,3 +556,34 @@ def test_v040_legacy_services_purged_from_all_surfaces():
         text = open(os.path.join(repo_root, rel), "r", encoding="utf-8").read()
         for g in ghosts:
             assert g not in text, f"Ghost {g} found in {rel}"
+
+
+def test_wallet_gate_db_persistence_across_instances(tmp_path):
+    db_file = str(tmp_path / "wg_persist.duckdb")
+    recipient = "0x71C8F7E4E98a9667793d5B52b71C8A36e65F79bF"
+    g1 = WalletEnforcementGate(
+        allowed_recipients=[recipient],
+        max_per_call_usd=0.10,
+        max_daily_spend_usd=2.00,
+        ledger_path=None,
+        db_path=db_file,
+    )
+    assert g1.db_target == db_file
+    g1.record_execution(
+        work_order_id="wo_db_persist_1",
+        recipient=recipient,
+        amount_usdc=0.04,
+        tx_hash="0x" + "a" * 64,
+        now_ts=1700000000.0,
+    )
+
+    # Second instance with same db_path reloads work_orders and spend_log from DuckDB
+    g2 = WalletEnforcementGate(
+        allowed_recipients=[recipient],
+        max_per_call_usd=0.10,
+        max_daily_spend_usd=2.00,
+        ledger_path=None,
+        db_path=db_file,
+    )
+    assert "wo_db_persist_1" in g2._work_orders
+    assert g2.daily_spend_usd(now_ts=1700000100.0) == 0.04

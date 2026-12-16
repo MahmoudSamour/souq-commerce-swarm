@@ -14,6 +14,7 @@ import os
 import re
 import threading
 import time
+from datetime import datetime, timezone
 from typing import Any, Callable, Dict, Iterable, List, Optional, Set
 from agents.treasury.db_backend import db_transaction, resolve_db_target
 
@@ -61,7 +62,11 @@ class WalletEnforcementGate:
             else float(os.getenv("SOUQ_WALLET_MAX_DAILY_USD", "2.00"))
         )
         self.ledger_path = ledger_path
-        self.db_target = None if ledger_path else resolve_db_target(db_path)
+        if ledger_path:
+            self.db_target = None
+            self.is_postgres = False
+        else:
+            self.db_target, self.is_postgres = resolve_db_target(db_path)
         self._lock = threading.RLock()
         self._work_orders: Dict[str, Dict[str, Any]] = {}
         self._spend_log: List[Dict[str, Any]] = []
@@ -121,13 +126,14 @@ class WalletEnforcementGate:
                 serialized = json.dumps(payload)
                 with db_transaction(self.db_target, read_only=False) as con:
                     self._ensure_db_table(con)
+                    now_dt = datetime.now(timezone.utc)
                     con.execute(
                         """
-                        INSERT INTO wallet_gate_ledger (ledger_key, payload_json)
-                        VALUES (?, ?)
-                        ON CONFLICT (ledger_key) DO UPDATE SET payload_json = excluded.payload_json, updated_at = CURRENT_TIMESTAMP
+                        INSERT INTO wallet_gate_ledger (ledger_key, payload_json, updated_at)
+                        VALUES (?, ?, ?)
+                        ON CONFLICT (ledger_key) DO UPDATE SET payload_json = excluded.payload_json, updated_at = excluded.updated_at
                         """,
-                        ("default", serialized),
+                        ("default", serialized, now_dt),
                     )
             except Exception:
                 pass
