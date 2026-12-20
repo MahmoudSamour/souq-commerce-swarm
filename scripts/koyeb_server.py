@@ -49,6 +49,7 @@ from agents.treasury.db_backend import resolve_db_target, db_transaction, ensure
 from agents.treasury.crypto_receipt_engine import CryptoReceiptEngine
 from agents.treasury.api_key_ledger import APIKeyLedger
 from agents.treasury.x402_gateway import X402PaymentGateway, _get_tx_lock
+from agents.treasury import cdp_facilitator
 from agents.treasury.polar_adapter import PolarAdapter, POLAR_PRODUCTS
 from agents.treasury.marketplace_registry import MarketplaceRegistry
 from agents.discovery.demand_ledger import DemandLedger, clamp_wtp_usd
@@ -937,6 +938,12 @@ async def _authorize_and_execute_tool(
     client_ip = _extract_client_ip(request)
     client_ip_hash = telemetry_engine.hash_ip(client_ip)
     api_key, payment_tx, x402_eip3009_header = _extract_payment_credentials(request, body)
+    x402_v2_payload: Optional[Dict[str, Any]] = None
+    if cdp_facilitator.v2_enabled():
+        for _hdr in ("PAYMENT-SIGNATURE", "X-PAYMENT", "X-Payment"):
+            x402_v2_payload = cdp_facilitator.decode_payment_header(request.headers.get(_hdr))
+            if x402_v2_payload:
+                break
     req_work_order_id = request.headers.get("X-Souq-Work-Order-Id") or body.get("work_order_id")
     req_quote_hash = request.headers.get("X-Souq-Quote-Hash") or body.get("quote_hash")
 
@@ -1059,6 +1066,53 @@ async def _authorize_and_execute_tool(
                 },
             )
         )
+
+    # Priority 2A-v2: x402 v2 via Coinbase CDP Facilitator (verify -> run tool -> settle; opt-in via SOUQ_CDP_V2)
+    elif x402_v2_payload:
+        _requirements = cdp_facilitator.build_payment_required(
+            resource_url=f"{_public_base_url(request)}/api/tools/call",
+            description=f"SOUQ MCP Tool Invocation: {tool_name}",
+            price_usdc=price,
+            pay_to=payment_gw.recipient_wallet,
+            tool_name=tool_name,
+        )["accepts"][0]
+        _accepted = x402_v2_payload.get("accepted") or {}
+        if str(_accepted.get("amount")) != _requirements["amount"] or str(_accepted.get("payTo", "")).lower() != _requirements["payTo"].lower() or _accepted.get("network") != _requirements["network"]:
+            return 402, {"error": "Payment terms mismatch", "expected": _requirements}, {"X-Souq-Tool": tool_name, "X-Souq-Billing": "INVALID_PAYMENT"}
+        _auth = ((x402_v2_payload.get("payload") or {}).get("authorization") or {})
+        _nullifier = str(_auth.get("nonce") or "").strip().lower()
+
+        def _execute_v2_locked() -> Tuple[str, int, Dict[str, Any], Dict[str, Any]]:
+            if _nullifier and payment_gw._is_eip3009_nullifier_used(_nullifier):
+                return "precheck_failed", 400, {"error": "Payment Nullified", "message": "Authorization already redeemed."}, {}
+            ver = cdp_facilitator.verify_payment(x402_v2_payload, _requirements)
+            if not ver["ok"]:
+                return "precheck_failed", 400, {"error": "Payment Verification Failed", "reason": ver.get("reason")}, {}
+            try:
+                tool_res = _dispatch_tool(tool_name, body)
+            except Exception as exc:
+                return "tool_failed", 503, {"status": "upstream_unavailable", "error": "upstream_unavailable", "message": f"Tool execution failed before settlement; payment not settled: {exc}", "tx_consumed": False}, {}
+            if _is_dispatch_failure(tool_res):
+                return "tool_failed", _failure_http_status(tool_res), {**(tool_res if isinstance(tool_res, dict) else {"status": "error"}), "tx_consumed": False}, {}
+            st = cdp_facilitator.settle_payment(x402_v2_payload, _requirements)
+            if not st["ok"]:
+                return "commit_failed", 402, {"error": "Settlement Failed", "reason": st.get("reason")}, {}
+            ok_c, final = payment_gw.commit_payment_settlement(
+                tx_hash=st["tx_hash"], expected_price_usdc=price, tool_name=tool_name, payload_data=body,
+                payer_address=st.get("payer") or ver.get("payer") or "", gas_fee_eth=0.0, is_simulated=False,
+                client_agent_id=user_agent[:64], client_user_agent=user_agent, start_t=call_start,
+                payment_protocol="x402_v2_cdp", eip3009_nullifier=_nullifier or None,
+            )
+            if not ok_c:
+                return "commit_failed", 400, {"error": "Payment Verification Failed", "details": final}, {}
+            return "ok", 200, tool_res, final
+
+        outcome_kind, http_code, res, settlement = await anyio.to_thread.run_sync(_execute_v2_locked)
+        if outcome_kind in ("precheck_failed", "commit_failed"):
+            return http_code, res, {"X-Souq-Tool": tool_name, "X-Souq-Billing": "INVALID_PAYMENT"}
+        if outcome_kind == "tool_failed":
+            return http_code, res, {"X-Souq-Tool": tool_name, "X-Souq-Billing": "TX_UNCONSUMED_ERROR"}
+        billing_header = "PAID_X402_V2_CDP"
 
     # Priority 2A: Coinbase x402 v1 EIP-3009 transferWithAuthorization (1-RTT gasless settlement)
     elif x402_eip3009_header:
@@ -1340,6 +1394,16 @@ async def _authorize_and_execute_tool(
                     separators=(",", ":"),
                 ).encode("utf-8")
             ).decode("ascii")
+            if cdp_facilitator.v2_enabled():
+                x402_header_b64 = cdp_facilitator.encode_header(
+                    cdp_facilitator.build_payment_required(
+                        resource_url=f"{_public_base_url(request)}/api/tools/call",
+                        description=f"SOUQ MCP Tool Invocation: {tool_name}",
+                        price_usdc=price,
+                        pay_to=payment_gw.recipient_wallet,
+                        tool_name=tool_name,
+                    )
+                )
             challenge_headers = {
                 "X-Souq-Tool": tool_name,
                 "X-Souq-Price-USDC": str(price),
