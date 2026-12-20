@@ -157,14 +157,15 @@ def test_free_trial_and_cf_ip_isolation(client, monkeypatch):
     assert res.status_code == 200
     assert res.json()["status"] == "success"
     assert res.headers.get("X-Souq-Billing") == "FREE_TRIAL_EVALUATION"
-    assert res.headers.get("X-Souq-Tokens-Saved") == "25000"
-    assert res.headers.get("X-Souq-Net-ROI") == "212%"
+    # Unsourced ROI/token-savings claims were removed (no measured basis).
+    assert res.headers.get("X-Souq-Tokens-Saved") is None
+    assert res.headers.get("X-Souq-Net-ROI") is None
 
     # Second consecutive call for IP A without payment hits HTTP 402
     res2 = client.post("/api/tools/call", headers=ip_a, json=payload)
     assert res2.status_code == 402
     assert res2.json()["error"] == "Payment Required"
-    assert res2.headers.get("X-Souq-Price-USDC") == "0.04"
+    assert res2.headers.get("X-Souq-Price-USDC") == "0.01"
     assert res2.headers.get("X-Souq-Billing") == "HTTP_402_CHALLENGE"
 
     # Separate caller IP B behind same Koyeb proxy gets its own free trial
@@ -205,7 +206,7 @@ def test_prepaid_api_key_topup_debit_and_replay_guard(client):
     assert res.status_code == 200
     assert res.json()["status"] == "success"
     assert res.headers.get("X-Souq-Billing") == "PAID_PREPAID_CREDIT"
-    assert float(res.headers.get("X-Souq-Credit-Remaining-USD")) == 4.96
+    assert float(res.headers.get("X-Souq-Credit-Remaining-USD")) == 4.99
 
     # Submitting the topup tx hash directly on /api/tools/call must fail anti-replay
     cross_replay = client.post(
@@ -340,7 +341,7 @@ def test_polar_webhook_signature_and_credit_minting(client, server_module):
         )
         assert tool_resp.status_code == 200
         assert tool_resp.headers.get("X-Souq-Billing") == "PAID_PREPAID_CREDIT"
-        assert float(tool_resp.headers.get("X-Souq-Credit-Remaining-USD")) == 4.96
+        assert float(tool_resp.headers.get("X-Souq-Credit-Remaining-USD")) == 4.99
 
         # Second claim attempt returns 410 Gone
         second_claim = client.get(f"/api/checkout/claim?claim={claim_token}")
