@@ -277,7 +277,7 @@ def test_http_402_payload_includes_human_topup_url(isolated_server):
 
     # 402 from exhausted prepaid API key
     ok_key, key_info = mod.api_key_ledger.issue_or_topup_key(
-        "ref_low_bal_402", 0.01, owner_label="low_bal"
+        "ref_low_bal_402", 0.005, owner_label="low_bal"
     )
     assert ok_key is True
     res_key = client.post(

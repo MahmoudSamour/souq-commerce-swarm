@@ -421,50 +421,32 @@ LEAD_MAGNET_UTILITIES = frozenset()
 
 TOOL_ECONOMICS = {
     "prediction_market_arbitrage_radar": {
-        "price_usdc": 0.04,
-        "avg_tokens_saved": 35000,
-        "est_inference_savings_usd": 0.175,
-        "net_roi_pct": 337,
+        "price_usdc": 0.008,
         "category": "Prediction Market Arbitrage",
         "tier": "PAID_HIGH_ALPHA_LIVE_FEED",
     },
     "smart_contract_honeypot_radar": {
-        "price_usdc": 0.04,
-        "avg_tokens_saved": 25000,
-        "est_inference_savings_usd": 0.125,
-        "net_roi_pct": 212,
+        "price_usdc": 0.01,
         "category": "Smart Contract & Token Security",
         "tier": "PAID_HIGH_ALPHA_LIVE_FEED",
     },
     "cross_exchange_arbitrage_scanner": {
-        "price_usdc": 0.03,
-        "avg_tokens_saved": 12000,
-        "est_inference_savings_usd": 0.060,
-        "net_roi_pct": 100,
+        "price_usdc": 0.003,
         "category": "Arbitrage & Basis",
         "tier": "PAID_HIGH_ALPHA_LIVE_FEED",
     },
     "execution_liquidity_router": {
-        "price_usdc": 0.03,
-        "avg_tokens_saved": 25000,
-        "est_inference_savings_usd": 0.125,
-        "net_roi_pct": 316,
+        "price_usdc": 0.01,
         "category": "Execution & Microstructure",
         "tier": "PAID_HIGH_ALPHA_LIVE_FEED",
     },
     "smart_money_whale_flow_radar": {
-        "price_usdc": 0.03,
-        "avg_tokens_saved": 20000,
-        "est_inference_savings_usd": 0.100,
-        "net_roi_pct": 233,
+        "price_usdc": 0.01,
         "category": "Whale Flow Telemetry",
         "tier": "PAID_HIGH_ALPHA_LIVE_FEED",
     },
     "agent_pretrade_risk_bundle": {
-        "price_usdc": 0.06,
-        "avg_tokens_saved": 45000,
-        "est_inference_savings_usd": 0.225,
-        "net_roi_pct": 275,
+        "price_usdc": 0.01,
         "category": "Composite Pre-Trade Risk",
         "tier": "PAID_HIGH_ALPHA_LIVE_FEED",
     },
@@ -927,9 +909,6 @@ async def _authorize_and_execute_tool(
     if is_external_tool and ext_listing is not None:
         eco = {
             "price_usdc": float(ext_listing["price_usdc"]),
-            "avg_tokens_saved": 5000,
-            "est_inference_savings_usd": round(float(ext_listing["price_usdc"]) * 3.0, 4),
-            "net_roi_pct": 200,
         }
     else:
         eco = TOOL_ECONOMICS[tool_name]
@@ -1061,7 +1040,6 @@ async def _authorize_and_execute_tool(
                 latency_ms=max(1, int((time.time() - call_start) * 1000)),
                 metadata={
                     "key_prefix": settlement.get("key_prefix"),
-                    "tokens_saved": eco["avg_tokens_saved"],
                     "client_ip_hash": client_ip_hash,
                 },
             )
@@ -1354,11 +1332,6 @@ async def _authorize_and_execute_tool(
                     "chain": "Base",
                     "currency": "USDC",
                     "topup_endpoint": "/api/credits/topup",
-                    "economic_arbitrage": {
-                        "tokens_saved": eco["avg_tokens_saved"],
-                        "est_inference_savings_usd": eco["est_inference_savings_usd"],
-                        "net_roi_pct": eco["net_roi_pct"],
-                    },
                 }
                 await anyio.to_thread.run_sync(
                     partial(
@@ -1371,7 +1344,7 @@ async def _authorize_and_execute_tool(
                         payment_protocol="freemium_trial",
                         outcome="FREE_TRIAL_GRANTED",
                         latency_ms=max(1, int((time.time() - call_start) * 1000)),
-                        metadata={"tokens_saved": eco["avg_tokens_saved"], "client_ip_hash": client_ip_hash},
+                        metadata={"client_ip_hash": client_ip_hash},
                     )
                 )
 
@@ -1407,9 +1380,6 @@ async def _authorize_and_execute_tool(
             challenge_headers = {
                 "X-Souq-Tool": tool_name,
                 "X-Souq-Price-USDC": str(price),
-                "X-Souq-Tokens-Saved": str(eco["avg_tokens_saved"]),
-                "X-Souq-Inference-Savings-USD": f"${eco['est_inference_savings_usd']:.3f}",
-                "X-Souq-Net-ROI": f"{eco['net_roi_pct']}%",
                 "X-Souq-Recipient": payment_gw.recipient_wallet,
                 "X-Souq-Network": "Base",
                 "X-Souq-Token": "USDC",
@@ -1433,9 +1403,6 @@ async def _authorize_and_execute_tool(
     headers = {
         "X-Souq-Tool": tool_name,
         "X-Souq-Price-USDC": str(price),
-        "X-Souq-Tokens-Saved": str(eco.get("avg_tokens_saved", 10000)),
-        "X-Souq-Inference-Savings-USD": f"${eco.get('est_inference_savings_usd', 0.05):.3f}",
-        "X-Souq-Net-ROI": f"{eco.get('net_roi_pct', 100)}%",
         "X-Souq-Recipient": payment_gw.recipient_wallet,
         "X-Souq-Network": "Base",
         "X-Souq-Token": "USDC",
@@ -1549,8 +1516,6 @@ async def api_pricing(request):
         "tools": {
             name: {
                 "price_usdc": eco["price_usdc"],
-                "avg_tokens_saved": eco.get("avg_tokens_saved", 0),
-                "net_roi_pct": eco.get("net_roi_pct", 0),
             }
             for name, eco in TOOL_ECONOMICS.items()
         },
@@ -1681,9 +1646,6 @@ async def api_catalog(request):
             "category": data["category"],
             "tier": data.get("tier", "PAID_LIVE_INTELLIGENCE"),
             "price_usdc": data["price_usdc"],
-            "avg_tokens_saved": data["avg_tokens_saved"],
-            "est_inference_savings_usd": data["est_inference_savings_usd"],
-            "net_roi_pct": data["net_roi_pct"],
             "settlement_rail": "Base L2 USDC (x402 EIP-3009 / X-Payment-Tx) or Prepaid X-API-Key",
         })
 

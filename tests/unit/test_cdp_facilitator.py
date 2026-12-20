@@ -76,7 +76,7 @@ def server(tmp_path_factory):
 PAYLOAD = {"tool": "smart_contract_honeypot_radar", "source_code": "contract Safe { uint256 x; }", "token_symbol": "SAFE"}
 
 
-def _signed(amount="40000", pay_to=WALLET, nonce="0xabc123"):
+def _signed(amount="10000", pay_to=WALLET, nonce="0xabc123"):
     return _b64({"x402Version": 2,
                  "accepted": {"scheme": "exact", "network": "eip155:8453", "amount": amount, "payTo": pay_to},
                  "payload": {"authorization": {"nonce": nonce}, "signature": "0xsig"}})
