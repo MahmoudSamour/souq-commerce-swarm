@@ -126,3 +126,16 @@ def test_v2_verify_failure_does_not_run_tool_or_settle(server, monkeypatch):
     c = TestClient(server.app)
     r = c.post("/api/tools/call", json=PAYLOAD, headers={"CF-Connecting-IP": "203.0.113.9", "PAYMENT-SIGNATURE": _signed(nonce="0xbad")})
     assert r.status_code == 400
+
+
+def test_verify_400_with_verdict_is_reported_as_invalid_not_transport_error(monkeypatch):
+    monkeypatch.setenv("CDP_API_KEY_ID", "i"); monkeypatch.setenv("CDP_API_KEY_SECRET", "s")
+    monkeypatch.setattr(cf, "_auth_headers", lambda kind: {})
+
+    class R:
+        status_code = 400
+        content = b"x"
+        def json(self): return {"isValid": False, "invalidReason": "invalid_exact_evm_payload_signature"}
+
+    monkeypatch.setattr(cf.requests, "post", lambda *a, **k: R())
+    assert cf.verify_payment({}, {}) == {"ok": False, "reason": "invalid_exact_evm_payload_signature"}

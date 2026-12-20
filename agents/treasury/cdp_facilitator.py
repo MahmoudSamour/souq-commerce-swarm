@@ -117,6 +117,10 @@ def _post(kind: str, payment_payload: Dict[str, Any], requirements: Dict[str, An
     except Exception as exc:  # network, auth-header, JSON
         logger.warning("CDP %s call failed: %s", kind, type(exc).__name__)
         return {"ok": False, "reason": f"{kind}_request_failed"}
+    # The facilitator answers 400 with a structured verdict for an invalid payment (isValid=false):
+    # treat that as a normal "not valid" result with its reason, not as a transport failure.
+    if r.status_code == 400 and isinstance(data, dict) and data.get("isValid") is False:
+        return {"ok": True, "data": data}
     if r.status_code != 200:
         logger.warning("CDP %s returned HTTP %s", kind, r.status_code)
         return {"ok": False, "reason": f"{kind}_http_{r.status_code}", "detail": data}
