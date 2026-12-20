@@ -232,7 +232,7 @@ def test_remote_streamable_http_mcp_endpoint(client):
     )
     assert status_resp.status_code == 200
     status_text = status_resp.json()["result"]["content"][0]["text"]
-    assert "0x71C8F7E4E98a9667793d5B52b71C8A36e65F79bF" in status_text
+    assert "0x20AD2Df115E999336BEb1ac9A3f23396d8011811" in status_text
 
 
 def test_polar_webhook_signature_and_credit_minting(client, server_module):

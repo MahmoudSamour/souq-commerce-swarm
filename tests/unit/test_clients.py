@@ -93,14 +93,14 @@ def test_client_dict_and_kwargs_signatures_and_402_retry():
                 "payment_details": {
                     "amount": "0.0200",
                     "chain": "Base",
-                    "recipient_address": "0x71C8F7E4E98a9667793d5B52b71C8A36e65F79bF",
+                    "recipient_address": "0x20AD2Df115E999336BEb1ac9A3f23396d8011811",
                 }
             }).encode("utf-8")
             raise urllib.error.HTTPError(
                 req.full_url,
                 402,
                 "Payment Required",
-                {"X-Souq-Price-USDC": "0.02", "X-Souq-Recipient": "0x71C8F7E4E98a9667793d5B52b71C8A36e65F79bF"},
+                {"X-Souq-Price-USDC": "0.02", "X-Souq-Recipient": "0x20AD2Df115E999336BEb1ac9A3f23396d8011811"},
                 io.BytesIO(challenge),
             )
         return _FakeResp({"verdict": "CLEAN"}, {"X-Souq-Billing": "PAID_SETTLEMENT"})

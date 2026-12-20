@@ -112,7 +112,7 @@ class X402PaymentGateway:
 
         self.recipient_wallet = (
             recipient_wallet or
-            os.getenv("BASE_RECIPIENT_WALLET_ADDRESS", "0x71C8F7E4E98a9667793d5B52b71C8A36e65F79bF")
+            os.getenv("BASE_RECIPIENT_WALLET_ADDRESS", "0x20AD2Df115E999336BEb1ac9A3f23396d8011811")
         )
         self._explicit_rpc = rpc_url is not None
         primary_rpc = rpc_url or os.getenv("BASE_RPC_URL", DEFAULT_BASE_RPCS[0])

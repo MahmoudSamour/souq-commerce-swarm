@@ -17,7 +17,7 @@ class TestMarketplaceRegistry(unittest.TestCase):
         self.tmp = tempfile.TemporaryDirectory()
         self.db_path = os.path.join(self.tmp.name, "test_marketplace.duckdb")
         self.reg = MarketplaceRegistry(db_path=self.db_path, resolve_dns=False)
-        self.wallet = "0x71C8F7E4E98a9667793d5B52b71C8A36e65F79bF"
+        self.wallet = "0x20AD2Df115E999336BEb1ac9A3f23396d8011811"
 
     def tearDown(self):
         self.tmp.cleanup()
@@ -154,7 +154,7 @@ class TestMarketplaceServerIntegration(unittest.TestCase):
         from agents.treasury.api_key_ledger import APIKeyLedger
         ks.api_key_ledger = APIKeyLedger(db_path=self.db_path)
         self.client = TestClient(ks.app)
-        self.wallet = "0x71C8F7E4E98a9667793d5B52b71C8A36e65F79bF"
+        self.wallet = "0x20AD2Df115E999336BEb1ac9A3f23396d8011811"
 
     def tearDown(self):
         self.ks.marketplace_registry = self.orig_mkt
