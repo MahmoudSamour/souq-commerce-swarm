@@ -16,7 +16,7 @@ DEFAULT_EDGE_ENDPOINT = os.getenv(
     "SOUQ_ENDPOINT",
     "https://api.souqswarm.tech",
 )
-PINNED_TREASURY_WALLET = "0x71C8F7E4E98a9667793d5B52b71C8A36e65F79bF"
+PINNED_TREASURY_WALLET = "0x20AD2Df115E999336BEb1ac9A3f23396d8011811"
 DEFAULT_WALLET_GATE_LEDGER = os.path.expanduser("~/.cache/souq_mcp/wallet_gate_ledger.json")
 
 

@@ -21,7 +21,7 @@
     "network": "base",
     "chainId": 8453,
     "currency": "USDC",
-    "recipient": "0x71C8F7E4E98a9667793d5B52b71C8A36e65F79bF",
+    "recipient": "0x20AD2Df115E999336BEb1ac9A3f23396d8011811",
     "trialKeyEndpoint": "https://api.souqswarm.tech/api/trial/key",
     "prepaidTopupEndpoint": "https://api.souqswarm.tech/api/credits/topup"
   },

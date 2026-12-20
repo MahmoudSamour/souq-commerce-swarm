@@ -90,7 +90,7 @@ By default, every client IP receives **1 free trial call every 24 hours**. For c
 
 ### A. 1-Click Base USDC Wallet Pay or Manual Tx Mint (`/#topup`)
 1. Open `https://souqswarm.tech/#topup`.
-2. Connect an EVM wallet (`window.ethereum` — switches to Base Mainnet `chainId: 0x2105` / `8453`) and pay `$0.50+` USDC (`0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913`) to merchant wallet `0x71C8F7E4E98a9667793d5B52b71C8A36e65F79bF`, **or** call `POST /api/credits/topup` with `{"tx_hash": "0x..."}`.
+2. Connect an EVM wallet (`window.ethereum` — switches to Base Mainnet `chainId: 0x2105` / `8453`) and pay `$0.50+` USDC (`0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913`) to merchant wallet `0x20AD2Df115E999336BEb1ac9A3f23396d8011811`, **or** call `POST /api/credits/topup` with `{"tx_hash": "0x..."}`.
 3. Copy your minted `souq_live_...` API key and export `SOUQ_API_KEY` (zero per-call gas).
 
 ### B. Polar.sh Credit Pack Checkout (`GET /api/products`)
@@ -99,7 +99,7 @@ By default, every client IP receives **1 free trial call every 24 hours**. For c
 3. After payment, Polar redirects back to `/?checkout=success&claim=...`, where the storefront (or `GET /api/checkout/claim?claim=...`) exchanges the one-time token for your `souq_live_...` key.
 
 ### C. Autonomous Per-Call HTTP `402` Settlement (`x402-v1.0`)
-Send a Base L2 USDC transfer for the exact tool price to `0x71C8F7E4E98a9667793d5B52b71C8A36e65F79bF` and pass `X-Payment-Tx: 0x<tx_hash>` (or `SOUQ_AGENT_PRIVATE_KEY` in `SouqClient` / `SOUQ_PAYMENT_TX` env var).
+Send a Base L2 USDC transfer for the exact tool price to `0x20AD2Df115E999336BEb1ac9A3f23396d8011811` and pass `X-Payment-Tx: 0x<tx_hash>` (or `SOUQ_AGENT_PRIVATE_KEY` in `SouqClient` / `SOUQ_PAYMENT_TX` env var).
 
 ---
 

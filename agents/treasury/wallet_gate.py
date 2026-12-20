@@ -19,7 +19,7 @@ from typing import Any, Callable, Dict, Iterable, List, Optional, Set
 from agents.treasury.db_backend import db_transaction, resolve_db_target
 
 EVM_ADDRESS_RE = re.compile(r"^0x[0-9a-fA-F]{40}$")
-DEFAULT_RECIPIENT = "0x71C8F7E4E98a9667793d5B52b71C8A36e65F79bF"
+DEFAULT_RECIPIENT = "0x20AD2Df115E999336BEb1ac9A3f23396d8011811"
 
 
 class WalletGateError(PermissionError):

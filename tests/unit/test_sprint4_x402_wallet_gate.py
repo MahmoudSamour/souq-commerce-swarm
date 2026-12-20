@@ -30,7 +30,7 @@ from agents.treasury.wallet_gate import WalletEnforcementGate, WalletGateError
 from agents.treasury.x402_gateway import X402PaymentGateway
 
 
-RECIPIENT = "0x71C8F7E4E98a9667793d5B52b71C8A36e65F79bF"
+RECIPIENT = "0x20AD2Df115E999336BEb1ac9A3f23396d8011811"
 USDC_BASE = "0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913"
 
 
@@ -560,7 +560,7 @@ def test_v040_legacy_services_purged_from_all_surfaces():
 
 def test_wallet_gate_db_persistence_across_instances(tmp_path):
     db_file = str(tmp_path / "wg_persist.duckdb")
-    recipient = "0x71C8F7E4E98a9667793d5B52b71C8A36e65F79bF"
+    recipient = "0x20AD2Df115E999336BEb1ac9A3f23396d8011811"
     g1 = WalletEnforcementGate(
         allowed_recipients=[recipient],
         max_per_call_usd=0.10,

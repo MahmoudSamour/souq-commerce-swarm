@@ -7,5 +7,5 @@ def test_canary_agent_config():
     assert agent.base_url == "https://test.souq.run"
     assert agent.api_url == "https://test.souq.run/api/tools/call"
     assert agent.buyer_id == "test_buyer"
-    assert EXPECTED_RECIPIENT == "0x71C8F7E4E98a9667793d5B52b71C8A36e65F79bF"
+    assert EXPECTED_RECIPIENT == "0x20AD2Df115E999336BEb1ac9A3f23396d8011811"
     assert EXPECTED_NETWORK == "Base"
