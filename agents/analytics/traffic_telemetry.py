@@ -134,7 +134,16 @@ class TrafficTelemetryEngine:
         if any(signal in ua for signal in bot_signals):
             return "SEARCH_BOT"
 
-        # Browsers (Human traffic)
+        # Automated clients that spoof a browser UA are never counted as browsers.
+        automation_signals = [
+            "headless", "bot", "spider", "crawl", "scrapy", "phantomjs", "selenium",
+            "puppeteer", "playwright", "go-http-client", "okhttp", "java/", "node-fetch",
+            "axios", "uptime", "monitor", "pingdom", "github-actions", "libwww",
+        ]
+        if any(signal in ua for signal in automation_signals):
+            return "UNKNOWN"
+
+        # Browser-like UAs. This is NOT verified human traffic: a UA string is trivially spoofed.
         if any(b in ua for b in ["mozilla", "chrome", "safari", "firefox", "edge"]):
             return "BROWSER_HUMAN"
 

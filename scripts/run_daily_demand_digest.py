@@ -416,7 +416,7 @@ def _format_digest_text(report: Dict[str, Any]) -> str:
         f"Revenue: 24h=${rev['total_24h']:.2f} | 7d=${rev['total_7d']:.2f} | All=${rev['total_all_time']:.2f}",
         f"  (x402=${rev['x402_all_time_usd']:.2f}, Polar=${rev['polar_all_time_usd']:.2f})",
         (
-            f"Funnel 24h (non-bot IPs): Human={cats24['BROWSER_HUMAN']} "
+            f"Funnel 24h (non-bot IPs, UA-based, UNVERIFIED as human): BrowserLike={cats24['BROWSER_HUMAN']} "
             f"MCP={cats24['MCP_CLIENT']} Agent={cats24['AI_AGENT']} CLI={cats24['CLI_TOOL']} | "
             f"Trials={f24['free_trials_used']} 402={f24['challenged_402']} "
             f"Settled={f24['settled']} Noise={f24['scanner_noise_filtered']}"
