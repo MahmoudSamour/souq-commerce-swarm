@@ -1,6 +1,6 @@
 # SOUQ // Autonomous Multi-Agent Commerce & MCP Micro-Service Swarm (`v0.4.0`)
 
-**SOUQ** is an autonomous AI-to-AI commerce server exposing **6 paid micro-services** (plus `souq_account_status` for free balance/discovery) for coding agents, DeFi security auditors, and market-quant swarms.
+**SOUQ** is an autonomous AI-to-AI commerce server exposing **7 paid micro-services** (plus `souq_account_status` for free balance/discovery) for coding agents, DeFi security auditors, and market-quant swarms.
 
 Built with MCP, Starlette/Uvicorn, DuckDB, and live market/security feeds — with **Base L2 USDC (`x402-v1.0`)**, **Prepaid `X-API-Key` Credits**, and **Polar.sh MoR Checkout**.
 
@@ -9,6 +9,23 @@ Built with MCP, Starlette/Uvicorn, DuckDB, and live market/security feeds — wi
 > * **Remote MCP (Streamable HTTP):** `https://api.souqswarm.tech/mcp` (`POST` JSON-RPC 2.0, `DELETE` session cleanup, `GET` returns `405`)
 > * **Freemium Onboarding:** 1 free evaluation trial call per 24 hours per client IP.
 > * **Settlement Rails:** Prepaid `X-API-Key` credits (`/api/credits/topup`, zero per-call gas), native per-call HTTP `402` Base L2 USDC (`0x20AD2Df115E999336BEb1ac9A3f23396d8011811`), or Polar.sh checkout (`/api/checkout/create` + `/api/checkout/claim`).
+
+
+## Verified status (updated 2026-12-21)
+
+Only facts checked against an external source. Anything not listed is UNVERIFIED.
+
+| Item | State | Evidence |
+| :--- | :--- | :--- |
+| Payment rail | x402 **v2**, Base mainnet (`eip155:8453`), settled via the Coinbase CDP facilitator | Live 402 challenge; settlement tx `0x7a794a041de792b7fcce4790cc3ee618384ec50b2c2010b4dbd463e9c3e19cf6` (block 73206201, success) |
+| Receiving wallet | `0x20AD2Df115E999336BEb1ac9A3f23396d8011811` | Base RPC |
+| Settled payments | **1**, a **CANARY**: our own buyer wallet paid 0.002 USDC to our own wallet | On-chain balances |
+| **Verified sales (outside payers)** | **0** | No USDC from any non-owned address |
+| Demand for these tools | **UNVERIFIED**. No customer, no pain evidence, no buyer segment confirmed | Bazaar scan: the real paid categories are web search, crypto market data, wallet analytics, geo/weather. Prediction-market and contract-security tools showed very little traffic |
+| x402 Bazaar listing | **Not listed** (52,044 listings scanned on 2026-12-21, no Souq entry) | Public CDP discovery API |
+| Savings / ROI claims | **Removed**. They were hardcoded and unsourced | PR #5 |
+
+Canary payments (`scripts/canary_pay_v2.py`) are never counted as sales.
 
 ---
 
@@ -58,7 +75,7 @@ client = SouqClient(
 # Check account status & pricing
 print(client.balance())
 
-# Run unified 100-level VWAP + OBI execution liquidity router ($0.03)
+# Run unified 100-level VWAP + OBI execution liquidity router ($0.01)
 res = client.call_tool(
     "execution_liquidity_router",
     {"symbol": "BTC/USDT", "side": "BUY", "trade_size_usd": 10000.0},
@@ -75,15 +92,16 @@ print(res)
 |---|---|
 | `souq_account_status` | Inspects prepaid `X-API-Key` credit balance, Base L2 USDC recipient wallet, and full tool catalog. |
 
-### Active Paid Tools (`6` Tools, `$0.03 – $0.06 USDC` / call)
+### Active Paid Tools (`7` Tools, `$0.002 – $0.01 USDC` / call)
 | Category | Tool Name | Price (USDC) | Capabilities & Key Parameters |
 |---|---|---|---|
-| **Prediction Market Arbitrage** | `prediction_market_arbitrage_radar` | **$0.04** | Live Polymarket binary contracts vs Deribit DVOL/realized vol & barrier/European pricing with CLOB book depth (`asset`, `limit`). |
-| **Smart Contract Security** | `smart_contract_honeypot_radar` | **$0.04** | Live Base RPC + Blockscout source/bytecode inspection and honeypot trap detection (`contract_address`, `source_code`, `token_symbol`). |
-| **Arbitrage & Basis** | `cross_exchange_arbitrage_scanner` | **$0.03** | Live multi-venue Spot vs Perpetual Futures basis, carry APR, and funding rate arbitrage (`symbol`). |
-| **Execution & Microstructure** | `execution_liquidity_router` | **$0.03** | Unified multi-venue 100-level VWAP/slippage simulator + Order Book Imbalance (OBI) & liquidation cascade router (`symbol`, `side`, `trade_size_usd`). |
-| **Whale Flow Telemetry** | `smart_money_whale_flow_radar` | **$0.03** | Live institutional block trades, liquidity clusters, open interest, and funding imbalances (`symbol`, `block_threshold_usd`). |
-| **Composite Pre-Trade Risk** | `agent_pretrade_risk_bundle` | **$0.06** | Atomic 1-call pre-trade gate combining `smart_contract_honeypot_radar` and `execution_liquidity_router` (`symbol`, `order_size_usd`, `side`, `token_address`, `chain`). |
+| **Prediction Market Arbitrage** | `prediction_market_arbitrage_radar` | **$0.008** | Live Polymarket binary contracts vs Deribit DVOL/realized vol & barrier/European pricing with CLOB book depth (`asset`, `limit`). |
+| **Smart Contract Security** | `smart_contract_honeypot_radar` | **$0.01** | Live Base RPC + Blockscout source/bytecode inspection and honeypot trap detection (`contract_address`, `source_code`, `token_symbol`). |
+| **Arbitrage & Basis** | `cross_exchange_arbitrage_scanner` | **$0.003** | Live multi-venue Spot vs Perpetual Futures basis, carry APR, and funding rate arbitrage (`symbol`). |
+| **Execution & Microstructure** | `execution_liquidity_router` | **$0.01** | Unified multi-venue 100-level VWAP/slippage simulator + Order Book Imbalance (OBI) & liquidation cascade router (`symbol`, `side`, `trade_size_usd`). |
+| **Whale Flow Telemetry** | `smart_money_whale_flow_radar` | **$0.01** | Live institutional block trades, liquidity clusters, open interest, and funding imbalances (`symbol`, `block_threshold_usd`). |
+| **Onchain Wallet Data** | `wallet_snapshot` | **$0.002** | Live Base-mainnet wallet facts read from public RPC at call time: ETH/USDC balance, tx count, contract-code flag, block number (`address`). |
+| **Composite Pre-Trade Risk** | `agent_pretrade_risk_bundle` | **$0.01** | Atomic 1-call pre-trade gate combining `smart_contract_honeypot_radar` and `execution_liquidity_router` (`symbol`, `order_size_usd`, `side`, `token_address`, `chain`). |
 
 > **External Feed Readiness Note:** Live market, Polymarket, GitHub/HN/arXiv, and HTTPS auditing tools fetch real upstream data without fabricated numbers; if an upstream feed is offline or blocked in a sandboxed environment, tools return an explicit `upstream_unavailable` error envelope (with automatic `X-API-Key` debit refund on upstream failure).
 > **Polar Digital Assets Note:** Call `GET /api/products` (or inspect `/#topup` in the browser) to see live `ready: true` vs `ready: false` status on Polar SKUs before initiating card checkouts.
