@@ -128,5 +128,5 @@ def test_full_agent_to_agent_purchase_and_tax_loop(tmp_path):
     conductor = RaisConductor(db_path=db_file)
     cycle_report = conductor.run_daily_cycle()
     assert cycle_report["status"] == "LIVE_EARNING"
-    assert len(cycle_report["active_catalog"]) == 6
+    assert len(cycle_report["active_catalog"]) == 7
 
