@@ -50,6 +50,7 @@ from agents.treasury.crypto_receipt_engine import CryptoReceiptEngine
 from agents.treasury.api_key_ledger import APIKeyLedger
 from agents.treasury.x402_gateway import X402PaymentGateway, _get_tx_lock
 from agents.treasury import cdp_facilitator
+from agents.production.wallet_snapshot import WalletSnapshot
 from agents.treasury.polar_adapter import PolarAdapter, POLAR_PRODUCTS
 from agents.treasury.marketplace_registry import MarketplaceRegistry
 from agents.discovery.demand_ledger import DemandLedger, clamp_wtp_usd
@@ -405,6 +406,7 @@ execution_router = ExecutionLiquidityRouter()
 whale_radar = SmartMoneyWhaleRadar()
 prediction_radar = PredictionMarketArbitrageRadar()
 honeypot_radar = SmartContractHoneypotRadar()
+wallet_snapshot_tool = WalletSnapshot()
 pretrade_bundle = AgentPretradeRiskBundle(execution_router=execution_router, honeypot_radar=honeypot_radar)
 
 
@@ -415,6 +417,7 @@ HIGH_ALPHA_LIVE_FEEDS = (
     "execution_liquidity_router",
     "smart_money_whale_flow_radar",
     "agent_pretrade_risk_bundle",
+    "wallet_snapshot",
 )
 
 LEAD_MAGNET_UTILITIES = frozenset()
@@ -443,6 +446,11 @@ TOOL_ECONOMICS = {
     "smart_money_whale_flow_radar": {
         "price_usdc": 0.01,
         "category": "Whale Flow Telemetry",
+        "tier": "PAID_HIGH_ALPHA_LIVE_FEED",
+    },
+    "wallet_snapshot": {
+        "price_usdc": 0.002,
+        "category": "Onchain Wallet Data",
         "tier": "PAID_HIGH_ALPHA_LIVE_FEED",
     },
     "agent_pretrade_risk_bundle": {
@@ -497,6 +505,15 @@ MCP_TOOLS_SCHEMA = [
                 "source_code": {"type": "string", "description": "Optional Solidity source code to audit directly."},
                 "token_symbol": {"type": "string", "default": "TKN", "description": "Optional token ticker label."},
             },
+        },
+    },
+    {
+        "name": "wallet_snapshot",
+        "description": "Live Base-mainnet wallet facts read from public RPC at call time: ETH balance, USDC balance, outgoing tx count, contract-code flag, block number ($0.002 USDC).",
+        "inputSchema": {
+            "type": "object",
+            "properties": {"address": {"type": "string", "description": "0x-prefixed Base address."}},
+            "required": ["address"],
         },
     },
     {
@@ -822,6 +839,9 @@ def _dispatch_tool(tool_name: str, body: Dict[str, Any]) -> Dict[str, Any]:
             symbol=symbol,
             block_threshold_usd=block_threshold_usd,
         )
+
+    if tool_name == "wallet_snapshot":
+        return wallet_snapshot_tool.snapshot(body.get("address", body.get("wallet", "")))
 
     if tool_name == "agent_pretrade_risk_bundle":
         symbol = body.get("symbol", "BTC/USDT")

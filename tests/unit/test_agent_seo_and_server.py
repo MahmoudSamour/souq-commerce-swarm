@@ -224,7 +224,7 @@ def test_remote_streamable_http_mcp_endpoint(client):
 
     list_resp = client.post("/mcp", json={"jsonrpc": "2.0", "id": 2, "method": "tools/list", "params": {}})
     assert list_resp.status_code == 200
-    assert len(list_resp.json()["result"]["tools"]) == 8
+    assert len(list_resp.json()["result"]["tools"]) == 9
     assert any(t["name"] == "souq_request_capability" for t in list_resp.json()["result"]["tools"])
 
     status_resp = client.post(

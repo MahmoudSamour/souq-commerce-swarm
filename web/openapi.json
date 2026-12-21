@@ -82,7 +82,8 @@
                       "cross_exchange_arbitrage_scanner",
                       "execution_liquidity_router",
                       "smart_money_whale_flow_radar",
-                      "agent_pretrade_risk_bundle"
+                      "agent_pretrade_risk_bundle",
+                      "wallet_snapshot"
                     ]
                   },
                   "symbol": {

@@ -136,6 +136,15 @@ TOOLS_METADATA = [
         }
     },
     {
+        "name": "wallet_snapshot",
+        "description": "Live Base-mainnet wallet facts read from public RPC at call time: ETH balance, USDC balance, outgoing tx count, contract-code flag, block number ($0.002 USDC).",
+        "inputSchema": {
+            "type": "object",
+            "properties": {"address": {"type": "string", "description": "0x-prefixed Base address."}},
+            "required": ["address"],
+        },
+    },
+    {
         "name": "agent_pretrade_risk_bundle",
         "description": "Composite 1-call pre-trade gate combining smart_contract_honeypot_radar (if token_address given) and execution_liquidity_router ($0.06 USDC).",
         "inputSchema": {

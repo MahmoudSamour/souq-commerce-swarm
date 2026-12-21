@@ -78,6 +78,16 @@ CANONICAL_TOOLS: Dict[str, Dict[str, Any]] = {
             "crypto block trade telemetry",
         ],
     },
+    "wallet_snapshot": {
+        "tool_name": "wallet_snapshot",
+        "concept_id": "WALLET_SNAPSHOT",
+        "title": "Live Base Wallet Snapshot (ETH, USDC, nonce, code flag)",
+        "price_usdc": 0.002,
+        "category": "ONCHAIN_DATA",
+        "target_buyer": "A2A_AGENT",
+        "source_file": "agents/production/wallet_snapshot.py",
+        "aeo_keywords": ["base wallet balance api", "usdc balance base mcp", "onchain wallet snapshot x402"],
+    },
     "agent_pretrade_risk_bundle": {
         "tool_name": "agent_pretrade_risk_bundle",
         "concept_id": "AGENT_PRETRADE_RISK_BUNDLE",
