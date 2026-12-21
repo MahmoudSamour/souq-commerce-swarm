@@ -9,7 +9,7 @@ def test_market_research_empty_db_is_unvalidated(tmp_path):
     db_file = str(tmp_path / "mr_empty.duckdb")
     researcher = MarketResearchAgent()
     trends = researcher.scan_agent_economy_trends(db_path=db_file)
-    assert len(trends) == 6
+    assert len(trends) == 7
     for t in trends:
         assert t["search_volume_score"] == 0.0
         assert t["empirical_calls"] == 0
@@ -106,10 +106,10 @@ def test_conductor_integrates_market_researcher(tmp_path):
     report = conductor.run_daily_cycle()
     assert report["status"] == "LIVE_ZERO_REVENUE"
     assert report["verified_revenue_usd"] == 0.0
-    assert len(report["active_catalog"]) == 6
+    assert len(report["active_catalog"]) == 7
     assert "market_research" in report
     mr = report["market_research"]
     assert mr["status"] == "REVIEW_COMPLETE"
     assert "market_directive" in mr
     pt = mr["market_directive"]["prioritized_tools"]
-    assert len(pt) == len(set(pt)) == 6
+    assert len(pt) == len(set(pt)) == 7

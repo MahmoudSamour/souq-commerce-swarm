@@ -23,7 +23,7 @@ def test_client_initialization():
 
 
 def test_mcp_metadata_completeness():
-    assert len(TOOLS_METADATA) == 8
+    assert len(TOOLS_METADATA) == 9
     tool_names = [t["name"] for t in TOOLS_METADATA]
     assert "souq_account_status" in tool_names
     assert "souq_request_capability" in tool_names
@@ -60,7 +60,7 @@ def test_mcp_server_tools_list_rpc():
     }
     resp = server.handle_message(list_msg)
     assert resp["id"] == 2
-    assert len(resp["result"]["tools"]) == 8
+    assert len(resp["result"]["tools"]) == 9
 
 
 def test_client_dict_and_kwargs_signatures_and_402_retry():

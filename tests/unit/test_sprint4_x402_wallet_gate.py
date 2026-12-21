@@ -124,7 +124,7 @@ def test_free_trial_daily_limit_default_is_one(monkeypatch):
     assert ks._get_free_trial_daily_limit() == 1
     assert "ast_security_scanner" not in ks.TOOL_ECONOMICS
     assert "smart_contract_honeypot_radar" in ks.TOOL_ECONOMICS
-    assert len(ks.HIGH_ALPHA_LIVE_FEEDS) == 6
+    assert len(ks.HIGH_ALPHA_LIVE_FEEDS) == 7
     for feed in ks.HIGH_ALPHA_LIVE_FEEDS:
         assert ks.TOOL_ECONOMICS[feed]["tier"] == "PAID_HIGH_ALPHA_LIVE_FEED"
 
