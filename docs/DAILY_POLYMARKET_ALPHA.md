@@ -1,37 +1,37 @@
 # Daily Live Polymarket & Crypto Funding Alpha Snapshot
 
-> **Auto-updated:** `2026-12-20 16:24 UTC` via [`souq-mcp`](https://api.souqswarm.tech/#playground) (1 free call/day, no signup).
+> **Auto-updated:** `2026-12-21 20:29 UTC` via [`souq-mcp`](https://api.souqswarm.tech/#playground) (1 free call/day, no signup).
 > Run live in Claude/Cursor with `npx -y souq-mcp` or test in the [browser sandbox](https://api.souqswarm.tech/#playground).
 
 ## 1. Polymarket vs Deribit DVOL Black-Scholes Discrepancies
 
-### BTC (Spot: `$46,442.35` | Vol: `0.6993` via `BTC_DVOL`)
+### BTC (Spot: `$44,554.87` | Vol: `0.6667` via `BTC_DVOL`)
 
 | Market | Type | Poly Odds | Model Prob | Edge (bps) | Signal |
 |---|---|---|---|---|---|
-| Will Bitcoin dip to $45,000 in December? | `one_touch_barrier` | 75.5% | 83.9% | `+839.0` | `BUY_YES_UNDERVALUED` |
-| Will Bitcoin hit $150k by December 31, 2027? | `one_touch_barrier` | 13.0% | 5.2% | `-777.0` | `BUY_NO_OVERVALUED` |
-| Will Bitcoin hit $100k by December 31, 2027? | `one_touch_barrier` | 24.5% | 17.1% | `-742.0` | `BUY_NO_OVERVALUED` |
-| Will Bitcoin dip to $42,500 in December? | `one_touch_barrier` | 43.5% | 50.7% | `+726.0` | `BUY_YES_UNDERVALUED` |
-| Will Bitcoin dip to $35,000 in December? | `one_touch_barrier` | 7.5% | 2.6% | `-490.0` | `BUY_NO_OVERVALUED` |
+| Will Bitcoin dip to $44,000 on December 21? | `one_touch_barrier` | 36.5% | 54.9% | `+1843.0` | `BUY_YES_UNDERVALUED` |
+| Will Bitcoin dip to $42,500 in December? | `one_touch_barrier` | 59.6% | 70.7% | `+1111.0` | `BUY_YES_UNDERVALUED` |
+| Will Bitcoin hit $100k by December 31, 2027? | `one_touch_barrier` | 24.5% | 14.3% | `-1022.0` | `BUY_NO_OVERVALUED` |
+| Will Bitcoin dip to $44,000 December 21-27? | `one_touch_barrier` | 82.0% | 91.4% | `+944.0` | `BUY_YES_UNDERVALUED` |
+| Will Bitcoin hit $150k by December 31, 2027? | `one_touch_barrier` | 12.0% | 3.9% | `-811.0` | `BUY_NO_OVERVALUED` |
 
-### ETH (Spot: `$1,536.63` | Vol: `0.7601` via `ETH_DVOL`)
+### ETH (Spot: `$1,463.62` | Vol: `0.744` via `ETH_DVOL`)
 
 | Market | Type | Poly Odds | Model Prob | Edge (bps) | Signal |
 |---|---|---|---|---|---|
-| Will Ethereum reach $1,600 on December 20? | `one_touch_barrier` | 24.0% | 15.5% | `-846.0` | `BUY_NO_OVERVALUED` |
-| Will Ethereum reach $1,600 December 14-20? | `one_touch_barrier` | 23.0% | 15.5% | `-746.0` | `BUY_NO_OVERVALUED` |
-| Will Ethereum dip to $1,450 on December 20? | `one_touch_barrier` | 10.5% | 4.4% | `-606.0` | `BUY_NO_OVERVALUED` |
-| Will Ethereum dip to $1,100 in December? | `one_touch_barrier` | 7.5% | 1.6% | `-594.0` | `BUY_NO_OVERVALUED` |
-| Will Ethereum dip to $1,500 December 14-20? | `one_touch_barrier` | 46.5% | 40.7% | `-578.0` | `BUY_NO_OVERVALUED` |
+| Will Ethereum dip to $1,450 on December 21? | `one_touch_barrier` | 36.0% | 69.2% | `+3320.0` | `BUY_YES_UNDERVALUED` |
+| Will Ethereum dip to $1,400 December 21-27? | `one_touch_barrier` | 55.0% | 68.0% | `+1305.0` | `BUY_YES_UNDERVALUED` |
+| Will Ethereum dip to $1,400 in December? | `one_touch_barrier` | 65.5% | 76.2% | `+1075.0` | `BUY_YES_UNDERVALUED` |
+| Will Ethereum hit $3k by December 31, 2027? | `one_touch_barrier` | 30.0% | 20.5% | `-949.0` | `BUY_NO_OVERVALUED` |
+| Will Ethereum reach $1,500 in December? | `one_touch_barrier` | 88.5% | 80.4% | `-812.0` | `BUY_NO_OVERVALUED` |
 
 ## 2. Spot vs Perpetual Basis & Delta-Neutral Funding APR
 
 | Pair | Sources | Basis (bps) | 8h Funding | Annualized APR | Regime |
 |---|---|---|---|---|---|
-| `BTC/USDT` | `coinbase_exchange+hyperliquid` | `+3.59` | `0.0100%` | `+10.95%` | `EQUILIBRIUM_LOW_SPREAD` |
-| `ETH/USDT` | `coinbase_exchange+hyperliquid` | `+3.06` | `0.0100%` | `+10.95%` | `EQUILIBRIUM_LOW_SPREAD` |
-| `SOL/USDT` | `coinbase_exchange+hyperliquid` | `-0.67` | `0.0088%` | `+9.63%` | `EQUILIBRIUM_LOW_SPREAD` |
+| `BTC/USDT` | `coinbase_exchange+hyperliquid` | `+6.31` | `-0.0010%` | `-1.14%` | `EQUILIBRIUM_LOW_SPREAD` |
+| `ETH/USDT` | `coinbase_exchange+hyperliquid` | `+4.65` | `0.0035%` | `+3.81%` | `EQUILIBRIUM_LOW_SPREAD` |
+| `SOL/USDT` | `coinbase_exchange+hyperliquid` | `+9.68` | `0.0100%` | `+10.95%` | `EQUILIBRIUM_LOW_SPREAD` |
 
 ---
 
